@@ -30,12 +30,14 @@ import streamlit as st
 # briefing card's Week ahead + Upcoming events.
 from components.briefing import render_pulse
 from components.briefing.daily_briefing import briefing_card_html, briefing_history_html
+from components.briefing.trial_page import TRIAL_LABEL, failed_view_html, trial_view_html
 from components.masthead import render_masthead_and_nav
 from components.watchlist import render_watchlist, render_watchlist_toolbar
 from components.watchlist.grid import past_report_notice_html
 from lib.cards import data_health_banners_html
 from lib.data_loader import (
     list_report_dates,
+    load_briefing_page,
     load_briefings,
     load_earnings_map,
     load_report,
@@ -64,6 +66,10 @@ st.markdown(f"<style>{_THEME_CSS}</style>", unsafe_allow_html=True)
 # to on, and a failed fetch already falls back to the snapshot with a caption.
 LIVE_PRICES = True
 
+# The Briefing page's two views when a trial page is on file: the card (the default)
+# and the day's briefing in a new layout, on trial (components/briefing/trial_page.py).
+_BRIEFING_VIEWS = ("Briefing", TRIAL_LABEL)
+
 
 # ════════════════════════════════════════════
 # Page bodies. Each runs via st.navigation → _pg.run() at the bottom of this
@@ -88,14 +94,14 @@ def _page_briefing() -> None:
         st.stop()
 
     # Live prices are the only per-minute-changing input on the Briefing, and the
-    # Yahoo fetch can stall for a few seconds. Rendering the body inside a fragment
-    # keeps that fetch off the main script run — masthead and nav paint
-    # immediately — and lets the body auto-refresh every 60s (when live prices are
-    # on) without re-parsing reports or rebuilding the masthead. overlay_live only
+    # Yahoo fetch can stall for a few seconds. Rendering the live part inside a
+    # fragment keeps that fetch off the main script run — masthead and nav paint
+    # immediately — and lets it auto-refresh every 60s (when live prices are on)
+    # without re-parsing reports or rebuilding the masthead. overlay_live only
     # touches price/chg_pct, so every component still reads the frozen snapshot for
     # RSI / SMA / valuation.
     @st.fragment(run_every=(60 if LIVE_PRICES else None))
-    def _render_briefing_body() -> None:
+    def _render_briefing_live() -> None:
         _live = fetch_live_quotes() if LIVE_PRICES else {}
         report = overlay_live(_base_report, _live) if _live else _base_report
         benchmarks = report.get("benchmarks") or {}
@@ -109,28 +115,51 @@ def _page_briefing() -> None:
         _render_live_caption(_live, LIVE_PRICES)
         render_pulse(benchmarks)
 
-        # The daily briefing (Claude in the terminal, MarketReport /briefing skill):
-        # moves and why, the week ahead, earnings, further-out dates, chart facts.
-        _briefing = briefing_card_html(load_briefings(),
-                                       (report.get("meta") or {}).get("report_date"),
-                                       load_earnings_map())
-        if _briefing:
+    _render_briefing_live()
+
+    # The card and what follows it take no live figure (overlay_live leaves `meta`
+    # alone), so they are drawn on the main run, after the fragment: the control
+    # between the pulse strip and the card is a widget, and a widget's choice must
+    # not be redrawn by the 60-second rerun. A card or a trial file published
+    # while the page is open shows on the next rerun (a click or a reload), not
+    # within the minute.
+    _payload = load_briefings()
+    _report_date = (_base_report.get("meta") or {}).get("report_date")
+    _briefing = briefing_card_html(_payload, _report_date, load_earnings_map())
+    if _briefing:
+        # The day's briefing written again in a new layout, ON TRIAL (MarketReport
+        # scripts/briefing_page.py). No file, no control: the page is as before.
+        _trial = load_briefing_page()
+        _view = _BRIEFING_VIEWS[0]
+        if _trial is not None:
+            with st.container(key="bf_view"):
+                _view = st.radio("Briefing view", _BRIEFING_VIEWS, horizontal=True,
+                                 label_visibility="collapsed", key="bf_view_choice")
+        if _view == _BRIEFING_VIEWS[1]:
+            # A file the drawing cannot handle never takes the page down: one notice in
+            # the view's box, and the footer below still draws.
+            try:
+                _trial_html = trial_view_html(_trial, _payload.get("latest") or {}, _report_date)
+            except Exception:
+                _trial_html = failed_view_html()
+            st.markdown(_trial_html, unsafe_allow_html=True)
+        else:
+            # The daily briefing (Claude in the terminal, MarketReport /briefing skill):
+            # moves and why, the week ahead, earnings, further-out dates, chart facts.
             st.markdown(_briefing, unsafe_allow_html=True)
             # The briefings before it, one line each, from the publish index.
-            _history = briefing_history_html(load_briefings())
+            _history = briefing_history_html(_payload)
             if _history:
                 st.markdown(_history, unsafe_allow_html=True)
 
-        st.markdown(
-            '<div style="margin-top:28px;padding:14px 16px;border-top:1px solid var(--rule);'
-            'font-family:var(--mono);font-size:11px;letter-spacing:0.18em;'
-            'text-transform:uppercase;color:var(--ink-3);">'
-            'Methodology &amp; formulas → see the <b style="color:var(--ink);">Terminology</b> tab'
-            '</div>',
-            unsafe_allow_html=True,
-        )
-
-    _render_briefing_body()
+    st.markdown(
+        '<div style="margin-top:28px;padding:14px 16px;border-top:1px solid var(--rule);'
+        'font-family:var(--mono);font-size:11px;letter-spacing:0.18em;'
+        'text-transform:uppercase;color:var(--ink-3);">'
+        'Methodology &amp; formulas → see the <b style="color:var(--ink);">Terminology</b> tab'
+        '</div>',
+        unsafe_allow_html=True,
+    )
 
 
 def _page_watchlist() -> None:

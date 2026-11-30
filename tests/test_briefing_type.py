@@ -15,9 +15,10 @@ from tests.test_briefing_card import _v2, _with_tape
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = (ROOT / "assets" / "theme.css").read_text(encoding="utf-8")
-# The block, from the end of its own heading comment, with every later comment taken out.
+# The block, from the end of its own heading comment, with every later comment taken out. It
+# ends where the trial page's block begins (2026-11-30: tests/test_trial_page.py reads that one).
 BLOCK = re.sub(r"/\*.*?\*/", "", CSS.split("Briefing card: text sizes, spacing and the direction of a move", 1)[1]
-               .split("*/", 1)[1], flags=re.S)
+               .split("*/", 1)[1].split("/* ── Trial page (new layout, on trial)", 1)[0], flags=re.S)
 PHONE_OPEN = "@media (max-width: 719px) {"
 PC, PHONE = BLOCK.split(PHONE_OPEN, 1)[0], BLOCK.split(PHONE_OPEN, 1)[1].split("\n}\n", 1)[0]
 AFTER_PHONE = BLOCK.split(PHONE_OPEN, 1)[1].split("\n}\n", 1)[1]

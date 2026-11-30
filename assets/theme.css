@@ -3025,3 +3025,197 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
    #a0a2a7 -> #a6a59e. On the card only: the Watchlist, Terminology and the quote strip
    keep the site's values. */
 .bf { --ink: #f5f4ee; --ink-2: #d8d7d0; --ink-3: #a6a59e; }
+
+/* ── Trial page (new layout, on trial) ────────────────────────────────────────────────────────
+   The day's briefing written a second time in a new layout, beside the card, behind a
+   two-option control (dashboard.py, key bf_view; components/briefing/trial_page.py; MarketReport
+   scripts/briefing_page.py writes data/briefing_page.json). To remove the trial, delete this
+   block with that file and the control. Classes start tp- and no .bf rule is touched.
+   The card's order of sizes: a section's heading 21px (20 on a phone) > the page's headline
+   17.5 (17) > a block's heading 16.5 > a note's title or the view's lead 15.5 > a sentence 15
+   at 1.62 (1.58 on a phone), capped at 60ch > the view's last line 14 > a tag or a caption
+   12.5 (13 on a phone). One reading column, left-aligned, at every width. A line is its tag,
+   then its text: the tag beside the text from a 560px container, above it below that.
+   Colour is a claim: ink, the caption grey, hairlines and the accent only. The one exception
+   is a signed percent in a Names block's heading, which takes the Watchlist's up / down as
+   the card colours a mover's move (the two rules at the end; tests/test_trial_page.py pins it). */
+
+/* The control: a two-option strip in the top nav's grammar (display face, caps, the accent
+   on the chosen one). The radio circle is hidden and the input kept for the keyboard. */
+.st-key-bf_view { margin: 2px 0 10px; }
+.st-key-bf_view .stRadio > label { display: none !important; }
+.st-key-bf_view [role="radiogroup"] {
+  position: relative; display: inline-flex !important; flex-direction: row !important;
+  flex-wrap: wrap !important; gap: 0 !important; padding: 0 !important; max-width: 100%;
+  border: 1px solid var(--rule-strong) !important; border-radius: var(--radius-pill); overflow: hidden;
+}
+.st-key-bf_view [role="radiogroup"] > label {
+  flex: 0 0 auto; display: flex; align-items: center; margin: 0 !important; padding: 8px 14px !important;
+  min-height: 36px; box-sizing: border-box; cursor: pointer; white-space: nowrap;
+  font-family: var(--font-display) !important; font-size: 12.5px !important; font-weight: 600;
+  letter-spacing: 0.1em !important; text-transform: uppercase; color: var(--color-text-3) !important;
+  background: transparent !important; border-bottom: 2px solid transparent !important;
+}
+.st-key-bf_view [role="radiogroup"] > label + label { border-left: 1px solid var(--rule-strong) !important; }
+.st-key-bf_view [role="radiogroup"] > label > div:first-child { display: none !important; }
+.st-key-bf_view [role="radiogroup"] > label > input[type="radio"] {
+  position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; margin: 0 !important;
+}
+.st-key-bf_view [role="radiogroup"] > label:hover { color: var(--color-text-2) !important; }
+.st-key-bf_view [role="radiogroup"] > label:has(input:checked) {
+  color: var(--color-text) !important; background: var(--color-surface-2) !important;
+  border-bottom-color: var(--accent) !important;
+}
+.st-key-bf_view [role="radiogroup"] > label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: -2px; }
+/* A phone: the two options stay on one line down to a 320px window (less side padding). */
+@media (max-width: 719px) {
+  .st-key-bf_view [role="radiogroup"] { display: flex !important; flex-wrap: nowrap !important; width: 100%; }
+  .st-key-bf_view [role="radiogroup"] > label { flex: 1 1 auto; justify-content: center; min-height: 44px;
+    padding: 8px 10px !important; font-size: 13px !important; }
+}
+
+/* the page */
+.tp { container-type: inline-size; font-family: var(--font-body); color: var(--ink); text-align: left;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere; min-width: 0; }
+.tp h2, .tp h3 { margin: 0; padding: 0; }
+.tp h2 [data-testid="stHeaderActionElements"], .tp h3 [data-testid="stHeaderActionElements"] { display: none; }
+.tp p, .tp li { margin: 0; padding: 0; }
+.tp th, .tp td { border: 0; padding: 0; background: transparent; }
+
+/* a one-line notice: no page for the card's day, a card older than the report on screen, or
+   a later revision of the briefing on the Briefing tab */
+.tp .tp-notice { font-size: 15px; line-height: 1.62; color: var(--ink-2); max-width: 60ch; margin: 4px 0 12px; }
+.tp .tp-revised, .tp .tp-stale { margin: 12px 0 0; padding: 10px 14px; border-left: 2px solid var(--accent); }
+
+/* the page's last line: information, not advice, and who wrote it */
+.tp .tp-endnote { margin-top: 20px; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 14px;
+  line-height: 1.55; color: var(--ink-3); max-width: 60ch; }
+
+/* what this is */
+.tp .tp-top { padding-bottom: 4px; }
+.tp .tp-meta { font-family: var(--font-display); font-size: 12.5px; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-3); }
+.tp .tp-intro { margin-top: 8px; font-size: 15px; line-height: 1.62; color: var(--ink-2); max-width: 60ch; }
+
+/* sections */
+.tp .tp-sec { padding: 28px 0; border-top: 1px solid var(--rule); display: grid; gap: 16px; }
+.tp .tp-top + .tp-sec { margin-top: 20px; }
+.tp .tp-h { font-family: var(--font-display) !important; font-size: 21px !important; font-weight: 600 !important;
+  line-height: 1.2; color: var(--ink) !important; }
+.tp .tp-headline { font-family: var(--font-body) !important; font-size: 17.5px !important; font-weight: 600 !important;
+  line-height: 1.32; color: var(--ink) !important; max-width: 48ch; }
+
+/* lines: a tag, then the text */
+.tp .tp-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.tp .tp-line { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.tp .tp-tag { font-family: var(--font-display); font-size: 12.5px; font-weight: 600; letter-spacing: 0.1em;
+  line-height: 1.3; text-transform: uppercase; color: var(--ink-3); }
+.tp .tp-tag.tp-today { color: var(--ink-2); }
+.tp .tp-text, .tp .tp-body p, .tp .tp-fear td, .tp .tp-weigh, .tp .tp-scope, .tp .tp-withheld, .tp .tp-gist,
+.tp .tp-empty-line { font-size: 15px; line-height: 1.62; max-width: 60ch; }
+.tp .tp-text, .tp .tp-body p, .tp .tp-fear td, .tp .tp-weigh, .tp .tp-gist, .tp .tp-empty-line { color: var(--ink-2); }
+.tp .tp-withheld { color: var(--ink-3); }
+
+/* the source links, like the card's */
+.tp .tp-srcs { white-space: normal; }
+.tp .tp-src { position: relative; display: inline-flex; align-items: center; gap: 4px; margin: 2px 0 2px 2px;
+  padding: 3px 7px; max-width: 100%; overflow: hidden; font-family: var(--font-display); font-size: 12.5px;
+  font-weight: 600; letter-spacing: 0.05em; line-height: 1.2; text-transform: uppercase; white-space: nowrap;
+  vertical-align: 1px; color: var(--ink-2) !important; text-decoration: none !important; background: var(--paper-3);
+  border: 1px solid var(--rule-strong); border-radius: var(--radius-pill); }
+.tp .tp-src::before { content: "\2197"; font-size: 11px; color: var(--accent); }
+.tp .tp-src:hover { color: var(--ink) !important; border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.tp .tp-note-src { margin-top: 2px; }
+
+/* a closed note: its tag, title and gist; the note behind it one level in, no deeper */
+.tp .tp-note { border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.tp .tp-note + .tp-note { border-top: 0; }
+.tp .tp-note > summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px; align-items: baseline; padding: 12px 0; }
+.tp .tp-note > summary::-webkit-details-marker { display: none; }
+.tp .tp-note > summary > .tp-tag, .tp .tp-note > summary > .tp-sum { grid-column: 1; }
+.tp .tp-note > summary::after { grid-column: 2; grid-row: 1; content: "+"; font-family: var(--font-display);
+  font-size: 20px; font-weight: 600; line-height: 1; color: var(--ink-3); }
+.tp .tp-note[open] > summary::after { content: "\2212"; }
+.tp .tp-note > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tp .tp-sum { display: grid; gap: 4px; }
+.tp .tp-title { font-size: 15.5px; font-weight: 600; line-height: 1.4; color: var(--ink); max-width: 60ch; }
+.tp .tp-body { display: grid; gap: 12px; padding: 0 0 16px; }
+/* an opened note: a hairline and some space between the gist and the body */
+.tp .tp-note[open] > .tp-body { padding-top: 10px; border-top: 1px solid var(--rule); }
+.tp .tp-inner { margin-top: 4px; padding-left: 14px; border: 0; border-left: 2px solid var(--rule-strong); }
+.tp .tp-inner > summary { padding-top: 8px; }
+/* a note the checks emptied: no fold, its title and the one sentence */
+.tp .tp-empty { padding-top: 12px; padding-bottom: 12px; }
+.tp .tp-inner.tp-empty { padding-top: 8px; }
+.tp .tp-foot { padding-top: 8px; }
+
+/* Markets and Names: a heading over its lines */
+.tp .tp-block { display: grid; gap: 0; }
+.tp .tp-item { display: grid; gap: 12px; padding: 18px 0; border-top: 1px solid var(--rule); }
+.tp .tp-item:first-child { border-top: 0; padding-top: 0; }
+.tp .tp-num { font-family: var(--font-display); font-size: 16.5px; font-weight: 600; letter-spacing: 0.02em;
+  line-height: 1.35; color: var(--ink); }
+.tp .tp-scope { color: var(--ink); font-weight: 600; }
+.tp .tp-block > .tp-lines { padding-top: 18px; border-top: 1px solid var(--rule); }
+.tp .tp-block > .tp-note { margin-top: 4px; }
+
+/* the fear (or hope) and what is on record: label above its facts on a narrow container */
+.tp .tp-fear { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0; border: 0; }
+.tp .tp-fear tr { display: block; padding: 12px 0; border-top: 1px solid var(--rule); }
+.tp .tp-fear tr:first-child { border-top: 0; padding-top: 0; }
+.tp .tp-fear th, .tp .tp-fear td { display: block; text-align: left; vertical-align: top; }
+.tp .tp-fear th { margin-bottom: 4px; font-family: var(--font-display); font-size: 12.5px; font-weight: 600;
+  letter-spacing: 0.1em; line-height: 1.4; text-transform: uppercase; color: var(--ink-3); }
+
+/* the model's reading: a box drawn in the accent, a structural colour */
+.tp .tp-view { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--accent); border-radius: var(--radius-pill);
+  background: var(--paper-2); }
+/* !important on the case and the spacing too: the site's h1-h4 rule sets both with it. */
+.tp .tp-view-h { font-family: var(--font-display) !important; font-size: 12.5px !important; font-weight: 600 !important;
+  letter-spacing: 0.1em !important; line-height: 1.4; text-transform: uppercase !important; color: var(--ink-3) !important; }
+.tp .tp-lead { font-size: 15.5px; font-weight: 600; line-height: 1.5; color: var(--ink); max-width: 60ch; }
+.tp .tp-weigh strong { color: var(--ink); font-weight: 600; }
+.tp .tp-conf { font-size: 14px; line-height: 1.55; color: var(--ink-3); max-width: 60ch; }
+
+/* From a 560px container: a line's tag beside its text, a note's tag beside its title, the
+   fear table's label beside its facts. A line or a note with no tag keeps its text in the
+   text's column. An inner note keeps its tag above its title, so its body lines up with its
+   title at every width. */
+@container (min-width: 560px) {
+  .tp .tp-line { grid-template-columns: 104px minmax(0, 1fr); gap: 16px; align-items: baseline; }
+  .tp .tp-line > .tp-text { grid-column: 2; }
+  .tp .tp-note > summary { grid-template-columns: 104px minmax(0, 1fr) auto; gap: 16px; }
+  .tp .tp-note > summary > .tp-tag { grid-column: 1; grid-row: 1; }
+  .tp .tp-note > summary > .tp-sum { grid-column: 2; grid-row: 1; }
+  .tp .tp-note > summary::after { grid-column: 3; }
+  .tp .tp-body { padding-left: 120px; }
+  .tp .tp-empty > .tp-sum { margin-left: 120px; }
+  .tp .tp-inner > summary { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+  .tp .tp-inner > summary > .tp-tag, .tp .tp-inner > summary > .tp-sum { grid-column: 1; grid-row: auto; }
+  .tp .tp-inner > summary::after { grid-column: 2; }
+  .tp .tp-inner .tp-body { padding-left: 0; }
+  .tp .tp-inner.tp-empty > .tp-sum { margin-left: 0; }
+  .tp .tp-fear tr { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 16px; }
+  .tp .tp-fear th { margin-bottom: 0; padding-top: 3px; }
+}
+
+/* A phone: a window up to 719px and a container under 560px, as the card's sizes. */
+@media (max-width: 719px) {
+  @container (max-width: 559.98px) {
+    .tp .tp-h { font-size: 20px !important; }
+    .tp .tp-headline { font-size: 17px !important; max-width: none; }
+    .tp .tp-text, .tp .tp-body p, .tp .tp-fear td, .tp .tp-weigh, .tp .tp-scope, .tp .tp-withheld, .tp .tp-gist,
+    .tp .tp-empty-line, .tp .tp-intro, .tp .tp-notice, .tp .tp-endnote { line-height: 1.58; max-width: none; }
+    .tp .tp-title, .tp .tp-lead, .tp .tp-conf { max-width: none; }
+    .tp .tp-tag, .tp .tp-meta, .tp .tp-fear th, .tp .tp-view-h, .tp .tp-src { font-size: 13px !important; }
+    .tp .tp-sec { padding: 24px 0; }
+  }
+  /* a note's tap target, whatever the container's width */
+  .tp .tp-note > summary { min-height: 44px; box-sizing: border-box; }
+}
+
+/* The one colour: a signed percent in a Names block's heading, by its sign (trial_page._moves).
+   A Markets row's heading is never given the class. */
+.tp .tp-names .tp-mv.tp-up { color: var(--up); }
+.tp .tp-names .tp-mv.tp-down { color: var(--down); }

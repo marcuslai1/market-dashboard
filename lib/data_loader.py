@@ -16,6 +16,7 @@ Paths are resolved relative to the project root (parent of ``lib/``).
 """
 from __future__ import annotations
 
+import datetime
 import json
 import re
 from pathlib import Path
@@ -218,6 +219,68 @@ def load_growth() -> dict:
         return {}
     data = _load_json_cached(str(path), _mtime(path))
     return data if isinstance(data, dict) else {}
+
+
+#: The trial page's file under ``data/`` (tests point it at a temporary file: an absolute
+#: path joined to DATA_DIR is that path).
+BRIEFING_PAGE_FILE = "briefing_page.json"
+
+
+@st.cache_data(max_entries=4)
+def _load_briefing_page_cached(path_str: str, mtime: float):
+    """JSON-parse the trial page's file, ``None`` on any failure. Cached by (path, mtime)."""
+    try:
+        return json.loads(Path(path_str).read_text(encoding="utf-8"))
+    except (OSError, ValueError):            # ValueError: bad JSON and bytes that are not UTF-8
+        return None
+
+
+def _iso_date(value) -> bool:
+    if not (isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value)):
+        return False
+    try:
+        datetime.date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def _is_one(value) -> bool:
+    return type(value) is int and value == 1          # not True, not 1.0, not "1"
+
+
+def load_briefing_page() -> dict | None:
+    """The trial page (the day's briefing in a new layout, on trial beside the card), written by
+    MarketReport ``scripts/briefing_page.py`` to ``data/briefing_page.json``, or ``None``.
+
+    ``None`` means the Briefing page shows no second view at all. It fails closed: a missing or
+    unreadable file, a value that is not an object, a ``format`` or ``layout`` other than 1, a
+    ``status`` other than "page" or "none", a ``report_date`` that is not an ISO date, a
+    ``briefing_id`` that is not a non-empty string, or status "page" with no ``page`` object or
+    with a ``page`` whose ``data_date`` is not the file's ``report_date`` or whose ``layout`` is
+    not 1 (an older day's page under today's date). Whether the file is for the card's day is
+    the view's business (``components.briefing.trial_page.trial_view_html``), not the loader's.
+    """
+    path = DATA_DIR / BRIEFING_PAGE_FILE
+    if not path.exists():
+        return None
+    data = _load_briefing_page_cached(str(path), _mtime(path))
+    if not isinstance(data, dict):
+        return None
+    if not (_is_one(data.get("format")) and _is_one(data.get("layout"))):
+        return None
+    if data.get("status") not in ("page", "none") or not _iso_date(data.get("report_date")):
+        return None
+    briefing_id = data.get("briefing_id")
+    if not (isinstance(briefing_id, str) and briefing_id.strip()):
+        return None
+    if data["status"] == "page":
+        page = data.get("page")
+        if not isinstance(page, dict):
+            return None
+        if page.get("data_date") != data["report_date"] or not _is_one(page.get("layout")):
+            return None
+    return data
 
 
 def load_briefings() -> dict:
