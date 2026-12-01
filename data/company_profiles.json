@@ -7,10 +7,10 @@
       "SKHY": "000660.KS"
     },
     "flags": {
-      "ANT": {
-        "date": "2026-11-20",
-        "what": "The card was written from S-1/A No. 3 (2026-11-17), before the final prospectus. The 424B4 (EDGAR accession 0001628280-26-074944, filed 2026-11-19) is now on file: check the card against it (share counts, the concurrent Class N placement, any changed figures) and update.",
-        "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0002130357&type=424B4"
+      "000660.KS": {
+        "date": "2026-11-22",
+        "what": "6-K of 20 Nov 2026 ('Decision on Acquisition of Shares'): SK hynix will convert its bonds in BCPE Pangea Cayman2, Ltd. and buy its outstanding shares, ending with an indirect interest of about 14.1% in Kioxia Holdings; scheduled acquisition date 4 Dec 2026. Check the card's Kioxia wording against it once done.",
+        "url": "https://www.sec.gov/Archives/edgar/data/2120882/000119312526469266/d79768d6k.htm"
       }
     }
   },
@@ -44,7 +44,7 @@
         {
           "name": "Automotive & Industrial",
           "pct": 11.6,
-          "plain": "Wafers for car chips that manage batteries and power, radar and microcontrollers (small control chips), plus SmartSiC wafers (Soitec's silicon-carbide wafers) for electric-vehicle power chips.",
+          "plain": "Wafers for car chips that manage batteries and power, radar and microcontrollers (small control chips).",
           "src": [
             "s1",
             "s2"
@@ -79,6 +79,15 @@
     "customers": {
       "summary": "Revenue is concentrated: the top 5 customers were 61% of FY2026 revenue and the next 5 another 22%. Two customers each exceeded 10%; Soitec does not name them.",
       "named": [
+        {
+          "who": "GlobalFoundries",
+          "what": "Soitec supplies materials to GlobalFoundries' chip plant in Dresden, Germany, a partnership Soitec calls long-standing; it ranked first among that plant's suppliers in GlobalFoundries' 2026 'Strategic Supplier Excellence - Materials' award (announced 30 Sep 2026).",
+          "share": null,
+          "status": "disclosed",
+          "src": [
+            "s4"
+          ]
+        },
         {
           "who": "ZenSemi",
           "what": "Specialty chip foundry; collaboration (announced 29 Jun 2026) under which Soitec will supply 300mm Power-SOI wafers (SOI wafers for power-management chips) to support the development and ramp-up of ZenSemi's new power-chip process.",
@@ -119,7 +128,8 @@
       "src": [
         "s1",
         "s2",
-        "s3"
+        "s3",
+        "s4"
       ]
     },
     "competitors": {
@@ -145,9 +155,10 @@
     "changes": [
       {
         "date": "2026-07-22",
-        "what": "Said it is signing multi-year Capacity Reservation Agreements for Photonics-SOI (wafers for light-based data-centre chips) with multiple customers, who pay cash deposits to secure capacity, with commitments running beyond FY27; none named.",
+        "what": "Said on 22 Jul 2026 that it is signing multi-year Capacity Reservation Agreements with Photonics-SOI customers (wafers for light-based data-centre chips), who pay cash deposits to secure capacity. By 18 Nov 2026 most Photonics-SOI customers had committed through 2028, for about $1.2bn of customer commitments, and €86m of deposits was received in the six months to 30 Sep 2026. No customer is named.",
         "src": [
-          "s3"
+          "s3",
+          "s4"
         ]
       },
       {
@@ -186,11 +197,18 @@
         "url": "https://www.soitec.com/docs/default-source/financial-documents/2026-2027/en/soitec---cp-q1'27---en.pdf?Status=Master&sfvrsn=876486e6_1",
         "date": "2026-07-22",
         "kind": "primary"
+      },
+      {
+        "id": "s4",
+        "title": "Soitec Reports Second Quarter Revenue And Half-Year Results Of Fiscal Year 2027",
+        "url": "https://www.soitec.com/docs/default-source/financial-documents/2026-2027/en/soitec---cp---h1'27-pr---en.pdf?Status=Master&sfvrsn=e7cd3f8b_3bee_3",
+        "date": "2026-11-18",
+        "kind": "primary"
       }
     ],
-    "last_changed": "2026-10-10",
-    "last_checked": "2026-10-10",
-    "check": "writer Opus 5.5 + checker Opus 5.5 (same-model, fresh context) 2026-10-05: 30 claims — 25 C / 1 W / 1 O / 3 MISSING (checker's tally); all re-verified in-session: Skyworks figure removed, production sites corrected, Photonics-SOI capacity agreements added, NSIG licence extension left out (extends an existing partner) | Rotation 2026-10-10, checker Opus 5.5 (fresh context): revenue mix and geography recompute exactly from the URD (note 7.1; delivery-location table). Corrected after in-session re-reads: Qualcomm dropped (the URD cites only the July 2020 announcement, no FY2026 revenue or running deal); the capacity-reservation and ZenSemi lines reworded to the Q1 FY27 release (cash deposits; 'will supply ... to support the development and capacity ramp-up'); brackets added for Photonics-SOI, SmartSiC and Sky5; named customers reordered newest first. No material change missing."
+    "last_changed": "2026-12-01",
+    "last_checked": "2026-12-01",
+    "check": ""
   },
   "AXTI": {
     "name": "AXT Inc",
@@ -2222,12 +2240,14 @@
         },
         {
           "who": "Anthropic",
-          "what": "Claude AI model maker; its compute commitment is initially up to 1 GW on NVIDIA Grace Blackwell and Vera Rubin systems (NVIDIA's rack-scale AI computers). It runs Claude on Microsoft Azure, powered by NVIDIA, so it buys indirectly.",
+          "what": "Claude AI model maker; its compute commitment is initially up to 1 GW on NVIDIA Grace Blackwell and Vera Rubin systems (NVIDIA's rack-scale AI computers). It buys NVIDIA computing indirectly, through cloud providers including Microsoft Azure. NVIDIA agreed in Nov 2025 to invest up to $10bn in Anthropic. Anthropic's IPO filings show NVIDIA bought 120,481,927 of its non-voting shares for about $10.0bn ($83 each, the IPO price) in a private placement completed on 20 Nov 2026; the filings do not say whether this purchase is part of the 2025 commitment.",
           "share": null,
           "status": "disclosed",
           "src": [
             "s10",
-            "s13"
+            "s13",
+            "s20",
+            "s21"
           ]
         }
       ],
@@ -2241,11 +2261,11 @@
       "named": [
         {
           "who": "AMD",
-          "where": "Compute & Networking (data-centre GPUs, CPUs, networking) and Graphics (PC graphics chips)"
+          "where": "Compute & Networking (data-centre GPUs and accelerated computing, SoCs, networking) and Graphics (PC graphics chips)"
         },
         {
           "who": "Intel",
-          "where": "Compute & Networking (AI chips, CPUs, networking) and Graphics (PC graphics chips)"
+          "where": "Compute & Networking (GPUs and accelerated computing, SoCs, networking) and Graphics (PC graphics chips)"
         },
         {
           "who": "Huawei",
@@ -2279,7 +2299,7 @@
     "changes": [
       {
         "date": "2026-10-26",
-        "what": "Expanded its Meta partnership: Meta will deploy Vera Rubin systems and Vera CPUs (NVIDIA's next data-centre processor), Spectrum-X Ethernet and BlueField-4 networking chips, building on a multiyear deal of Feb 2026 for Grace CPUs and millions of Blackwell and Rubin GPUs. NVIDIA will also invest $3bn in Meta's share offering.",
+        "what": "Expanded its Meta partnership: Meta intends to expand its use of Vera Rubin systems and Vera CPUs (NVIDIA's next data-centre processor) and will deploy Spectrum-X Ethernet and BlueField-4 networking chips, building on a multiyear deal of Feb 2026 for Grace CPUs and millions of Blackwell and Rubin GPUs. NVIDIA will also invest $3bn in Meta's share offering.",
         "src": [
           "s19",
           "s7"
@@ -2325,20 +2345,19 @@
         ]
       },
       {
+        "date": "2026-01-26",
+        "what": "Invested $2bn in CoreWeave (a company that rents out AI computing) at $87.20 a share, alongside an expanded partnership: CoreWeave plans to build more than 5 GW of AI data centres by 2030 on NVIDIA technology and to adopt several NVIDIA generations, including Rubin and Vera CPUs, and NVIDIA will help it acquire land, power and buildings.",
+        "src": [
+          "s22"
+        ]
+      },
+      {
         "date": "2025-12-24",
         "what": "Took a non-exclusive licence to Groq's inference technology (LPU, language processing unit — a chip design for running trained AI models quickly) and hired Groq's founder, president and other staff; no shares, products or customer contracts were bought and Groq stays independent. Price: $13.0bn paid at closing plus $4bn, including imputed interest, due within one year. The resulting Groq 3 LPX inference accelerator was in full production by Aug 2026.",
         "src": [
           "s1",
           "s8",
           "s5"
-        ]
-      },
-      {
-        "date": "2025-11-18",
-        "what": "Agreed to invest up to $10bn in Anthropic, subject to closing conditions, in a partnership under which Anthropic committed to initially up to 1 GW of computing on NVIDIA Grace Blackwell and Vera Rubin systems and the two co-design Anthropic models and future NVIDIA chips.",
-        "src": [
-          "s10",
-          "s12"
         ]
       }
     ],
@@ -2407,13 +2426,6 @@
         "kind": "primary"
       },
       {
-        "id": "s12",
-        "title": "NVIDIA Corporation Form 10-Q for the quarter ended October 26, 2025",
-        "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000230/nvda-20251026.htm",
-        "date": "2025-11-19",
-        "kind": "primary"
-      },
-      {
         "id": "s13",
         "title": "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2026 (press release, Form 8-K Exhibit 99.1)",
         "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000019/q4fy26pr.htm",
@@ -2454,10 +2466,31 @@
         "url": "https://nvidianews.nvidia.com/news/nvidia-and-meta-to-expand-collaboration-on-muse-and-muse-family-of-models-amid-robust-growth",
         "date": "2026-10-26",
         "kind": "primary"
+      },
+      {
+        "id": "s20",
+        "title": "Anthropic, PBC final prospectus (Form 424(b)(4)) for its initial public offering of Class A common stock",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm",
+        "date": "2026-11-19",
+        "kind": "secondary"
+      },
+      {
+        "id": "s21",
+        "title": "Anthropic, PBC Form 8-K (Item 3.02: concurrent private placement of Class N common stock completed 20 Nov 2026)",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026075973/ant-20261119.htm",
+        "date": "2026-11-25",
+        "kind": "secondary"
+      },
+      {
+        "id": "s22",
+        "title": "NVIDIA and CoreWeave Strengthen Collaboration to Accelerate Buildout of AI Factories (CoreWeave Form 8-K Exhibit 99.1)",
+        "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000044/ex991pressrelease_final.htm",
+        "date": "2026-01-26",
+        "kind": "primary"
       }
     ],
-    "last_changed": "2026-11-08",
-    "last_checked": "2026-11-08",
+    "last_changed": "2026-12-01",
+    "last_checked": "2026-12-01",
     "check": ""
   },
   "AMD": {
@@ -2654,25 +2687,29 @@
       },
       {
         "date": "2026-09-28",
-        "what": "Signed an agreement on 26 Sep 2026 to acquire World Labs, an AI research lab that builds models which generate and simulate 3D environments. The price is about $8.2bn, paid entirely in AMD shares. Closing is expected by end-2026, subject to regulatory approvals. World Labs CEO Fei-Fei Li is to become AMD's chief scientist.",
+        "what": "Signed an agreement on 26 Sep 2026 to acquire World Labs, an AI research lab that builds models which generate and simulate 3D environments. The price is about $8.2bn, paid entirely in AMD shares. AMD completed the purchase on 13 Nov 2026. AMD said World Labs CEO Fei-Fei Li would become its chief scientist.",
         "src": [
           "s3",
-          "s4"
+          "s4",
+          "s21"
         ]
       },
       {
         "date": "2026-08-06",
-        "what": "Agreed to acquire Taalas, a Toronto start-up designing specialised AI-inference chips (chips that run already-trained AI models). AMD plans to build its technology into the Instinct accelerator roadmap. AMD's Q3 10-Q values the deal at about $2.9bn in cash and stock, including up to about $1.4bn that depends on set conditions; closing is expected in Q4 2026, subject to regulatory approvals.",
+        "what": "Agreed to acquire Taalas, a Toronto start-up designing specialised AI-inference chips (chips that run already-trained AI models). AMD plans to build its technology into the Instinct accelerator roadmap. AMD's Q3 10-Q values the deal at about $2.9bn in cash and stock, including up to about $1.4bn that depends on set conditions. AMD completed the purchase on 17 Nov 2026.",
         "src": [
           "s5",
-          "s17"
+          "s17",
+          "s21"
         ]
       },
       {
         "date": "2026-07-22",
-        "what": "Anthropic agreed to deploy up to 2 GW of Instinct MI450-series GPUs in Helios racks, with the first gigawatt starting 1H 2027. AMD committed to a future equity investment of up to $5bn in Anthropic and will adopt Anthropic's Claude across its engineering teams.",
+        "what": "Anthropic agreed to deploy up to 2 GW of Instinct MI450-series GPUs in Helios racks, with the first gigawatt starting 1H 2027. AMD committed to a future equity investment of up to $5bn in Anthropic and will adopt Anthropic's Claude across its engineering teams. AMD bought 30,120,481 non-voting Anthropic shares for about $2.5bn ($83 each, the IPO price) in a private placement completed on 20 Nov 2026. Anthropic says this counts toward the $5bn commitment. Anthropic can draw the remaining up to $2.5bn only once AMD GPU delivery and deployment milestones have accrued more than the $2.5bn already paid, and expects the first milestone in 2027.",
         "src": [
-          "s6"
+          "s6",
+          "s19",
+          "s20"
         ]
       },
       {
@@ -2682,14 +2719,6 @@
           "s8",
           "s9",
           "s17"
-        ]
-      },
-      {
-        "date": "2025-11-19",
-        "what": "Announced a joint venture with Cisco and HUMAIN, a company of Saudi Arabia's Public Investment Fund. All three are founding investors, and AMD and Cisco are its exclusive technology partners. The plan is up to 1 GW of AI computing capacity by 2030, starting with a 100 MW first phase on MI450 GPUs, with operations expected from 2026. On 31 Aug 2026 the companies said MI355X-based systems were live at HUMAIN and that up to 250 MW more was planned through the JV from 2027.",
-        "src": [
-          "s10",
-          "s11"
         ]
       }
     ],
@@ -2758,20 +2787,6 @@
         "kind": "primary"
       },
       {
-        "id": "s10",
-        "title": "AMD, Cisco and HUMAIN to Form Joint Venture to Deliver World-Leading AI Infrastructure",
-        "url": "https://newsroom.amd.com/news/amd-cisco-and-humain-to-form-joint-venture/",
-        "date": "2025-11-19",
-        "kind": "primary"
-      },
-      {
-        "id": "s11",
-        "title": "AMD, Cisco and HUMAIN Expand Saudi Arabia's AI Infrastructure as AMD Instinct Systems Go Live",
-        "url": "https://ir.amd.com/news-events/press-releases/detail/1298/amd-cisco-and-humain-expand-saudi-arabias-ai-infrastructure-as-amd-instinct-systems-go-live",
-        "date": "2026-08-31",
-        "kind": "primary"
-      },
-      {
         "id": "s14",
         "title": "AMD Form 8-K (Items 1.01, 3.02): warrant issued to OpenAI OpCo, LLC",
         "url": "https://www.sec.gov/Archives/edgar/data/2488/000119312525230895/d28189d8k.htm",
@@ -2798,10 +2813,31 @@
         "url": "https://ir.amd.com/news-events/press-releases/detail/1302/amd-and-meta-advance-strategic-partnership-to-power-metas-superintelligence-infrastructure",
         "date": "2026-10-27",
         "kind": "primary"
+      },
+      {
+        "id": "s19",
+        "title": "Anthropic, PBC final prospectus (Form 424(b)(4)) for its initial public offering of Class A common stock",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm",
+        "date": "2026-11-19",
+        "kind": "secondary"
+      },
+      {
+        "id": "s20",
+        "title": "Anthropic, PBC Form 8-K (Item 3.02: concurrent private placement of Class N common stock completed 20 Nov 2026)",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026075973/ant-20261119.htm",
+        "date": "2026-11-25",
+        "kind": "secondary"
+      },
+      {
+        "id": "s21",
+        "title": "Advanced Micro Devices, Inc. Form S-3ASR (resale registration of shares issued in the Taalas and World Labs acquisitions)",
+        "url": "https://www.sec.gov/Archives/edgar/data/2488/000119312526472370/d171551ds3asr.htm",
+        "date": "2026-11-23",
+        "kind": "primary"
       }
     ],
-    "last_changed": "2026-11-08",
-    "last_checked": "2026-11-08",
+    "last_changed": "2026-12-01",
+    "last_checked": "2026-12-01",
     "check": ""
   },
   "INTC": {
@@ -2833,7 +2869,7 @@
         {
           "name": "Intel Foundry (external revenue only)",
           "pct": 0.6,
-          "plain": "Chip manufacturing, packaging and testing sold to outside companies. The segment's other US$17.5B was wafers and services sold to Intel's own product groups, which cancel out in Intel's total revenue.",
+          "plain": "Chip manufacturing, packaging and testing sold to outside companies. The segment's other US$17.5B was sold to Intel's own businesses and cancels out in Intel's total revenue.",
           "src": [
             "s1"
           ]
@@ -2911,6 +2947,15 @@
           ]
         },
         {
+          "who": "Microsoft",
+          "what": "Long-term agreement announced 17 Nov 2026. It confirms multi-year supply of Xeon server processors for Azure, Microsoft's cloud, including the next generation codenamed Diamond Rapids. Microsoft will also use Intel Foundry's EMIB packaging (a small silicon bridge that joins several chip pieces inside one package) for its own Azure chips. No financial terms disclosed.",
+          "share": null,
+          "status": "disclosed",
+          "src": [
+            "s9"
+          ]
+        },
+        {
           "who": "Google",
           "what": "Multiyear collaboration announced 9 Apr 2026. Google Cloud deploys Xeon 6 processors in its C4 and N4 cloud server types, and the two co-develop custom IPUs (infrastructure processing units: chips that take networking, storage and security work off the main CPU). No financial terms disclosed.",
           "share": null,
@@ -2918,22 +2963,12 @@
           "src": [
             "s4"
           ]
-        },
-        {
-          "who": "Altera",
-          "what": "Former Intel unit (Intel kept 49%) that buys wafers from Intel under a wafer manufacturing and sale agreement: US$126M of revenue in Q3 2026 and US$446M in the nine months to 26 Sep 2026.",
-          "share": null,
-          "status": "disclosed",
-          "src": [
-            "s2",
-            "s8"
-          ]
         }
       ],
       "src": [
         "s1",
-        "s2",
-        "s4"
+        "s4",
+        "s9"
       ]
     },
     "competitors": {
@@ -2985,6 +3020,13 @@
       ]
     },
     "changes": [
+      {
+        "date": "2026-11-17",
+        "what": "Microsoft became the first company to announce use of Intel Foundry's EMIB packaging (a small silicon bridge that joins several chip pieces inside one package) for its own Azure chips. This came under a long-term agreement that also confirms multi-year supply of Xeon server processors, including the next generation codenamed Diamond Rapids. No value, volumes or start dates were disclosed.",
+        "src": [
+          "s9"
+        ]
+      },
       {
         "date": "2026-10-26",
         "what": "Agreed to buy Classiq, a quantum-computing software company, for about US$1.9B, plus up to US$350M more if set milestones are met. Intel may pay in cash or Intel shares. Classiq's software turns a high-level description of a quantum program into a circuit that runs on a quantum computer. Intel plans to combine it with its own spin-qubit chips (quantum bits built into silicon chips with standard chipmaking equipment) to offer a full quantum-computing platform, chips to software. Intel expects the deal to close in the first half of 2027, subject to regulatory approvals.",
@@ -3072,10 +3114,17 @@
         "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000191/intc-20260926.htm",
         "date": "2026-10-30",
         "kind": "primary"
+      },
+      {
+        "id": "s9",
+        "title": "Microsoft and Intel deepen collaboration to deliver differentiated Azure infrastructure",
+        "url": "https://news.microsoft.com/source/2026/11/18/microsoft-and-intel-deepen-collaboration-to-deliver-differentiated-azure-infrastructure/",
+        "date": "2026-11-18",
+        "kind": "primary"
       }
     ],
-    "last_changed": "2026-11-08",
-    "last_checked": "2026-11-08",
+    "last_changed": "2026-12-01",
+    "last_checked": "2026-12-01",
     "check": ""
   },
   "ASML": {
@@ -3671,7 +3720,7 @@
         {
           "name": "Cloud Memory Business Unit (CMBU)",
           "pct": 32.3,
-          "plain": "Memory for the largest cloud companies' servers, plus all of Micron's HBM (stacked memory placed beside AI processors) for every data-centre customer; also standard, low-power and graphics DRAM for those servers.",
+          "plain": "Memory for the largest cloud companies' servers, plus all of Micron's HBM (stacked memory placed beside AI processors) for every data-centre customer; also sells standard, low-power and graphics DRAM.",
           "src": [
             "s12"
           ]
@@ -3770,11 +3819,13 @@
         },
         {
           "who": "Anthropic",
-          "what": "Supply agreement announced 22 Jun 2026 for Micron's data-centre memory and storage, alongside joint engineering on AI infrastructure; Micron also invested in Anthropic's Series H funding round.",
+          "what": "Supply agreement announced 22 Jun 2026 for Micron's data-centre memory and storage, alongside joint engineering on AI infrastructure; Micron also invested in Anthropic's Series H funding round. Anthropic's IPO filings show Micron bought 12,048,192 of its non-voting shares for about $1.0bn ($83 each, the IPO price) in a private placement completed on 20 Nov 2026.",
           "share": null,
           "status": "disclosed",
           "src": [
-            "s5"
+            "s5",
+            "s13",
+            "s14"
           ]
         },
         {
@@ -3952,11 +4003,25 @@
         "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
         "date": "2026-10-09",
         "kind": "primary"
+      },
+      {
+        "id": "s13",
+        "title": "Anthropic, PBC final prospectus (Form 424(b)(4)) for its initial public offering of Class A common stock",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm",
+        "date": "2026-11-19",
+        "kind": "secondary"
+      },
+      {
+        "id": "s14",
+        "title": "Anthropic, PBC Form 8-K (Item 3.02: concurrent private placement of Class N common stock completed 20 Nov 2026)",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026075973/ant-20261119.htm",
+        "date": "2026-11-25",
+        "kind": "secondary"
       }
     ],
-    "last_changed": "2026-10-10",
-    "last_checked": "2026-10-10",
-    "check": "FY2026 10-K update 2026-10-10: writer Opus 5.5 + checker Opus 5.5 (same-model, fresh context); the checker confirmed every claim and recomputed the revenue mix and geography from the 10-K (Notes 20 and 22), with no wrong, overstated, unsourced or missing item. Session spot-check of the same tables against the filing. Judgement calls kept: the GM, Ford and auto-supplier agreements stay in changes as new named customers (no earlier Micron release names them); the Oct 5 Netlist settlement and licence stay out as litigation."
+    "last_changed": "2026-12-01",
+    "last_checked": "2026-12-01",
+    "check": ""
   },
   "000660.KS": {
     "name": "SK hynix Inc.",
@@ -4516,7 +4581,7 @@
       ]
     },
     "customers": {
-      "summary": "No customer's share of revenue is disclosed; buyers are consumers, sellers, advertisers and businesses. Multi-year contracted services not yet counted as revenue (mainly AWS): ~$244 billion at 31 Dec 2025, ~$496 billion at 30 Jun 2026.",
+      "summary": "No customer's share of revenue is disclosed; buyers are consumers, sellers, advertisers and businesses. Multi-year contracted services not yet counted as revenue (mainly AWS): ~$244 billion at 31 Dec 2025, ~$578 billion at 30 Sep 2026.",
       "named": [
         {
           "who": "Anthropic",
@@ -4543,11 +4608,12 @@
       ],
       "src": [
         "s1",
-        "s2"
+        "s2",
+        "s9"
       ]
     },
     "competitors": {
-      "basis": "The FY2025 10-K lists ten kinds of competitor but names no companies; the names below are from one secondary source (Zacks analyst note on Yahoo Finance, 10 Apr 2026)",
+      "basis": "The FY2025 10-K lists ten kinds of competitor but names no companies; the names below are from one secondary source (Zacks analyst note on Yahoo Finance, 9 Apr 2026)",
       "named": [
         {
           "who": "Walmart",
@@ -4568,6 +4634,13 @@
     },
     "changes": [
       {
+        "date": "2026-11-23",
+        "what": "Agreed to buy the technology behind the Decart Optimization Stack (Decart's own technology for getting more performance out of AI chips and the software that runs on them). Decart's three co-founders and its team of AI researchers and engineers will also join Amazon. The team has worked with Amazon on Trainium (Amazon's own AI chip) since 2025. Amazon says the technology will help customers train and run AI models faster and at lower cost. Amazon did not disclose the price, and closing needs regulatory clearance.",
+        "src": [
+          "s8"
+        ]
+      },
+      {
         "date": "2026-04-20",
         "what": "Expanded its Anthropic deal: Amazon invested $5 billion more, with up to $20 billion more made available as Amazon delivers computing capacity. Anthropic committed to spend more than $100 billion on AWS over 10 years, for up to 5 gigawatts of Trainium (Amazon's own AI chip) capacity.",
         "src": [
@@ -4585,17 +4658,9 @@
       },
       {
         "date": "2026-02-27",
-        "what": "Agreed to invest $50 billion in OpenAI ($15 billion first, $35 billion when conditions are met). OpenAI's AWS deal grew by $100 billion over 8 years, AWS became the only outside cloud reseller of OpenAI's Frontier AI-agent platform, and the two will build custom models for Amazon's own apps.",
+        "what": "Agreed to invest $50 billion in OpenAI ($15 billion first, $35 billion when conditions are met). OpenAI's AWS deal grew by $100 billion over 8 years, AWS is to be the only outside cloud provider offering OpenAI's Frontier AI-agent platform, and the two will build custom models for Amazon's own apps.",
         "src": [
           "s4",
-          "s2"
-        ]
-      },
-      {
-        "date": "2025-11-03",
-        "what": "Signed OpenAI as a named AWS customer: a $38 billion multi-year deal for computing clusters built on Nvidia chips, with all capacity due to be in place before the end of 2026.",
-        "src": [
-          "s3",
           "s2"
         ]
       }
@@ -4647,12 +4712,26 @@
         "id": "s7",
         "title": "Top Analyst Reports for Amazon, Walmart & Oracle (Zacks, via Yahoo Finance)",
         "url": "https://finance.yahoo.com/markets/stocks/articles/top-analyst-reports-amazon-walmart-204800953.html",
-        "date": "2026-04-10",
+        "date": "2026-04-09",
         "kind": "secondary"
+      },
+      {
+        "id": "s8",
+        "title": "Amazon to purchase Decart's AI optimization technology to advance chip and model innovation for customers",
+        "url": "https://www.aboutamazon.com/news/company-news/amazon-decart-ai-optimization",
+        "date": "2026-11-23",
+        "kind": "primary"
+      },
+      {
+        "id": "s9",
+        "title": "Amazon.com, Inc. Form 10-Q for the quarter ended September 30, 2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm",
+        "date": "2026-10-30",
+        "kind": "primary"
       }
     ],
-    "last_changed": "2026-10-05",
-    "last_checked": "2026-10-05",
+    "last_changed": "2026-12-01",
+    "last_checked": "2026-12-01",
     "check": ""
   },
   "GOOG": {
@@ -4719,16 +4798,17 @@
       ]
     },
     "customers": {
-      "summary": "No customer or group of affiliated customers exceeded 10% of revenue in 2023–2025; none is named. Backlog (contracted revenue not yet booked): $242.8bn at end-2025, mostly Cloud; $519.5bn at 30 Jun 2026, now including contracts of one year or less.",
+      "summary": "No customer or group of affiliated customers exceeded 10% of revenue in 2023–2025; none is named. Backlog (contracted revenue not yet booked) was $567.7bn at 30 Sep 2026, $560.8bn of it Google Cloud.",
       "named": [
         {
           "who": "Anthropic",
-          "what": "Uses Google Cloud TPUs and services to train and run its Claude AI models; in Oct 2025 expanded to up to 1 million TPUs (well over 1 GW in 2026), which Anthropic valued at tens of billions of dollars; in Apr 2026 signed for multiple more gigawatts of TPU capacity from 2027.",
+          "what": "Uses Google Cloud TPUs and services to train and run its Claude AI models; in Oct 2025 expanded to up to 1 million TPUs (well over 1 GW, a gigawatt being a measure of data-centre power, in 2026), which Anthropic valued at tens of billions of dollars; in Apr 2026 signed for multiple more gigawatts of TPU capacity from 2027. Under a March 2026 cloud agreement, amended May–Oct 2026, Anthropic committed to spend at least about $121.3bn with Google from Apr 2026 to Jul 2033 (Anthropic's prospectus).",
           "share": null,
           "status": "disclosed",
           "src": [
             "s4",
-            "s6"
+            "s6",
+            "s15"
           ]
         },
         {
@@ -4756,7 +4836,8 @@
         "s4",
         "s5",
         "s6",
-        "s7"
+        "s7",
+        "s17"
       ]
     },
     "competitors": {
@@ -4785,11 +4866,12 @@
     },
     "changes": [
       {
-        "date": "2026-05-18",
-        "what": "Formed a joint venture with Blackstone: a new US company selling computing on Google TPUs as a service, separate from Google Cloud. Blackstone makes an initial $5 billion equity commitment (majority owner, as reported); Google supplies TPUs, software and services; about 500 MW (megawatts) of capacity is expected online in 2027.",
+        "date": "2026-05-19",
+        "what": "Formed a joint venture with Blackstone: a new US company selling computing on Google TPUs as a service, separate from Google Cloud. Blackstone committed up to $5 billion of capital; Google holds a minority stake and committed up to $10.0 billion of data-centre and energy backstops for the venture's deals. Google supplies TPUs, software and services; about 500 MW (megawatts) of capacity is expected online in 2027. Named Crux AI in Q3 2026, the venture signed a multi-year agreement with Google that accounted for $16.8 billion of Google's backlog at 30 Sep 2026.",
         "src": [
           "s13",
-          "s14"
+          "s14",
+          "s17"
         ]
       },
       {
@@ -4803,16 +4885,18 @@
       },
       {
         "date": "2026-04-24",
-        "what": "Agreed to invest up to $40.0bn in Anthropic: $10.0bn committed and $30.0bn more if specified operational and financial milestones are met (the Q1 10-Q dates the commitment to March 2026 without naming the company). Alongside it, Google Cloud is to supply 5 GW of computing over five years (reported).",
+        "what": "Agreed to invest up to $40.0bn in Anthropic: $10.0bn committed and $30.0bn more if specified operational and financial milestones are met (the Q1 10-Q dates the commitment to March 2026 without naming the company). Alongside it, Google Cloud is to supply 5 GW (gigawatts) of computing over five years (reported). Anthropic's IPO filings show Google put $10.0bn into Anthropic's Series H funding round in May 2026, which cut the $30.0bn still available under the March 2026 agreement to $20.0bn, and bought 120,481,927 non-voting shares for about $10.0bn ($83 each, the IPO price) in a private placement completed on 20 Nov 2026, which cut it to $10.0bn.",
         "src": [
           "s3",
           "s8",
-          "s9"
+          "s9",
+          "s15",
+          "s16"
         ]
       },
       {
         "date": "2026-03-11",
-        "what": "Agreed to combine its GFiber home-internet unit with Stonepeak's Astound Broadband; Stonepeak will own the majority, and Alphabet expects $1.5bn cash, a $2.0bn note and a 49.99% stake. Closing is expected in late 2026.",
+        "what": "Agreed to combine its GFiber home-internet unit with the investment firm Stonepeak's Astound Broadband; Stonepeak will own the majority, and Alphabet expects $1.5bn cash, a $2.0bn note and a 49.99% stake. Closing is expected in late 2026.",
         "src": [
           "s10",
           "s2"
@@ -4933,10 +5017,31 @@
         "url": "https://finance.yahoo.com/sectors/technology/articles/blackstone-google-tpu-cloud-joint-114334905.html",
         "date": "2026-05-19",
         "kind": "secondary"
+      },
+      {
+        "id": "s15",
+        "title": "Anthropic, PBC final prospectus (Form 424(b)(4)) for its initial public offering of Class A common stock",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm",
+        "date": "2026-11-19",
+        "kind": "secondary"
+      },
+      {
+        "id": "s16",
+        "title": "Anthropic, PBC Form 8-K (Item 3.02: concurrent private placement of Class N common stock completed 20 Nov 2026)",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026075973/ant-20261119.htm",
+        "date": "2026-11-25",
+        "kind": "secondary"
+      },
+      {
+        "id": "s17",
+        "title": "Alphabet Inc. Form 10-Q for the quarter ended September 30, 2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
+        "date": "2026-10-29",
+        "kind": "primary"
       }
     ],
-    "last_changed": "2026-10-05",
-    "last_checked": "2026-10-05",
+    "last_changed": "2026-12-01",
+    "last_checked": "2026-12-01",
     "check": ""
   },
   "MSFT": {
@@ -4999,21 +5104,24 @@
       "named": [
         {
           "who": "OpenAI",
-          "what": "Buys Azure cloud computing and pays Microsoft a share of its revenue; contracted in Oct 2025 to buy an incremental $250 billion of Azure services. Microsoft holds about 25% of OpenAI.",
+          "what": "Buys Azure cloud computing and pays Microsoft a share of its revenue; contracted in Oct 2025 to buy an incremental $250 billion of Azure services. Microsoft held about 24% of OpenAI at 30 Sep 2026, on an as-converted basis.",
           "share": "7.3% of FY2026 revenue ($24.1 billion, including revenue-sharing payments)",
           "status": "disclosed",
           "src": [
             "s1",
-            "s3"
+            "s3",
+            "s11"
           ]
         },
         {
           "who": "Anthropic",
-          "what": "Committed in Nov 2025 to buy $30 billion of Azure computing capacity, and to contract additional capacity of up to one gigawatt; Microsoft committed to invest up to $5 billion in Anthropic.",
+          "what": "Committed in Nov 2025 to buy $30 billion of Azure computing capacity, and to contract additional capacity of up to one gigawatt. Anthropic's IPO prospectus says the agreement, amended between Feb and Nov 2026, commits Anthropic to spend at least $47.2 billion and up to $49.2 billion from Nov 2026 to Jun 2033. Microsoft committed to invest up to $5 billion in Anthropic; Anthropic's IPO filings show Microsoft bought 12,048,192 of its non-voting shares for about $1.0 billion ($83 each, the IPO price) in a private placement completed on 20 Nov 2026.",
           "share": null,
           "status": "disclosed",
           "src": [
-            "s5"
+            "s5",
+            "s9",
+            "s10"
           ]
         }
       ],
@@ -5058,21 +5166,6 @@
         "src": [
           "s6"
         ]
-      },
-      {
-        "date": "2025-11-18",
-        "what": "Signed a partnership with Anthropic: Anthropic committed to buy $30 billion of Azure computing capacity, Microsoft committed to invest up to $5 billion in Anthropic, Claude models were made available in Microsoft Foundry, and Microsoft committed to keep Claude available across its Copilot products.",
-        "src": [
-          "s5"
-        ]
-      },
-      {
-        "date": "2025-10-28",
-        "what": "Signed a new agreement with OpenAI as it became a public benefit corporation: Microsoft's stake became about 27% (valued at about $135 billion by Microsoft); OpenAI contracted to buy an incremental $250 billion of Azure services; Microsoft gave up its right of first refusal to be OpenAI's compute provider; its rights to OpenAI's models and products were extended through 2032.",
-        "src": [
-          "s3",
-          "s4"
-        ]
       }
     ],
     "sources": [
@@ -5095,13 +5188,6 @@
         "title": "Microsoft Corporation Form 10-Q for the quarter ended September 30, 2025 (Note 17, Subsequent Event)",
         "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312525256321/msft-20250930.htm",
         "date": "2025-10-29",
-        "kind": "primary"
-      },
-      {
-        "id": "s4",
-        "title": "The next chapter of the Microsoft–OpenAI partnership (The Official Microsoft Blog)",
-        "url": "https://blogs.microsoft.com/blog/2025/10/28/the-next-chapter-of-the-microsoft-openai-partnership/",
-        "date": "2025-10-28",
         "kind": "primary"
       },
       {
@@ -5131,10 +5217,31 @@
         "url": "https://www.investing.com/analysis/microsofts-175-billion-capex-bet-raises-the-stakes-for-azure-growth-200688792",
         "date": "2026-10-01",
         "kind": "secondary"
+      },
+      {
+        "id": "s9",
+        "title": "Anthropic, PBC final prospectus (Form 424(b)(4)) for its initial public offering of Class A common stock",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm",
+        "date": "2026-11-19",
+        "kind": "secondary"
+      },
+      {
+        "id": "s10",
+        "title": "Anthropic, PBC Form 8-K (Item 3.02: concurrent private placement of Class N common stock completed 20 Nov 2026)",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026075973/ant-20261119.htm",
+        "date": "2026-11-25",
+        "kind": "secondary"
+      },
+      {
+        "id": "s11",
+        "title": "Microsoft Corporation Form 10-Q for the quarter ended September 30, 2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+        "date": "2026-10-28",
+        "kind": "primary"
       }
     ],
-    "last_changed": "2026-10-05",
-    "last_checked": "2026-10-05",
+    "last_changed": "2026-12-01",
+    "last_checked": "2026-12-01",
     "check": ""
   },
   "META": {
@@ -5291,14 +5398,14 @@
     "revenue_mix": {
       "period": "FY2025 (12 months to 31 Dec 2025)",
       "total": "US$4,585 million",
-      "basis": "One reportable segment; the company's disclosed split of revenue by pricing model (consumption-based vs subscription-based, Note 2 of the S-1/A)",
+      "basis": "One reportable segment; the company's disclosed split of revenue by pricing model (consumption-based vs subscription-based, Note 2 of the final IPO prospectus)",
       "segments": [
         {
           "name": "Consumption-based (pay per use)",
           "pct": 82.8,
           "plain": "Fees charged by how much customers use Claude, counted in tokens (small chunks of text) and priced by model, mostly from companies building Claude into their own apps or using Anthropic's apps.",
           "src": [
-            "s1"
+            "s9"
           ]
         },
         {
@@ -5306,12 +5413,12 @@
           "pct": 17.2,
           "plain": "Set fees for a fixed amount of use of Claude's apps, such as the Pro, Max and Ultra plans for individuals and subscription plans for companies, usually for terms of 12 months or less.",
           "src": [
-            "s1"
+            "s9"
           ]
         }
       ],
       "src": [
-        "s1"
+        "s9"
       ]
     },
     "geography": {
@@ -5328,7 +5435,7 @@
         }
       ],
       "src": [
-        "s1"
+        "s9"
       ]
     },
     "customers": {
@@ -5340,7 +5447,7 @@
           "share": "12% of FY2025 revenue",
           "status": "disclosed",
           "src": [
-            "s1"
+            "s9"
           ]
         },
         {
@@ -5349,7 +5456,7 @@
           "share": "12% of FY2025 revenue",
           "status": "disclosed",
           "src": [
-            "s1"
+            "s9"
           ]
         },
         {
@@ -5358,7 +5465,7 @@
           "share": null,
           "status": "disclosed",
           "src": [
-            "s1"
+            "s9"
           ]
         },
         {
@@ -5376,17 +5483,17 @@
           "share": null,
           "status": "disclosed",
           "src": [
-            "s1"
+            "s9"
           ]
         }
       ],
       "src": [
-        "s1",
+        "s9",
         "s2"
       ]
     },
     "competitors": {
-      "basis": "named in its IPO prospectus (S-1/A No. 3, 17 Nov 2026); one reportable segment",
+      "basis": "named in its final IPO prospectus (424B4, filed 19 Nov 2026); one reportable segment",
       "named": [
         {
           "who": "Google (Alphabet)",
@@ -5406,16 +5513,17 @@
         }
       ],
       "src": [
-        "s1"
+        "s9"
       ]
     },
     "changes": [
       {
         "date": "2026-07-22",
-        "what": "Agreed with AMD to deploy up to 2 gigawatts of AMD Instinct MI450 GPUs (AI chips), the first gigawatt from the first half of 2027. AMD committed to invest up to $5.0 billion in Anthropic and will adopt Claude across its engineering teams.",
+        "what": "Agreed with AMD to deploy up to 2 gigawatts of AMD Instinct MI450 GPUs (AI chips), the first gigawatt from the first half of 2027. AMD committed to invest up to $5.0 billion in Anthropic and will adopt Claude across its engineering teams. AMD bought $2.5 billion of Anthropic shares under that commitment on 20 Nov 2026.",
         "src": [
           "s3",
-          "s1"
+          "s9",
+          "s10"
         ]
       },
       {
@@ -5423,7 +5531,7 @@
         "what": "Bought Stainless, which turns a description of a software interface into ready-made code libraries and agent connectors; purchase price $306 million, mostly paid in shares.",
         "src": [
           "s4",
-          "s1"
+          "s9"
         ]
       },
       {
@@ -5431,7 +5539,15 @@
         "what": "Formed a new AI services company with Blackstone, Hellman & Friedman and Goldman Sachs, named Ode with Anthropic, to bring Claude into mid-sized companies.",
         "src": [
           "s5",
-          "s1"
+          "s9"
+        ]
+      },
+      {
+        "date": "2026-04-24",
+        "what": "Google bought $10.0 billion of Anthropic shares and agreed to provide up to $30.0 billion more in debt or equity financing through 2030. Under a cloud agreement of March 2026, Anthropic committed to spend at least about $121.3 billion with Google from April 2026 to July 2033. The investment was first reported on 24 Apr 2026.",
+        "src": [
+          "s9",
+          "s11"
         ]
       },
       {
@@ -5439,7 +5555,7 @@
         "what": "New deal with Amazon for up to 5 gigawatts of computing capacity, committing at least $110.0 billion to AWS from May 2026 to April 2036. Amazon invested $5 billion, with up to $20 billion more in the future.",
         "src": [
           "s6",
-          "s1"
+          "s9"
         ]
       },
       {
@@ -5447,7 +5563,7 @@
         "what": "Bought Coefficient Bio, a start-up building AI models for biological research, to speed up its life-sciences work; paid with 15.4 million shares (about $400 million in press reports).",
         "src": [
           "s8",
-          "s1"
+          "s9"
         ]
       },
       {
@@ -5455,18 +5571,11 @@
         "what": "Bought Bun, a JavaScript runtime (software that runs programs written in JavaScript), to speed up Claude Code; total consideration about $171 million, mostly in shares.",
         "src": [
           "s7",
-          "s1"
+          "s9"
         ]
       }
     ],
     "sources": [
-      {
-        "id": "s1",
-        "title": "Anthropic, PBC - Form S-1/A (Amendment No. 3) Registration Statement",
-        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074338/anthropicpbc-sx1ax3.htm",
-        "date": "2026-11-17",
-        "kind": "primary"
-      },
       {
         "id": "s2",
         "title": "Barclays scales Claude to upgrade operations and improve client experience",
@@ -5515,10 +5624,31 @@
         "url": "https://finance.yahoo.com/sectors/healthcare/articles/anthropic-buys-biotech-startup-coefficient-202840703.html",
         "date": "2026-04-03",
         "kind": "secondary"
+      },
+      {
+        "id": "s9",
+        "title": "Anthropic, PBC - Prospectus (Form 424(b)(4)), Class A Common Stock",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm",
+        "date": "2026-11-19",
+        "kind": "primary"
+      },
+      {
+        "id": "s10",
+        "title": "Anthropic, PBC - Form 8-K (Current Report), date of report 19 Nov 2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026075973/ant-20261119.htm",
+        "date": "2026-11-25",
+        "kind": "primary"
+      },
+      {
+        "id": "s11",
+        "title": "Google to invest up to $40 billion in Anthropic as search giant spreads its AI bets (CNBC)",
+        "url": "https://www.cnbc.com/2026/04/24/google-to-invest-up-to-40-billion-in-anthropic-as-search-giant-spreads-its-ai-bets.html",
+        "date": "2026-04-24",
+        "kind": "secondary"
       }
     ],
-    "last_changed": "2026-11-19",
-    "last_checked": "2026-11-19",
+    "last_changed": "2026-12-01",
+    "last_checked": "2026-12-01",
     "check": ""
   },
   "AVGO": {
@@ -5595,7 +5725,7 @@
         },
         {
           "who": "Anthropic",
-          "what": "Ordered $10bn of Google TPU Ironwood racks (complete server racks built around Google's AI chips) in Q3 FY2025 and $11bn more in Q4 FY2025; to access about 3.5 GW (gigawatts of data-centre power capacity) of TPU-based computing through Broadcom from 2027. Investor-funded vehicles buy AI racks and lease them to Anthropic: a $35bn first tranche (Jun 2026) for over 1 GW, and $63bn of bank and Blackstone financing (Oct 2026) for racks of Broadcom-designed AI chips and networking gear, with deliveries from 2027. On the second, Broadcom covers any gap between 72.5% of the lease still owed and the racks' resale value, up to about $43bn.",
+          "what": "Ordered $10bn of Google TPU Ironwood racks (complete server racks built around Google's AI chips) in Q3 FY2025 and $11bn more in Q4 FY2025; to access about 3.5 GW (gigawatts of data-centre power capacity) of TPU-based computing through Broadcom from 2027. Investor-funded vehicles buy AI racks and lease them to Anthropic: a $35bn first tranche (Jun 2026) for over 1 GW, and $63bn of bank and Blackstone financing (Oct 2026) for racks of Broadcom-designed AI chips and networking gear, with deliveries from 2027. On the second, Broadcom covers any gap between 72.5% of the lease still owed and the racks' resale value, up to about $43bn. Anthropic's IPO filings show Broadcom bought 12,048,192 of its non-voting shares for about $1.0bn ($83 each, the IPO price) in a private placement completed on 20 Nov 2026.",
           "share": null,
           "status": "disclosed",
           "src": [
@@ -5603,7 +5733,9 @@
             "s4",
             "s5",
             "s11",
-            "s12"
+            "s12",
+            "s13",
+            "s14"
           ]
         },
         {
@@ -5766,10 +5898,24 @@
         "url": "https://www.sec.gov/Archives/edgar/data/1730168/000119312526434271/d148323d8k.htm",
         "date": "2026-10-27",
         "kind": "primary"
+      },
+      {
+        "id": "s13",
+        "title": "Anthropic, PBC final prospectus (Form 424(b)(4)) for its initial public offering of Class A common stock",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm",
+        "date": "2026-11-19",
+        "kind": "secondary"
+      },
+      {
+        "id": "s14",
+        "title": "Anthropic, PBC Form 8-K (Item 3.02: concurrent private placement of Class N common stock completed 20 Nov 2026)",
+        "url": "https://www.sec.gov/Archives/edgar/data/2130357/000162828026075973/ant-20261119.htm",
+        "date": "2026-11-25",
+        "kind": "secondary"
       }
     ],
-    "last_changed": "2026-11-08",
-    "last_checked": "2026-11-08",
+    "last_changed": "2026-12-01",
+    "last_checked": "2026-12-01",
     "check": ""
   },
   "PLTR": {
@@ -5825,7 +5971,7 @@
       ]
     },
     "customers": {
-      "summary": "Top three customers were 16% of FY2025 revenue (17% in FY2024); no customer reached 10%. The top 20 averaged $93.9 million each. Palantir does not name its largest customers.",
+      "summary": "Top three customers were 16% of FY2025 revenue (17% in FY2024); none reached 10%, and none is named. The top 20 averaged $93.9 million each. One customer was 25% of amounts owed to Palantir at end-2025.",
       "named": [
         {
           "who": "U.S. Army",
@@ -5968,13 +6114,6 @@
         "src": [
           "s5"
         ]
-      },
-      {
-        "date": "2025-11-04",
-        "what": "Formed Aither, a joint venture with Dubai Holding (Palantir's first in the UAE), to sell Palantir-based AI work to government and private-sector organisations in Dubai.",
-        "src": [
-          "s3"
-        ]
       }
     ],
     "sources": [
@@ -5990,13 +6129,6 @@
         "title": "Palantir Reports Q4 2025 U.S. Comm Revenue Growth of 137% Y/Y and Revenue Growth of 70% Y/Y; Issues FY 2026 Revenue Guidance of 61% Y/Y and U.S. Comm Revenue Guidance of 115% Y/Y, Crushing Consensus Expectations (Form 8-K Exhibit 99.1)",
         "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000004/a2025q4ex991earningsrelease.htm",
         "date": "2026-02-02",
-        "kind": "primary"
-      },
-      {
-        "id": "s3",
-        "title": "Dubai Holding and Palantir launch Aither: A joint venture to lead AI transformation",
-        "url": "https://investors.palantir.com/news-details/2025/Dubai-Holding-and-Palantir-launch-Aither-A-joint-venture-to-lead-AI-transformation/",
-        "date": "2025-11-04",
         "kind": "primary"
       },
       {
@@ -6084,8 +6216,8 @@
         "kind": "primary"
       }
     ],
-    "last_changed": "2026-10-05",
-    "last_checked": "2026-10-05",
+    "last_changed": "2026-12-01",
+    "last_checked": "2026-12-01",
     "check": ""
   },
   "CRWV": {
@@ -6100,7 +6232,7 @@
         {
           "name": "Committed contracts",
           "pct": 98.0,
-          "plain": "Multi-year take-or-pay deals: a customer reserves a set amount of computing capacity for a fixed term and pays for it whether used or not, often with prepayments at signing.",
+          "plain": "Multi-year take-or-pay deals: a customer reserves a set amount of computing capacity for a fixed term and pays for it whether used or not, usually with part paid up front before use starts.",
           "src": [
             "s1"
           ]
@@ -6136,7 +6268,7 @@
       ]
     },
     "customers": {
-      "summary": "Microsoft was ~67% of 2025 revenue; no other customer reached 10%. In Q2 2026 its three largest customers, not named, were 36%, 26% and 10% of revenue.",
+      "summary": "Microsoft was ~67% of 2025 revenue; no other customer reached 10%. In Q3 2026 its two largest customers, not named, were about 30% and 24% of revenue, and no other reached 10%.",
       "named": [
         {
           "who": "Microsoft",
@@ -6189,7 +6321,8 @@
       ],
       "src": [
         "s1",
-        "s2"
+        "s2",
+        "s14"
       ]
     },
     "competitors": {
@@ -6197,19 +6330,19 @@
       "named": [
         {
           "who": "Amazon (AWS)",
-          "where": "general-purpose cloud computing that also rents AI capacity (its one segment)"
+          "where": "general-purpose cloud computing that also rents AI capacity (competes with CoreWeave's single business)"
         },
         {
           "who": "Google (Google Cloud Platform)",
-          "where": "general-purpose cloud computing that also rents AI capacity (its one segment)"
+          "where": "general-purpose cloud computing that also rents AI capacity (competes with CoreWeave's single business)"
         },
         {
           "who": "Microsoft (Azure)",
-          "where": "general-purpose cloud computing that also rents AI capacity (its one segment)"
+          "where": "general-purpose cloud computing that also rents AI capacity (competes with CoreWeave's single business)"
         },
         {
           "who": "Oracle",
-          "where": "general-purpose cloud computing that also rents AI capacity (its one segment)"
+          "where": "general-purpose cloud computing that also rents AI capacity (competes with CoreWeave's single business)"
         }
       ],
       "src": [
@@ -6217,6 +6350,13 @@
       ]
     },
     "changes": [
+      {
+        "date": "2026-09-17",
+        "what": "Began signing short customer contracts alongside its multi-year take-or-pay deals: since 30 Jun 2026, contracts of about three to six months, priced at about $40.0 million a year per megawatt of power the computers need.",
+        "src": [
+          "s15"
+        ]
+      },
       {
         "date": "2026-04-15",
         "what": "Jane Street, an existing customer, committed about $6 billion to use CoreWeave's AI cloud and bought $1 billion of its Class A shares at $109.00 each.",
@@ -6243,36 +6383,6 @@
         "what": "Nvidia invested $2 billion in CoreWeave Class A shares at $87.20 each, with an expanded partnership: Nvidia to help it secure land, power and buildings for data centres, and to test its software for inclusion in Nvidia's reference designs for other cloud firms.",
         "src": [
           "s7"
-        ]
-      },
-      {
-        "date": "2025-10-30",
-        "what": "Agreed to buy Marimo, maker of an open-source Python notebook (a coding workspace for data and AI work); the deal closed the same day, with 844,735 Class A shares issued to Marimo's former holders.",
-        "src": [
-          "s10",
-          "s1"
-        ]
-      },
-      {
-        "date": "2025-10-28",
-        "what": "Set up CoreWeave Federal to sell its AI cloud to U.S. government agencies and their defence-industry partners.",
-        "src": [
-          "s11"
-        ]
-      },
-      {
-        "date": "2025-10-15",
-        "what": "New customer Poolside (an AI model developer): CoreWeave to supply a cluster of more than 40,000 Nvidia GPUs.",
-        "src": [
-          "s12"
-        ]
-      },
-      {
-        "date": "2025-10-06",
-        "what": "Agreed to buy Monolith AI (London), which makes AI software for engineering simulation and testing at industrial and manufacturing firms; closed 5 Nov 2025, when CoreWeave issued $185 million of convertible notes to former Monolith holders.",
-        "src": [
-          "s13",
-          "s1"
         ]
       }
     ],
@@ -6341,36 +6451,22 @@
         "kind": "primary"
       },
       {
-        "id": "s10",
-        "title": "CoreWeave Acquires Marimo",
-        "url": "https://www.coreweave.com/news/coreweave-acquires-marimo-to-unify-the-generative-ai-developer-workflow",
-        "date": "2025-10-30",
+        "id": "s14",
+        "title": "CoreWeave, Inc. Form 10-Q for the quarter ended September 30, 2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm",
+        "date": "2026-11-12",
         "kind": "primary"
       },
       {
-        "id": "s11",
-        "title": "CoreWeave to Enter the U.S. Federal Market",
-        "url": "https://www.coreweave.com/news/coreweave-to-enter-the-u-s-federal-market",
-        "date": "2025-10-28",
-        "kind": "primary"
-      },
-      {
-        "id": "s12",
-        "title": "CoreWeave Announces Partnership with Foundation Model Company Poolside",
-        "url": "https://www.coreweave.com/news/coreweave-announces-partnership-with-foundation-model-company-poolside-to-deliver-ai-cloud-services",
-        "date": "2025-10-15",
-        "kind": "primary"
-      },
-      {
-        "id": "s13",
-        "title": "CoreWeave to Acquire Monolith, Expanding AI Cloud Platform into Industrial Innovation",
-        "url": "https://www.coreweave.com/news/coreweave-to-acquire-monolith-expanding-ai-cloud-platform-into-industrial-innovation",
-        "date": "2025-10-06",
+        "id": "s15",
+        "title": "CoreWeave, Inc. prospectus supplement (Form 424(b)(5)), 2033 convertible notes",
+        "url": "https://www.sec.gov/Archives/edgar/data/1769628/000162828026062362/coreweave-424b5.htm",
+        "date": "2026-09-17",
         "kind": "primary"
       }
     ],
-    "last_changed": "2026-10-05",
-    "last_checked": "2026-10-05",
+    "last_changed": "2026-12-01",
+    "last_checked": "2026-12-01",
     "check": ""
   },
   "LITE": {
@@ -7475,170 +7571,154 @@
   "IFX.DE": {
     "name": "Infineon Technologies AG",
     "listing": "Xetra (Frankfurt) · EUR",
-    "what_they_do": "Infineon designs and makes chips that switch and convert electricity (power semiconductors, built on silicon and on the newer materials silicon carbide and gallium nitride), plus microcontrollers (small computers on a chip that run one job, such as braking), sensors and wireless chips. About half its revenue comes from chips for cars. Other buyers make solar, wind and grid equipment, power supplies for AI data centres, and phones and other electronics. It also makes the security chips in bank cards and passports.",
+    "what_they_do": "Infineon designs and makes chips that switch and convert electricity (power semiconductors, built on silicon and on the newer materials silicon carbide and gallium nitride), plus microcontrollers (small computers on a chip that run one job, such as braking), sensors and wireless chips. Its Automotive segment made up 47% of FY2026 revenue. Other buyers make solar, wind and grid equipment, power supplies for AI data centres, and phones and other electronics. It also makes security chips used in bank cards and passports.",
     "revenue_mix": {
-      "period": "FY2025 (12 months to 30 Sep 2025)",
-      "total": "€14,662 million",
-      "basis": "Revenue from contracts with customers by reporting segment (segment note 29, annual report 2025). Since 1 Jan 2025 the Sense & Control business line sits in Power & Sensor Systems instead of Automotive, and FY2025 figures reflect that move from 1 Oct 2024. Shares are of Group revenue. Other Operating Segments (€3m, 0.02%) are not shown.",
+      "period": "FY2026 (12 months to 30 Sep 2026)",
+      "total": "€16,353 million",
+      "basis": "Revenue by reporting segment (segment note 28, annual report 2026). FY2026 is still reported in the four old segments; from 1 Oct 2026 Infineon is run as three. Restated on the new structure, FY2026 revenue was Automotive €7,765m (47.5%), Power Systems €5,434m (33.2%) and Edge Systems €3,154m (19.3%). On 1 Oct 2025 a product line of power-switch driver and signal chips moved from Green Industrial Power to Power & Sensor Systems; FY2025 figures were adjusted. Shares are of Group revenue.",
       "segments": [
         {
           "name": "Automotive",
-          "pct": 50.5,
+          "pct": 46.9,
           "plain": "Chips for cars: microcontrollers (small computers on a chip) for engine control, safety and driver-assistance systems, smart power switches that replace fuses, power chips for electric drives, and in-car Ethernet data links.",
           "src": [
-            "s1"
+            "s9"
           ]
         },
         {
           "name": "Power & Sensor Systems",
-          "pct": 28.7,
-          "plain": "Power chips and their control chips for AI-server and data-centre power supplies (over €700m in FY2025), chargers and adapters, robots and 5G equipment, plus sensors and tiny microphones used in smartphones.",
+          "pct": 34.7,
+          "plain": "Power chips and control chips for data-centre power supplies (€1.7bn from AI data centres plus about €0.5bn from other data centres in FY2026), chargers and robots, plus sensors and chips for tiny smartphone microphones.",
           "src": [
-            "s1"
+            "s9"
           ]
         },
         {
           "name": "Green Industrial Power",
-          "pct": 11.1,
+          "pct": 10.4,
           "plain": "Power transistors and modules (high-voltage electrical switches) for solar and wind power, power grids, energy storage, electric-vehicle charging stations, trains, industrial motor drives and air conditioning.",
           "src": [
-            "s1"
+            "s9"
           ]
         },
         {
           "name": "Connected Secure Systems",
-          "pct": 9.7,
+          "pct": 8.0,
           "plain": "Microcontrollers and Wi-Fi, Bluetooth and NFC (short-range tap-to-pay radio) chips for smart-home devices, appliances and electronics, plus security chips used in bank cards, passports and ID cards.",
           "src": [
-            "s1"
+            "s9"
           ]
         }
       ],
       "src": [
-        "s1"
+        "s9"
       ]
     },
     "geography": {
-      "period": "FY2025 (12 months to 30 Sep 2025)",
-      "basis": "Revenue from external customers by customer location (entity-wide disclosures, note 29)",
+      "period": "FY2026 (12 months to 30 Sep 2026)",
+      "basis": "Revenue from third parties by customer location (entity-wide disclosures, note 28)",
       "regions": [
         {
-          "name": "Greater China (Mainland China, Hong Kong and Taiwan; Mainland China and Hong Kong alone 28.7%)",
-          "pct": 38.1
+          "name": "Greater China (Mainland China, Hong Kong and Taiwan; Mainland China and Hong Kong alone 29.1%)",
+          "pct": 40.4
         },
         {
-          "name": "Europe, Middle East, Africa (Germany 9.8%)",
-          "pct": 23.8
+          "name": "Europe, Middle East, Africa (Germany 8.9%)",
+          "pct": 21.7
         },
         {
           "name": "Asia-Pacific (excluding Japan and Greater China)",
-          "pct": 16.7
+          "pct": 18.3
         },
         {
-          "name": "Americas (USA 10.3%)",
-          "pct": 12.5
+          "name": "Americas (USA 9.8%)",
+          "pct": 12.2
         },
         {
           "name": "Japan",
-          "pct": 9.0
+          "pct": 7.4
         }
       ],
       "src": [
-        "s1"
+        "s9"
       ]
     },
     "customers": {
-      "summary": "No customer exceeded 10% of FY2025 revenue. Infineon names its ten largest direct customers in alphabetical order without shares; it also sells through ten named distributors, including Arrow, Avnet and WPG, and contract assemblers Foxconn and Flex.",
+      "summary": "One unnamed customer accounted for €1,679m, about 10% of FY2026 revenue, across all four segments. Infineon names its ten largest direct customers in alphabetical order without shares, and sells through ten named distributors, including Arrow, Avnet and WPG.",
       "named": [
         {
+          "who": "Unnamed customer A",
+          "what": "Bought from all four segments in FY2026; Infineon does not name it",
+          "share": "about 10% of FY2026 revenue (€1,679m)",
+          "status": "disclosed",
+          "src": [
+            "s9"
+          ]
+        },
+        {
           "who": "Aptiv",
-          "what": "One of Infineon's ten largest direct customers in FY2025; listed among its Automotive customers",
+          "what": "One of Infineon's ten largest direct customers in FY2026; listed among its Automotive customers",
           "share": null,
           "status": "disclosed",
           "src": [
-            "s2"
+            "s10"
           ]
         },
         {
           "who": "Aumovio",
-          "what": "One of Infineon's ten largest direct customers in FY2025; listed among its Automotive customers",
+          "what": "One of Infineon's ten largest direct customers in FY2026; listed among its Automotive customers",
           "share": null,
           "status": "disclosed",
           "src": [
-            "s2"
+            "s10"
           ]
         },
         {
           "who": "Bosch",
-          "what": "One of Infineon's ten largest direct customers in FY2025; listed among its Automotive customers",
+          "what": "One of Infineon's ten largest direct customers in FY2026; listed among its Automotive and Edge Systems customers",
           "share": null,
           "status": "disclosed",
           "src": [
-            "s2"
+            "s10"
           ]
         },
         {
           "who": "Delta",
-          "what": "One of Infineon's ten largest direct customers in FY2025; listed among its Power & Sensor Systems customers",
+          "what": "One of Infineon's ten largest direct customers in FY2026; listed among its Edge Systems and Power Systems customers",
           "share": null,
           "status": "disclosed",
           "src": [
-            "s2"
-          ]
-        },
-        {
-          "who": "Forvia",
-          "what": "One of Infineon's ten largest direct customers in FY2025; listed among its Automotive customers",
-          "share": null,
-          "status": "disclosed",
-          "src": [
-            "s2"
+            "s10"
           ]
         }
       ],
       "src": [
-        "s1",
-        "s2"
+        "s9",
+        "s10"
       ]
     },
     "competitors": {
-      "basis": "The FY2025 annual report names no competitors. These are named in the market-share charts of Infineon's own November 2025 company presentation (2024 data from TechInsights and Omdia). In those charts Infineon is first, with 13.5% of automotive chips, 17.4% of power chips and modules, and 21.4% of microcontrollers.",
+      "basis": "The FY2026 annual report names no competitors. These are named in the market-share charts of Infineon's own November 2026 company presentation (2025 data from TechInsights and ABI Research). There Infineon is first with 12.8% of automotive chips and 26.3% of security chips. Its power-chip (17.3%) and microcontroller (23.1%) charts there do not name competitors.",
       "named": [
         {
           "who": "NXP",
-          "where": "Automotive chips (Automotive) and microcontrollers (Automotive, Connected Secure Systems)"
-        },
-        {
-          "who": "STMicroelectronics",
-          "where": "Automotive chips, power chips and modules, and microcontrollers (all four segments)"
-        },
-        {
-          "who": "Renesas",
-          "where": "Automotive chips (Automotive) and microcontrollers (Automotive, Connected Secure Systems)"
+          "where": "Automotive chips, 9.6% (Automotive); security chips, 22.7% (Connected Secure Systems)"
         },
         {
           "who": "Texas Instruments",
-          "where": "Automotive chips (Automotive)"
+          "where": "Automotive chips, 7.8% (Automotive)"
         },
         {
-          "who": "onsemi",
-          "where": "Power chips and modules (Green Industrial Power, Power & Sensor Systems, Automotive)"
+          "who": "STMicroelectronics",
+          "where": "Automotive chips, 6.2% (Automotive); security chips, 14.6% (Connected Secure Systems)"
         },
         {
-          "who": "Mitsubishi",
-          "where": "Power chips and modules (Green Industrial Power, Power & Sensor Systems, Automotive)"
-        },
-        {
-          "who": "Fuji",
-          "where": "Power chips and modules (Green Industrial Power, Power & Sensor Systems, Automotive)"
-        },
-        {
-          "who": "Microchip",
-          "where": "Microcontrollers (Automotive, Connected Secure Systems)"
+          "who": "Micron",
+          "where": "Automotive chips, 6.1% (Automotive)"
         }
       ],
       "src": [
-        "s2"
+        "s10"
       ]
     },
     "changes": [
@@ -7651,37 +7731,34 @@
         ]
       },
       {
-        "date": "2026-05-06",
-        "what": "Announced a cut from four reporting segments to three, effective 1 Jul 2026. Automotive stays. Power Systems combines Green Industrial Power with the power part of Power & Sensor Systems, including AI data-centre power supplies. Edge Systems combines Connected Secure Systems with the sensor, RF (radio) and USB business of Power & Sensor Systems. Past periods are to be restated pro forma.",
+        "date": "2026-08-24",
+        "what": "Agreed to buy C2i Semiconductors, a company in Bengaluru, India, that designs chips which control and deliver power to the processors in AI servers. The deal completed on 1 Oct 2026 for €90m, mostly paid in cash at closing plus a contingent part, and C2i went into the new Power Systems segment.",
         "src": [
-          "s4"
+          "s9",
+          "s11",
+          "s12"
+        ]
+      },
+      {
+        "date": "2026-05-06",
+        "what": "Announced a cut from four reporting segments to three. Automotive largely stays. Power Systems combines Green Industrial Power with the power part of Power & Sensor Systems, including AI data-centre power supplies. Edge Systems combines Connected Secure Systems with the sensor, RF (radio) and USB business of Power & Sensor Systems. The change began on 1 Jul 2026 and was completed on 1 Oct 2026; FY2025 and FY2026 revenue have been restated on the new segments.",
+        "src": [
+          "s4",
+          "s9"
         ]
       },
       {
         "date": "2026-02-03",
-        "what": "Agreed to buy ams OSRAM's non-optical analog/mixed-signal sensor business (sensors for cars, factories and medical devices, such as X-ray detector chips) for €570m in cash. The business had about €230m of expected 2026 revenue and about 230 staff, and came with no factories. The deal completed on 1 Jul 2026 and the business went into Infineon's new Edge Systems division.",
+        "what": "Agreed to buy ams OSRAM's non-optical analog/mixed-signal sensor business (sensors for cars, factories and medical devices, such as X-ray detector chips) for €570m in cash. The business had about €230m of expected 2026 revenue and about 230 staff, and came with no factories. The deal completed on 1 Jul 2026; the business was reported in Power & Sensor Systems for FY2026 and moved to the new Edge Systems segment on 1 Oct 2026.",
         "src": [
           "s3",
           "s5",
-          "s6"
+          "s6",
+          "s9"
         ]
       }
     ],
     "sources": [
-      {
-        "id": "s1",
-        "title": "Annual Report 2025 (Infineon Technologies AG)",
-        "url": "https://www.infineon.com/assets/row/public/documents/corporate/investors/annual-reports/2025/2025-annual-report-v01-00-en.pdf",
-        "date": "2025-11-28",
-        "kind": "primary"
-      },
-      {
-        "id": "s2",
-        "title": "Infineon Technologies AG November 2025 Company presentation",
-        "url": "https://www.infineon.com/assets/row/public/documents/corporate/fy2025-q4-web-en.pdf",
-        "date": "2025-11-12",
-        "kind": "primary"
-      },
       {
         "id": "s3",
         "title": "Investor Relations 03 February 2026: Infineon to acquire non-optical analog/mixed-signal sensor business from ams OSRAM",
@@ -7723,16 +7800,44 @@
         "url": "https://www.infineon.com/content/dam/infineon/row/public/documents/corporate/investors/presentations/2026/2026-09-16-infineon-memory-divestment-v01-00-en.pdf",
         "date": "2026-09-16",
         "kind": "primary"
+      },
+      {
+        "id": "s9",
+        "title": "Annual Report 2026 (Infineon Technologies AG)",
+        "url": "https://www.infineon.com/assets/row/public/documents/corporate/investors/annual-reports/2026/2026-annual-report-v01-00-en.pdf",
+        "date": "2026-11-27",
+        "kind": "primary"
+      },
+      {
+        "id": "s10",
+        "title": "Infineon Technologies AG November 2026 Company presentation",
+        "url": "https://www.infineon.com/assets/row/public/documents/corporate/fy2026-q4-web-en.pdf",
+        "date": "2026-11-10",
+        "kind": "primary"
+      },
+      {
+        "id": "s11",
+        "title": "Infineon acquires C2i Semiconductors to expand its innovation capabilities in AI data center power management solutions",
+        "url": "https://www.infineon.com/press-release/2026/infpr202608-129",
+        "date": "2026-08-24",
+        "kind": "primary"
+      },
+      {
+        "id": "s12",
+        "title": "Infineon completes acquisition of C2i Semiconductors to expand innovation capabilities in AI data center power management solutions",
+        "url": "https://www.infineon.com/press-release/2026/infpr202610-002",
+        "date": "2026-10-05",
+        "kind": "primary"
       }
     ],
-    "last_changed": "2026-10-06",
-    "last_checked": "2026-10-06",
+    "last_changed": "2026-12-01",
+    "last_checked": "2026-12-01",
     "check": ""
   },
   "SNDK": {
     "name": "Sandisk Corporation",
     "listing": "Nasdaq · USD",
-    "what_they_do": "Sandisk designs and makes NAND flash memory (chips that keep data when the power is off) and sells it as solid-state drives (SSDs — storage drives with no moving parts), built-in storage chips for phones, PCs and cars, memory cards and USB sticks. Its buyers are cloud and data-centre operators, device makers, distributors and retailers. All its flash wafers come from eight plants in Japan run in joint ventures with Kioxia, in which Sandisk holds 49.9%. It was spun off from Western Digital in February 2025.",
+    "what_they_do": "Sandisk designs and makes NAND flash memory (chips that keep data when the power is off) and sells it as solid-state drives (SSDs — storage drives with no moving parts), built-in storage chips for phones, PCs and cars, memory cards and USB sticks. Its buyers are cloud and data-centre operators, device makers, distributors and retailers. All its flash wafers come from eight Kioxia-owned plants in Japan, through joint ventures with Kioxia in which Sandisk holds 49.9%. It was spun off from Western Digital in February 2025.",
     "revenue_mix": {
       "period": "FY2026 (53 weeks to 3 Jul 2026)",
       "total": "US$20,248 million",
@@ -7801,7 +7906,7 @@
       ]
     },
     "customers": {
-      "summary": "No customer was more than 10% of FY2026 revenue, and the top 10 together were 44%. Sandisk does not name its largest customers. Three customers held 19%, 12% and 10% of receivables at 3 Jul 2026.",
+      "summary": "No customer was more than 10% of FY2026 revenue, and the top 10 together were 44%. In the quarter to 2 Oct 2026 two customers were 12% each. Sandisk does not name its largest customers.",
       "named": [
         {
           "who": "Meta Platforms",
@@ -7815,7 +7920,8 @@
       ],
       "src": [
         "s1",
-        "s4"
+        "s4",
+        "s5"
       ]
     },
     "competitors": {
@@ -7853,10 +7959,11 @@
     "changes": [
       {
         "date": "2026-04-30",
-        "what": "First move to multi-year volume contracts, which Sandisk calls New Business Model agreements. Customers commit to buy stated volumes, mostly over several years, at prices with fixed and variable parts, backed by cash deposits and collateral held at banks. The first five agreements were announced on 30 Apr 2026. At 3 Jul 2026 the contracts held $59.8bn of revenue not yet recognised, $1.5bn of refund liabilities, mostly customer security deposits and $5.0bn of collateral. Two more, worth $31.3bn, were signed after the year ended.",
+        "what": "First move to multi-year volume contracts, which Sandisk calls New Business Model agreements. Customers commit to buy stated volumes, mostly over several years, at prices with fixed and variable parts, backed by cash deposits and collateral held at banks. The first five agreements were announced on 30 Apr 2026. At 3 Jul 2026 the contracts held $59.8bn of revenue not yet recognised, $1.5bn of refund liabilities, mostly customer security deposits and $5.0bn of collateral. Two more, worth $31.3bn, were signed after the year ended. Revenue not yet recognised under these contracts was $88.9bn at 2 Oct 2026.",
         "src": [
           "s3",
-          "s1"
+          "s1",
+          "s5"
         ]
       },
       {
@@ -7895,10 +8002,17 @@
         "url": "https://ca.finance.yahoo.com/news/sandisk-surges-meta-memo-confirms-144608854.html",
         "date": "2026-07-09",
         "kind": "secondary"
+      },
+      {
+        "id": "s5",
+        "title": "Sandisk Corporation Form 10-Q for the quarter ended October 2, 2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026068601/sndk-20261002.htm",
+        "date": "2026-10-30",
+        "kind": "primary"
       }
     ],
-    "last_changed": "2026-10-06",
-    "last_checked": "2026-10-06",
+    "last_changed": "2026-12-01",
+    "last_checked": "2026-12-01",
     "check": ""
   },
   "D05.SI": {
