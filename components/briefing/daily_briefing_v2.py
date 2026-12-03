@@ -541,8 +541,14 @@ def _week(latest: dict) -> str:
         body += (f'<details class="bf-rchk"><summary><b>Catalyst rechecks due:</b> {n} item{"s" if n != 1 else ""} '
                  f'across {len(rchk)} date{"s" if len(rchk) != 1 else ""}</summary><ul>{li}</ul></details>')
     if body:
-        body += ('<div class="bf-key"><span data-kind="macro">Macro release</span>'
-                 '<span data-kind="earnings">Earnings</span><span data-kind="event">Conference</span></div>')
+        # The key names what each kind holds on the card, not what the kind was first made for
+        # (owner 2026-12-03: "make it clearer whats an event and whats a news"). On that day's
+        # card 15 of 23 rows were kind "event" and 4 of them named a conference or a keynote;
+        # the rest were company, court and filing dates. Two of the 7 "macro" rows were policy
+        # dates (a tariff's start, a comment deadline), not data releases.
+        body += ('<div class="bf-key"><span data-kind="macro">Economy &amp; policy</span>'
+                 '<span data-kind="earnings">Earnings</span>'
+                 '<span data-kind="event">Company &amp; other dates</span></div>')
     return _sec("Week ahead", body, "all times SGT", cls="bf-cal",
                 prov="Calendar: morning report · Rechecks: catalysts.json")
 

@@ -159,7 +159,11 @@ def test_v2_sources_are_chips_where_used_and_repo_paths_are_not_links():
 def test_v2_week_and_earnings_and_chart():
     html = briefing_card_html(_v2(), "2026-09-28")
     assert "Tonight" in html and "No scheduled US release." in html and "JOLTS (Aug)" in html
-    assert '<span data-kind="event">Conference</span>' in html                # legend names the new kind
+    # The key says what each kind holds: "event" is any company, court, conference or market date,
+    # "macro" a data release or a policy date (the key said "Conference" and "Macro release" until 2026-12-03).
+    assert '<span data-kind="event">Company &amp; other dates</span>' in html
+    assert '<span data-kind="macro">Economy &amp; policy</span>' in html
+    assert ">Conference<" not in html and ">Macro release<" not in html
     assert "Catalyst rechecks due:</b> 1 item across 1 date" in html
     assert "~$51.2B" in html and "$50.0B ± 1.0" in html and "analysts 51.2" in html
     assert "Analysts expect" in html and "Company forecast" in html and "Analyst estimates" in html
