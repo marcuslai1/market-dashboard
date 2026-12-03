@@ -2849,6 +2849,33 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
   .bf-cols > .bf-sec { grid-column: 1 / -1; }
 }
 
+/* A wide desktop window: the Briefing uses the empty sides, and the calendar gets the
+   width (owner 2026-12-03: "the calender is too thin, could be wider given how much
+   space is on the desktop version"). At a 1920px window the page stopped at 1,200px
+   with about 350px empty on each side, the right-hand column was 458px and a Week
+   ahead day 228px, five or six lines an event.
+   1. On the Briefing, when the card is in two columns, the page's content may reach
+      1,480px. The Watchlist and Terminology keep 1,200px, so on a wide window the
+      masthead is wider on the Briefing than on the other two tabs.
+   2. The left column stops at 665px: its sentences are capped at 60ch and cannot use
+      more, and everything past that goes to the right-hand column. Up to a 1,200px
+      page the first track is the old 1.45 : 1 share of the width less the 28px gap
+      (664.6px in a 1,200px page, under the 665px stop), so both columns keep the
+      widths they had.
+   3. Week ahead stays two days abreast when the right-hand column passes 560px (the
+      wide card's rule would set three at about 230px, no wider than before). An odd
+      last day takes the whole row at any width of that column. Both rules sit inside
+      the 1220px window rule: below it the wrappers take no box, the card itself is
+      the container, and a tablet's Week ahead must keep its three to five columns. */
+[data-testid="stMainBlockContainer"]:has(.bf-cols) { max-width: calc(1480px + 10rem) !important; }
+@media (min-width: 1220px) {
+  .bf .bf-cols { grid-template-columns: min(665px, calc((100% - 28px) * 1.45 / 2.45)) minmax(0, 1fr); }
+  .bf .bf-col-coming .bf-wk > .bf-day:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  @container (min-width: 560.01px) {
+    .bf .bf-col-coming .bf-wk { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}
+
 /* ── Long text set as lists (owner 2026-11-24: "text dumps with no structuring") ───────────────
    Four blocks of the briefing card were one paragraph each: the markets note (15 lines on a
    phone), "Also moved, not looked up" (14), the data notes (14) and the source note under
