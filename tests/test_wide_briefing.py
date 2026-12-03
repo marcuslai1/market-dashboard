@@ -49,7 +49,7 @@ def test_week_ahead_stays_two_abreast_in_the_right_hand_column_only():
     assert ".bf .bf-col-coming .bf-wk { grid-template-columns: repeat(2, minmax(0, 1fr)); }" in wide
     assert ".bf .bf-col-coming .bf-wk > .bf-day:last-child:nth-child(odd) { grid-column: 1 / -1; }" in _PC
     # Below 1220px the wrappers take no box and the card is the container: a rule outside the
-    # window rule would set a tablet's Week ahead two abreast in place of its three to five.
+    # window rule would set a tablet's Week ahead two abreast in place of its three or four.
     assert "bf-wk" not in _outside_media(_RULES)
     assert _RULES.count("@container") == 1 and _RULES.count("@media") == 1
     # The tablet's rule is still the wide card's own.

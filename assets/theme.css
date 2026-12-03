@@ -2860,13 +2860,13 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
    2. The left column stops at 665px: its sentences are capped at 60ch and cannot use
       more, and everything past that goes to the right-hand column. Up to a 1,200px
       page the first track is the old 1.45 : 1 share of the width less the 28px gap
-      (664.6px in a 1,200px page, under the 665px stop), so both columns keep the
+      (about 664.5px in a 1,200px page, under the 665px stop), so both columns keep the
       widths they had.
    3. Week ahead stays two days abreast when the right-hand column passes 560px (the
       wide card's rule would set three at about 230px, no wider than before). An odd
       last day takes the whole row at any width of that column. Both rules sit inside
       the 1220px window rule: below it the wrappers take no box, the card itself is
-      the container, and a tablet's Week ahead must keep its three to five columns. */
+      the container, and a tablet's Week ahead must keep its three or four columns. */
 [data-testid="stMainBlockContainer"]:has(.bf-cols) { max-width: calc(1480px + 10rem) !important; }
 @media (min-width: 1220px) {
   .bf .bf-cols { grid-template-columns: min(665px, calc((100% - 28px) * 1.45 / 2.45)) minmax(0, 1fr); }

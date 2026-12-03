@@ -163,6 +163,7 @@ def test_v2_week_and_earnings_and_chart():
     # "macro" a data release or a policy date (the key said "Conference" and "Macro release" until 2026-12-03).
     assert '<span data-kind="event">Company &amp; other dates</span>' in html
     assert '<span data-kind="macro">Economy &amp; policy</span>' in html
+    assert '<span data-kind="earnings">Earnings</span>' in html
     assert ">Conference<" not in html and ">Macro release<" not in html
     assert "Catalyst rechecks due:</b> 1 item across 1 date" in html
     assert "~$51.2B" in html and "$50.0B ± 1.0" in html and "analysts 51.2" in html

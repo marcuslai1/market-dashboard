@@ -544,8 +544,9 @@ def _week(latest: dict) -> str:
         # The key names what each kind holds on the card, not what the kind was first made for
         # (owner 2026-12-03: "make it clearer whats an event and whats a news"). On that day's
         # card 15 of 23 rows were kind "event" and 4 of them named a conference or a keynote;
-        # the rest were company, court and filing dates. Two of the 7 "macro" rows were policy
-        # dates (a tariff's start, a comment deadline), not data releases.
+        # the rest were a Senate hearing and company, court and filing dates. Three of the 7
+        # "macro" rows were policy dates (a tariff's start, a comment deadline, the Fed's rate
+        # decision), not data releases.
         body += ('<div class="bf-key"><span data-kind="macro">Economy &amp; policy</span>'
                  '<span data-kind="earnings">Earnings</span>'
                  '<span data-kind="event">Company &amp; other dates</span></div>')
