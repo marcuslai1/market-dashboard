@@ -255,11 +255,11 @@ def test_phone_sizes_need_a_phone_window_and_a_narrow_card():
 
 def test_the_wide_card_rules_apply_only_to_a_wide_card():
     """On a narrow card a movers row is a grid and its cells take no padding (an unscoped rule added
-    352px to the phone's Names that moved in a trial); Week ahead sets a day at 200px or more (at
-    112px a 1024px window drew seven columns two or three words wide)."""
+    352px to the phone's Names that moved in a trial). Week ahead's column rule left this block
+    with the look pass of 2026-12-04, which sets the days as rows."""
     wide = re.search(r"@container \(min-width: 560\.01px\) \{([^@]*?)\n\}", PC).group(1)
     assert ".bf .bf-movers td { padding: 16px 14px 16px 0; }" in wide
-    assert ".bf .bf-wk { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }" in wide
+    assert "bf-wk" not in PC
     outside = re.sub(r"@container[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}", "", PC)
     assert ".bf .bf-movers td" not in outside and ".bf .bf-wk" not in outside
 

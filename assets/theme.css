@@ -2158,11 +2158,7 @@ a.term-index-item:hover {
 .bf .bf-also { font-size: 13.5px; line-height: 1.5; color: var(--ink-3); margin: 14px 0 0; }
 .bf-also b { color: var(--ink-2); font-weight: 600; }
 
-/* week ahead */
-.bf-wk { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 1px;
-  background: var(--rule); border: 1px solid var(--rule); }
-.bf-day { background: var(--paper-2); padding: 10px 10px 12px; display: grid; align-content: start; gap: 8px; }
-.bf-day.bf-today { background: var(--paper-3); box-shadow: inset 0 2px 0 var(--ink-2); }
+/* week ahead: the days and their rows are set in the look pass (2026-12-04), at the end */
 .bf-dh { font-family: var(--font-display); font-size: 12px; font-weight: 600; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--ink-3); }
 .bf-dh b { display: block; margin-top: 2px; font-size: 17px; letter-spacing: 0; text-transform: none; color: var(--ink); }
@@ -2311,11 +2307,8 @@ a.term-index-item:hover {
 @container (max-width: 560px) {
   .bf-tape { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bf .bf-date { font-size: 26px !important; }
-  .bf-wk { grid-template-columns: 1fr; }
   /* A day is its header line ("MON 24 Nov") over its events at the full width
-     (layout review 2026-11-24, P11). Until then the header kept an 84px column
-     of its own beside the events, which left them about 194px on a phone. */
-  .bf-day { grid-template-columns: 1fr; }
+     (layout review 2026-11-24, P11; at every width since the look pass, 2026-12-04). */
   .bf-dh { display: flex; align-items: baseline; gap: 8px; }
   .bf-dh b { display: inline; margin: 0; }
   .bf-movers thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -2344,9 +2337,6 @@ a.term-index-item:hover {
 @container (max-width: 380px) {
   .bf .bf-rchk li { grid-template-columns: 1fr; gap: 2px; }
   .bf .bf-far li { grid-template-columns: 1fr; gap: 2px; }
-}
-@container (min-width: 380.01px) and (max-width: 560px) {
-  .bf-wk { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ── earnings trajectory charts (components/earnings_chart.py, 2026-09-29) ──────────
@@ -2875,18 +2865,11 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
       page the first track is the old 1.45 : 1 share of the width less the 28px gap
       (about 664.5px in a 1,200px page, under the 665px stop), so both columns keep the
       widths they had.
-   3. Week ahead stays two days abreast when the right-hand column passes 560px (the
-      wide card's rule would set three at about 230px, no wider than before). An odd
-      last day takes the whole row at any width of that column. Both rules sit inside
-      the 1220px window rule: below it the wrappers take no box, the card itself is
-      the container, and a tablet's Week ahead must keep its three or four columns. */
+   3. (Removed 2026-12-04.) Week ahead was held two days abreast in the right-hand
+      column; since the look pass it is one column of days there. */
 [data-testid="stMainBlockContainer"]:has(.bf-cols) { max-width: calc(1480px + 10rem) !important; }
 @media (min-width: 1220px) {
   .bf .bf-cols { grid-template-columns: min(665px, calc((100% - 28px) * 1.45 / 2.45)) minmax(0, 1fr); }
-  .bf .bf-col-coming .bf-wk > .bf-day:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  @container (min-width: 560.01px) {
-    .bf .bf-col-coming .bf-wk { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
 }
 
 /* ── Long text set as lists (owner 2026-11-24: "text dumps with no structuring") ───────────────
@@ -2997,7 +2980,6 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .bf .bf-wm { gap: 24px; }
 .bf .bf-wm > li { gap: 8px 18px; }
 .bf .bf-box ul { gap: 18px; }
-.bf .bf-day { gap: 10px; }
 .bf .bf-ev { padding: 7px 10px 8px; gap: 4px; }
 .bf ul.bf-prov-list { gap: 8px; }
 .bf .bf-sh { margin-bottom: 16px; }
@@ -3007,14 +2989,9 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .bf .bf-vix p { margin: 7px 0 0; }
 .bf .bf-prov { margin-top: 14px; }
 /* A card wider than 560px. The movers table's cells take padding only while it is a
-   table (on a narrow card a row is a grid, the rule at 560px above). Week ahead sets a
-   day at 200px or more: at 112px a 1024px window drew seven columns two or three
-   words wide and one event ran 29 lines (there before this block; the larger text
-   made it worse). The briefing's right-hand column on a PC is under 560px and keeps
-   its two days abreast. */
+   table (on a narrow card a row is a grid, the rule at 560px above). */
 @container (min-width: 560.01px) {
   .bf .bf-movers td { padding: 16px 14px 16px 0; }
-  .bf .bf-wk { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 }
 @container (max-width: 560px) {
   .bf .bf-movers tr:not(.bf-grp) { padding: 14px 0; }
@@ -3072,8 +3049,8 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
    no headline on the first screen, the three coming-date sections 45% of the page and
    starting almost ten screens down, 30 boxed source chips. Two designers' lists, each judged
    by the other: ~/agy-review/2026-12-04-dashboard-look-ideas/ (triage.md).
-   This block sits after the rules it changes. Superseded above, and inert now: every rule
-   that sets `.bf-wk` columns or a `.bf-day` box (Week ahead was a grid of boxed days). */
+   This block sits after the rules it changes. The rules that set `.bf-wk` columns or a
+   `.bf-day` box were removed when it was published (Week ahead was a grid of boxed days). */
 
 /* 1. Section links, pinned at the top of the window while the card scrolls, wherever the
       card is one column (below the 1220px two-column rule). Plain links to the sections'
@@ -3110,8 +3087,6 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
       with its time on a line of its own (3,077px of the phone page on 2026-12-04). The
       kind's colour is a rail down the row's left edge and the colour of its time; the key
       sits above the rows. A row with no announced time shows a dash (bf-notime). */
-.bf .bf-wk { display: block; background: none; border: 0; }
-.bf .bf-day, .bf .bf-day.bf-today { display: block; padding: 0; background: none; box-shadow: none; }
 .bf .bf-day + .bf-day { margin-top: 20px; }
 .bf .bf-dh { display: flex; align-items: baseline; gap: 8px; padding-bottom: 7px;
   border-bottom: 1px solid var(--rule-strong); }

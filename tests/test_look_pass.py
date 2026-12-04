@@ -130,7 +130,11 @@ def test_week_ahead_days_are_plain_rows_not_boxes():
     assert ".bf .bf-key span::before { width: 3px; height: 12px; border: 0; background: var(--bf-k);" in PASS
     # a row with no announced time keeps its kind's colour on the dash
     assert "bf-notime time" not in PASS
-    assert ".bf .bf-wk { display: block; background: none; border: 0; }" in PASS
+    # no rule in the stylesheet sets Week ahead as a grid or gives a day a box of its own
+    rules = re.findall(r"([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", CSS, flags=re.S))
+    week = [body for sel, body in rules if "bf-wk" in sel or "bf-day" in sel]
+    assert len(week) == 3
+    assert not any(word in body for body in week for word in ("grid", "background", "padding", "box-shadow"))
 
 
 # ── folds ───────────────────────────────────────────────────────────────────

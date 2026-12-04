@@ -279,7 +279,7 @@ def _narrow_card() -> str:
 
 def test_a_day_is_its_header_over_full_width_events_on_a_narrow_card():
     body = _narrow_card()
-    assert ".bf-day { grid-template-columns: 1fr; }" in body
+    assert "bf-day" not in body and "bf-wk" not in body    # a day is a plain block (look pass 2026-12-04)
     assert "grid-column: 2" not in body        # the events no longer sit in a second column
     assert "display: flex" in _block(body, ".bf-dh {")
     assert "display: inline" in _block(body, ".bf-dh b {")

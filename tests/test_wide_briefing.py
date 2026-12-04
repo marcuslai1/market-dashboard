@@ -7,8 +7,8 @@ Three rules, each pinned here so a later edit cannot undo it quietly:
    other two tabs keep the 1,200px rule.
 2. The card's left column stops at 665px and the right-hand column takes the rest. Up to a
    1,200px page the left column keeps the 1.45 : 1 share it had.
-3. In the right-hand column Week ahead stays two days abreast past 560px, and an odd last day
-   takes the whole row. Neither rule may reach a tablet, where the card itself is the container.
+3. (Removed 2026-12-04.) Week ahead was held two days abreast in the right-hand column. Since
+   the look pass it is one column of days there, and this block sets nothing on it.
 """
 import re
 from pathlib import Path
@@ -44,13 +44,6 @@ def test_the_left_column_stops_and_the_calendar_takes_the_rest():
     assert "column-gap: 28px" in _block(_CSS[_CSS.index(".bf-cols, .bf-col { display: contents; }"):], ".bf-cols {")
 
 
-def test_week_ahead_stays_two_abreast_in_the_right_hand_column_only():
-    wide = _block(_PC, "@container (min-width: 560.01px)")
-    assert ".bf .bf-col-coming .bf-wk { grid-template-columns: repeat(2, minmax(0, 1fr)); }" in wide
-    assert ".bf .bf-col-coming .bf-wk > .bf-day:last-child:nth-child(odd) { grid-column: 1 / -1; }" in _PC
-    # Below 1220px the wrappers take no box and the card is the container: a rule outside the
-    # window rule would set a tablet's Week ahead two abreast in place of its three or four.
-    assert "bf-wk" not in _outside_media(_RULES)
-    assert _RULES.count("@container") == 1 and _RULES.count("@media") == 1
-    # The tablet's rule is still the wide card's own.
-    assert ".bf .bf-wk { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }" in _CSS
+def test_the_wide_window_block_sets_nothing_on_week_ahead():
+    assert "bf-wk" not in _RULES and "bf-day" not in _RULES
+    assert _RULES.count("@container") == 0 and _RULES.count("@media") == 1
