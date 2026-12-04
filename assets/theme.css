@@ -535,8 +535,8 @@ hr { border-color: var(--rule) !important; margin: 18px 0 !important; }
    baseline rule always sits under exactly one row (the old 28px gap pushed
    "Terminology" onto a second line and broke the underline). The strip is
    sticky so the nav stays reachable while scrolling the long Briefing.
-   The .topnav-wrap marker is kept (hidden) as a doc anchor in masthead.py. */
-.topnav-wrap { display: none; }
+   The .topnav-wrap marker blocks around the radio went 2026-12-04 (masthead.py): each was
+   an empty element that still earned the page's 16px row gap. */
 
 .st-key-page_nav {
   /* No sticky and NO background fill: sticky needs a fill to stop content
