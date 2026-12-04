@@ -229,10 +229,11 @@ def test_text_under_a_headline_stays_a_paragraph_however_long():
                           "tape": [{"name": "SPY", "chg_pct": -3.64, "5d_pct": -8.6}]},
                  sources=_SRC)
     assert "bf-pts" not in html
-    assert f'<span class="bf-det">{_LONG} <a class="bf-src"' in html      # the links follow the paragraph
-    assert f"<li><b>US futures on Monday</b> {_LONG} <a class=" in html
-    assert f'<div class="bf-vix"><b>The VIX</b><p>{_LONG} <a class=' in html
-    assert f"<li><b>WeRide</b> {_LONG} <a class=" in html
+    # the paragraph whole and unmarked, and its links on a line after it
+    assert f'<span class="bf-det">{_LONG} <span class="bf-srcl"><span class="bf-srcl-l">Source</span><a class="bf-src"' in html
+    assert f'<li><b>US futures on Monday</b> {_LONG} <span class="bf-srcl">' in html
+    assert f'<div class="bf-vix"><b>The VIX</b><p>{_LONG} <span class="bf-srcl">' in html
+    assert f'<li><b>WeRide</b> {_LONG} <span class="bf-srcl">' in html
 
 
 

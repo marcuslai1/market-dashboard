@@ -64,7 +64,7 @@ def test_watchlist_opens_with_two_selects_and_no_heading_or_quote_strip():
     assert 'class="pulse-grid"' not in page                 # the quote strip is the Briefing's
     assert "The Watchlist" not in page and "section-head" not in page
     # What the heading's subtitle used to say now rides on the sort line.
-    assert "click a row for the detail" in page
+    assert "open a row for the detail" in page
     assert "LIVE" in page                                   # the live line stays
 
 
@@ -261,12 +261,12 @@ def test_next_is_one_line_an_item_on_a_narrow_card_only():
     assert tracks in item and item.index(tracks) < item.index("grid-template-columns: subgrid;")
     # The block's own second column may shrink, so a long text is cut, not pushed sideways.
     assert ".bf-next { grid-template-columns: auto minmax(0, 1fr); }" in body
-    # A stand-in clock is hidden here and nowhere else: a wide card prints the text whole,
-    # with the words that say the time is not announced. A dash in the switched-off grey
-    # holds the clock's place.
+    # A stand-in clock is hidden at every width since 2026-12-04 (a wide card printed "23:00"
+    # after the words "time not announced"), so the rule is no longer in this block: one
+    # rule, in the look pass. A dash holds the clock's place.
     hide = ".bf-next-list > span[data-notime] .bf-next-hm { display: none; }"
-    assert hide in body and _CSS.count(".bf-next-hm { display: none") == 1
-    assert "var(--ink-4)" in _block(body, ".bf-next-list > span[data-notime] time::after {")
+    assert hide not in body and _CSS.count(".bf-next-hm { display: none") == 1
+    assert hide in _CSS.split("Look and reading pass 2026-12-04", 1)[1]
     # The clock's own span keeps the time's typeface (a site-wide rule gives spans the body face).
     assert ".bf-next-list time .bf-next-hm { font-family: inherit; }" in _CSS
 
@@ -306,7 +306,7 @@ def test_an_older_date_keeps_its_quote_strip():
 def test_the_click_hint_is_on_the_sort_line_of_every_order():
     from components.watchlist.growth import sortline_html
     for field in ("avg2y", "latest_q"):
-        assert sortline_html(field, "2026-11-22").rstrip("</div>").endswith("click a row for the detail"), field
+        assert sortline_html(field, "2026-11-22").rstrip("</div>").endswith("open a row for the detail"), field
 
 
 def test_the_two_selects_are_built_inside_the_toolbar_container():

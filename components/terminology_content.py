@@ -135,7 +135,7 @@ SECTIONS = [
                "a-z rows layout fixed semis bigtech neocloud header median move "
                "experimental sales growth two-year average latest quarter operating margin"),
         "answer": (
-            "Names are grouped by cluster — the same cluster printed under each ticker — "
+            "Names are grouped by cluster — each group under its own heading — "
             "and listed in one fixed order. An experimental control above the table can "
             "sort them by sales growth instead; nothing on the page rates a name."
         ),

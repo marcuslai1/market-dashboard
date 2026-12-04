@@ -96,7 +96,8 @@ def render_masthead_and_nav(current: str) -> str:
         st.session_state.page_nav = current
         st.session_state._nav_last = current
 
-    st.markdown('<div class="topnav-wrap">', unsafe_allow_html=True)
+    # No marker blocks around the radio: each was an empty element, and an empty element still
+    # earns the page's 16px row gap (32px of empty band around the tabs until 2026-12-04).
     page = st.radio(
         "Navigate",
         _NAV_PAGES,
@@ -105,5 +106,4 @@ def render_masthead_and_nav(current: str) -> str:
         label_visibility="collapsed",
         key="page_nav",
     )
-    st.markdown('</div>', unsafe_allow_html=True)
     return page

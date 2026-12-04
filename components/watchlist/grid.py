@@ -172,7 +172,7 @@ def build_grid_html(
                                      profile=(profile_map or {}).get(tk)))
     return (
         '<div class="tk-scroll" role="table" '
-        'aria-label="Watchlist — click a row to expand">'
+        'aria-label="Watchlist — open a row for its detail">'
         f'{"".join(parts)}</div>'
     )
 

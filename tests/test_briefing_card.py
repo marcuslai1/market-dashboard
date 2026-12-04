@@ -192,15 +192,18 @@ def test_calendar_sections_share_the_rose_marker():
 def test_v2_further_out_groups_by_date_and_names_the_estimate_caveat():
     html = briefing_card_html(_v2(), "2026-09-28")
     far = html[html.index("<h3>Upcoming events</h3>"):html.index("<h3>Data notes</h3>")]
-    soon, later = far.split('<div class="bf-later">')
+    # The second month is on the card twice, and the stylesheet shows one: open in the two-column
+    # card, a closed drawer where the card is one column (look pass 2026-12-04).
+    soon, later = far.split('<div class="bf-later bf-later-wide">')
+    assert '<details class="bf-later bf-later-fold"><summary><b>Later · 31–60 days · less certain</b> ' in later
     assert soon.count("<li>") == 4 and "Wed 14 Oct" in soon and "Wed 28 Oct" in soon
     assert '<b data-kind="event">OCP Global Summit 2026<small>to Thu 15 Oct</small></b>' in soon
     assert "Oracle earnings<small>not held · moves Nvidia, CoreWeave</small>" in soon
     assert "Later · 31–60 days · less certain" in later and "often estimates" in later
     assert "Nvidia earnings" in later and "AMD" not in soon
-    # The dates are static, visible without a click; only the source note under them is a drawer
-    # (2026-11-24).
-    assert "<details" not in far.split('<details class="bf-about">', 1)[0] and far.count("<details") == 1
+    # The first month's dates are static, visible without a click. Two drawers follow: the second
+    # month's form for a one-column card (2026-12-04) and the source note (2026-11-24).
+    assert "<details" not in soon and far.count("<details") == 2
     assert '<b data-kind="earnings">ASML earnings</b>' in far and '<b data-kind="macro">FOMC Rate Decision</b>' in far
     assert "Yahoo itself calls an estimate" in far and "an unmarked one can still move" in far
     none = _v2()
@@ -424,7 +427,7 @@ def test_a_latched_day_renders_a_notice_with_no_price_sections():
     for gone in ("<h3>Markets</h3>", "<h3>Names that moved</h3>", "<h3>The watchlist through time</h3>"):
         assert gone not in html
     assert "<h3>Week ahead</h3>" in html and "<h3>Upcoming events</h3>" in html         # dates are not prices
-    assert 'bf-fault">Latch <b>ON</b>' in html
+    assert 'bf-fault">Price sanity check <b>TRIPPED</b>' in html
 
 
 

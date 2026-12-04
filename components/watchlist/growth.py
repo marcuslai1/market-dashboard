@@ -124,7 +124,7 @@ def sortline_html(field: str, as_of: str | None) -> str:
         '<div class="tk-sortline tk-sortline-exp">'
         f'Experimental · sorted by {_SORT_BASIS[field]}, fastest first · names without a '
         f'figure last · sales, not the share price · a sort, not a pick list{dated}'
-        ' · click a row for the detail'
+        ' · open a row for the detail'
         '</div>'
     )
 
@@ -152,7 +152,7 @@ def sorted_grid_html(
                                  growth_html=growth_line_html(growth_map.get(tk), field)))
     return (
         '<div class="tk-scroll" role="table" '
-        'aria-label="Watchlist sorted by sales growth — click a row to expand">'
+        'aria-label="Watchlist sorted by sales growth — open a row for its detail">'
         f'{"".join(parts)}</div>'
     )
 

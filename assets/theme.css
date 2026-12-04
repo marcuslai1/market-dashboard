@@ -90,23 +90,31 @@
    pill text / accent / brass / up-down / base surfaces get per-theme values.
    ══════════════════════════════════════════════════════════════════════ */
 :root {
-  /* —— §4 base surfaces —— */
-  --bg-light:#f2f2f3;             --bg-dark:#17181b;
-  --surface-light:#e9e9ea;        --surface-dark:#202126;
-  --surface-2-light:#dedee0;      --surface-2-dark:#2a2b30;   /* nested */
-  --surface-3-light:#d5d5d8;      --surface-3-dark:#33343a;   /* hover lift */
-  --text-light:#1d1f20;           --text-dark:#e9e8e2;
+  /* —— §4 base surfaces ——
+     The DARK set is warm since 2026-12-04 (owner 2026-11-24: "Whole page is kinda gray, light
+     blue which doesnt help with the monotone feeling"; "warmer whites are nice"): the
+     surfaces went from a blue-grey charcoal (#17181b …) to a warm near-black, the text
+     greys took the briefing card's warmer ramp on every page, and the structural accent
+     (the active tab, links, labels) went from steel blue (#94bce3) to the site's brass.
+     Green and red still mean one thing, the direction of a price move. On the briefing
+     card price data keeps its indigo (--metric-input), apart from the brass of "After the
+     data": a first build set both brass, and the two could not be told apart. */
+  --bg-light:#f2f2f3;             --bg-dark:#161512;
+  --surface-light:#e9e9ea;        --surface-dark:#1f1d19;
+  --surface-2-light:#dedee0;      --surface-2-dark:#292722;   /* nested */
+  --surface-3-light:#d5d5d8;      --surface-3-dark:#33302a;   /* hover lift */
+  --text-light:#1d1f20;           --text-dark:#f5f4ee;
   /* Body/caption ramp lifted 2026-07-24 (owner review: prose read "dull" in the
      macro note, cluster/fundamentals strips and the change row). */
-  --text-2-light:#494c4f;         --text-2-dark:#d7d8db;      /* body-secondary */
-  --text-3-light:#6c6f73;         --text-3-dark:#a0a2a7;      /* captions/eyebrows */
-  --text-4-light:#a1a3a6;         --text-4-dark:#5c5e62;      /* disabled */
+  --text-2-light:#494c4f;         --text-2-dark:#d8d7d0;      /* body-secondary */
+  --text-3-light:#6c6f73;         --text-3-dark:#a6a59e;      /* captions/eyebrows */
+  --text-4-light:#a1a3a6;         --text-4-dark:#615f58;      /* disabled */
   --divider-light:rgba(29,31,32,0.16);   --divider-dark:rgba(255,255,255,0.13);
   --divider-strong-light:rgba(29,31,32,0.28); --divider-strong-dark:rgba(255,255,255,0.22);
 
   /* —— §3c structure & deltas —— */
-  --accent-light:#5980a6;         --accent-dark:#94bce3;      /* links, focus, tab underline */
-  --eyebrow-light:#416180;        --eyebrow-dark:#9ec7ef;
+  --accent-light:#5980a6;         --accent-dark:#d8b878;      /* links, focus, tab underline */
+  --eyebrow-light:#416180;        --eyebrow-dark:#dcc089;
   --up-light:#1a7f4b;             --up-dark:#4ade80;          /* price delta up */
   --down-light:#c0392b;           --down-dark:#f87171;        /* price delta down */
 
@@ -149,7 +157,7 @@
   --color-text-2:var(--text-2-dark);
   --color-text-3:var(--text-3-dark);
   --color-text-4:var(--text-4-dark);
-  --color-text-muted:#86898f;   /* small labels meant to be read: 5.06:1 on --bg-dark, 4.58:1 on --surface-dark.
+  --color-text-muted:#918f88;   /* small labels meant to be read: 5.64:1 on --bg-dark, 5.20:1 on --surface-dark, 4.61:1 on --surface-2-dark.
                                    --color-text-4 stays the switched-off grey (placeholders, dimmed, not on file). */
   --color-divider:var(--divider-dark);
   --color-divider-strong:var(--divider-strong-dark);
@@ -996,7 +1004,7 @@ pre, code, .stCodeBlock { font-family: var(--mono) !important; }
    crosses it. A structural reference mark, not data. */
 .tk-ext-zero {
   position: absolute; left: 50%; top: -2px; bottom: -2px;
-  width: 1px; background: var(--accent);
+  width: 1px; background: var(--color-text-2);   /* ink, not the accent: the accent is brass now, like the fill */
   z-index: 1;                  /* paints OVER a bar that crosses it */
 }
 /* Brass is the data axis. Never green/red — that would read as "good/bad". */
@@ -2080,16 +2088,23 @@ a.term-index-item:hover {
 .bf-head { font-size: 16.5px; font-weight: 600; line-height: 1.35; color: var(--ink); }
 .bf-det { grid-column: 2; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 
-/* source chips: neutral (a link, not a kind), small badge, larger tap target */
-.bf .bf-src { position: relative; display: inline-flex; align-items: center; gap: 4px; margin: 2px 0 2px 2px;
-  padding: 3px 7px; font-family: var(--font-display); font-size: 12px; font-weight: 600; letter-spacing: 0.05em;
-  line-height: 1.2; text-transform: uppercase; white-space: nowrap; vertical-align: 1px;
-  color: var(--ink-2) !important; text-decoration: none !important; background: var(--paper-3);
-  border: 1px solid var(--rule-strong); border-radius: var(--radius-pill); }
+/* An item's sources: one quiet line under its text (daily_briefing_v2._chips), each outlet a
+   link with its date. Until 2026-12-04 each was a boxed chip set in the paragraph's last
+   line: 30 boxes on that day's card, five after one item. Neutral (a link, not a kind);
+   the arrow says "leaves the site"; ::after widens the tap target. */
+.bf .bf-srcl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px; margin-top: 7px;
+  font-family: var(--font-display); font-size: 12.5px; font-weight: 500; letter-spacing: 0.05em;
+  line-height: 1.5; text-transform: uppercase; color: var(--ink-3); }
+.bf .bf-src { position: relative; display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap;
+  font-weight: 600; color: var(--ink-2) !important; text-decoration: underline !important;
+  text-decoration-color: var(--rule-strong) !important; text-underline-offset: 3px; }
 .bf-src::before { content: "\2197"; font-size: 11px; color: var(--accent); }
-.bf-src::after { content: ""; position: absolute; inset: -6px -2px; }
-.bf .bf-src:hover { color: var(--ink) !important; border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-.bf-src sup { font-size: 10px; font-weight: 500; color: var(--ink-3); vertical-align: 0; }
+/* 4px above and below: with the line's 10px row gap, the tap areas of two wrapped rows
+   do not meet (at -7px and a 2px gap they overlapped by 12px; outside review of the build). */
+.bf-src::after { content: ""; position: absolute; inset: -4px -6px; }
+.bf .bf-src:hover, .bf .bf-src:focus-visible { color: var(--ink) !important;
+  text-decoration-color: var(--ink-2) !important; }
+.bf-src sup { font-size: inherit; font-weight: 500; color: var(--ink-3); vertical-align: 0; }
 
 /* after the data: a different time frame, brass-hatched */
 .bf-after { background: repeating-linear-gradient(135deg, transparent 0 9px,
@@ -2111,7 +2126,7 @@ a.term-index-item:hover {
 }
 .bf-tile { background: var(--paper-2); padding: 10px 12px 11px; display: grid; gap: 4px; }
 .bf-n { font-family: var(--font-display); font-size: 12px; font-weight: 600; letter-spacing: 0.1em;
-  text-transform: uppercase; color: var(--metric-input); }
+  text-transform: uppercase; color: var(--ink-3); }
 .bf-v { font-family: var(--font-display); font-size: 22px; font-weight: 600; line-height: 1.1; color: var(--ink); }
 .bf-v small { font-size: 13px; font-weight: 500; color: var(--ink-3); margin-left: 4px; }
 .bf-s { font-size: 12.5px; color: var(--ink-3); }
@@ -2120,7 +2135,7 @@ a.term-index-item:hover {
 /* the writer's short VIX note under the tiles: what it is, where it stands, what the reports tie the move to */
 .bf-vix { margin: 12px 0 0; padding: 10px 12px 11px; border: 1px solid var(--rule); background: var(--paper-2); }
 .bf-vix b { font-family: var(--font-display); font-size: 12px; font-weight: 600; letter-spacing: 0.1em;
-  text-transform: uppercase; color: var(--metric-input); }
+  text-transform: uppercase; color: var(--ink-3); }
 .bf .bf-vix p { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); margin: 4px 0 0; }
 
 /* movers */
@@ -2762,10 +2777,8 @@ a.term-index-item:hover {
   }
   .bf-next-list time { order: -1; }
   .bf-next-list strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* A stand-in clock is not shown; a dash in the switched-off grey holds its place, so
-     the gap does not read as a time that failed to load. */
-  .bf-next-list > span[data-notime] .bf-next-hm { display: none; }
-  .bf-next-list > span[data-notime] time::after { content: "\2014"; color: var(--ink-4); font-weight: 500; }
+  /* A stand-in clock is not shown and a dash holds its place: at every width since
+     2026-12-04, so the two rules moved to the look pass at the end of this file. */
 }
 
 /* ── Layout review 2026-11-24, batch 2: the PC (P3, P5, P8) and the page's width ───────────────
@@ -3023,7 +3036,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
     .bf .bf-head { font-size: 17px; max-width: none; }
     .bf .bf-ec-name { font-size: 18px; }
     .bf .bf-ev span, .bf .bf-far li, .bf .bf-rchk li, .bf .bf-also li, .bf .bf-srcs ol, .bf-next-list { font-size: 14.5px; }
-    .bf-aside, .bf-dim, .bf .bf-prov, .bf .bf-key, .bf .bf-mv small, .bf .bf-also-x, .bf-foot,
+    .bf-aside, .bf-dim, .bf .bf-prov, .bf .bf-key, .bf .bf-mv small, .bf .bf-also-x, .bf-foot, .bf .bf-srcl,
     .bf .bf-ev time, .bf .bf-far li time, .bf .bf-far li b small, .bf .bf-rchk li time,
     .bf .bf-br-y, .bf .bf-br-x span { font-size: 13px; }
     .bf .bf-v { font-size: 22px; }
@@ -3046,9 +3059,253 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .bf .bf-v.bf-down, .bf .bf-mv.bf-down, .bf .bf-also-m.bf-down { color: var(--down); }
 .bf .bf-n, .bf .bf-vix b { color: var(--ink-3); }
 
-/* The card's three text greys, a step warmer and the top two a step further apart (owner
-   2026-11-24, after seeing them rendered on the card: "warmer whites are nice. Go with
-   that."). A headline #e9e8e2 -> #f5f4ee, a sentence #d7d8db -> #d8d7d0, a caption
-   #a0a2a7 -> #a6a59e. On the card only: the Watchlist, Terminology and the quote strip
-   keep the site's values. */
-.bf { --ink: #f5f4ee; --ink-2: #d8d7d0; --ink-3: #a6a59e; }
+/* The card's three text greys were a step warmer than the site's from 2026-11-24 (owner, after
+   seeing them on the card: "warmer whites are nice. Go with that."): a headline #f5f4ee, a
+   sentence #d8d7d0, a caption #a6a59e. Since 2026-12-04 they are the site's own values
+   (--text-dark, --text-2-dark, --text-3-dark at the top of this file), on every page, so
+   the card no longer sets them. */
+
+/* ── Look and reading pass 2026-12-04 ─────────────────────────────────────────────────────────
+   Owner 2026-12-04: "make the reading more efficient (by displaying content in an efficient
+   manner for a person to read), as well as make it look good ... everything should be
+   intuitive". Measured that day on a 390 x 844 phone: the Briefing was 17,117px (20 screens),
+   no headline on the first screen, the three coming-date sections 45% of the page and
+   starting almost ten screens down, 30 boxed source chips. Two designers' lists, each judged
+   by the other: ~/agy-review/2026-12-04-dashboard-look-ideas/ (triage.md).
+   This block sits after the rules it changes. Superseded above, and inert now: every rule
+   that sets `.bf-wk` columns or a `.bf-day` box (Week ahead was a grid of boxed days). */
+
+/* 1. Section links, pinned at the top of the window while the card scrolls, wherever the
+      card is one column (below the 1220px two-column rule). Plain links to the sections'
+      own ids (daily_briefing_v2._jump); no script, so no link is marked as the current one.
+      An opaque fill, or the text would show through it. */
+.bf-jump { display: none; }
+@media (max-width: 1219.98px) {
+  .bf .bf-jump {
+    position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between;
+    background: var(--paper); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule-strong);
+  }
+  .bf .bf-jump a {
+    flex: 1 1 auto; min-height: 44px; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--ink-2) !important; text-decoration: none !important;
+  }
+  .bf .bf-jump a:hover, .bf .bf-jump a:focus-visible { color: var(--ink) !important; }
+  .bf .bf-jump a:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+  /* a section's heading stops under the strip, not behind it; so does a link or a drawer
+     line that the keyboard moves to */
+  .bf .bf-sec[id] { scroll-margin-top: 46px; }
+  .bf a, .bf summary { scroll-margin-top: 56px; }
+  /* the strip's own rule stands in for the first section's */
+  .bf .bf-jump + .bf-cols > .bf-col:first-child > .bf-sec:first-child, .bf .bf-jump + .bf-sec { border-top: 0; }
+}
+
+/* 2. The Tonight paragraph's first sentence in the bright ink and a step heavier
+      (daily_briefing_v2._lead): the paragraph has no headline of its own. Not the text
+      under a What-matters headline, where it was tried and taken out the same day. */
+.bf .bf-lead { color: var(--ink); font-weight: 500; }
+
+/* 3. Week ahead as an agenda: a day is a heading over plain rows, a row is its time on the
+      left and its text on the right. It was a grid of boxed days, each event a tinted box
+      with its time on a line of its own (3,077px of the phone page on 2026-12-04). The
+      kind's colour is a rail down the row's left edge and the colour of its time; the key
+      sits above the rows. A row with no announced time shows a dash (bf-notime). */
+.bf .bf-wk { display: block; background: none; border: 0; }
+.bf .bf-day, .bf .bf-day.bf-today { display: block; padding: 0; background: none; box-shadow: none; }
+.bf .bf-day + .bf-day { margin-top: 20px; }
+.bf .bf-dh { display: flex; align-items: baseline; gap: 8px; padding-bottom: 7px;
+  border-bottom: 1px solid var(--rule-strong); }
+.bf .bf-dh b { display: inline; margin: 0; }
+.bf .bf-today .bf-dh { border-bottom-color: var(--ink-3); }
+.bf .bf-ev { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 8px; align-items: baseline;
+  padding: 9px 0 9px 11px; border-left: 0; border-bottom: 1px solid var(--rule);
+  /* the rail: 3px wide, 5px short of the row at each end, so the rails of rows that
+     follow each other do not join into one striped line (outside review of the build) */
+  background: linear-gradient(var(--bf-k, var(--ink-3)), var(--bf-k, var(--ink-3))) left center / 3px calc(100% - 10px) no-repeat; }
+/* a row the calendar marks high-impact keeps a faint wash of its kind's colour, as its box had */
+.bf .bf-ev.bf-hi { background:
+  linear-gradient(var(--bf-k, var(--ink-3)), var(--bf-k, var(--ink-3))) left center / 3px calc(100% - 10px) no-repeat,
+  color-mix(in srgb, var(--bf-k, var(--ink-3)) 8%, transparent); }
+.bf .bf-quiet { margin: 10px 0 6px; font-size: 14px; font-style: normal; line-height: 1.55; color: var(--ink-2);
+  max-width: 60ch; }
+.bf .bf-key { margin: 0 0 14px; }
+/* the key's marks are the rows' own: a plain rail (they were a rail on a tinted box, which
+   the rows no longer have) */
+.bf .bf-key span::before { width: 3px; height: 12px; border: 0; background: var(--bf-k); vertical-align: -2px; }
+.bf .bf-rchk { margin-top: 16px; }
+/* A wide one-column card (a tablet): the days run in two columns, down the first and then
+   the second, and a day is never cut. Not in the two-column card of a PC, however wide its
+   right-hand column: there one column of days keeps the two halves of the card nearer one
+   height (at a 1920px window two columns of days left the right half 855px short). */
+@media (max-width: 1219.98px) {
+  @container (min-width: 640px) {
+    .bf .bf-wk { columns: 2; column-gap: 32px; }
+    .bf .bf-day { break-inside: avoid; }
+  }
+}
+/* "Next": a stand-in clock is not printed at any width (a wide card printed "23:00" after
+   the words "time not announced"). On a narrow card, where the times are a column, a dash
+   holds the clock's place; a wide card sets the day after the text and needs none. */
+.bf-next-list > span[data-notime] .bf-next-hm { display: none; }
+@container (max-width: 560px) {
+  .bf-next-list > span[data-notime] time::after { content: "\2014"; color: var(--ink-3); font-weight: 500; }
+}
+
+/* 4. Two more closed drawers: the second month of Upcoming events where the card is one
+      column (in the two-column card it stays open under its "less certain" label) and the
+      earnings-per-share chart of an earnings card (the revenue chart stays open). Set like
+      the card's other drawer lines. */
+/* The second month: its open form in the two-column card, its drawer below that width. */
+.bf .bf-later-wide { display: none; }
+@media (min-width: 1220px) {
+  .bf .bf-later-wide { display: block; }
+  .bf .bf-later-fold { display: none; }
+}
+.bf .bf-later > summary, .bf .bf-more > summary { cursor: pointer; font-size: 15px; color: var(--ink-2); }
+.bf .bf-later > summary b { margin-right: 6px; color: var(--ink); font-weight: 600; }
+.bf .bf-later .bf-later-h { margin: 10px 0 12px; }
+.bf .bf-more[open] > summary { margin-bottom: 10px; }
+.bf .bf-more > .ec-block { margin-top: 0; }
+/* an earnings card: one rule down its left side, no box; cards stand apart */
+.bf .bf-ec { border: 0; border-left: 3px solid var(--metric-gen); background: none; padding: 2px 0 2px 16px; }
+.bf .bf-ec + .bf-ec { margin-top: 28px; }
+
+/* 5. The "Today" chip: an outline like the chip beside it. Filled white it was the
+      brightest thing on the card and read as a button (outside review). */
+.bf-chip.bf-live { background: none; color: var(--ink); border-color: var(--rule-strong); }
+
+/* 6. A phone's first screen. On 2026-12-04 the first headline started 850px down an 844px
+      screen. The card's frame, corner marks and "Daily briefing" label go (the tab above
+      says it), the date and its two chips share a line, the "As of" lines and the quote
+      strip lose padding, and an item's tag sits on one line. */
+@media (max-width: 719px) {
+  .card.blueprint:has(> .card-body > .bf) { border: 0; padding: 0; }
+  .card.blueprint:has(> .card-body > .bf) > .corner, .card.blueprint:has(> .card-body > .bf) > .card-head { display: none; }
+  .bf > .bf-mast { gap: 10px; padding: 0 0 14px; }
+  /* It may wrap: on a 320 or 360px phone the chips go under the date (held on one line,
+     they pushed the page 51 and 11px sideways). */
+  .bf .bf-mast-top:not(:has([data-stale])) { align-items: baseline; gap: 2px 14px; }
+  .bf .bf-mast-top:not(:has([data-stale])) .bf-date { font-size: 24px !important; white-space: nowrap; }
+  .bf .bf-mast-top:not(:has([data-stale])) .bf-chips { flex-wrap: nowrap; gap: 0; min-width: 0; }
+  .bf .bf-mast-top:not(:has([data-stale])) .bf-chip { padding: 0; border: 0; white-space: nowrap; color: var(--ink-3);
+    font-size: 12px; letter-spacing: 0.08em; }
+  .bf .bf-mast-top:not(:has([data-stale])) .bf-chip.bf-live { color: var(--ink-2); }
+  .bf .bf-mast-top:not(:has([data-stale])) .bf-chip + .bf-chip::before { content: "\00B7"; margin: 0 6px; }
+  .bf-asof-fold > summary { padding: 2px 0; border: 0; background: none; }
+  .bf .bf-later > summary, .bf .bf-more > summary { padding: 11px 0; }
+  .bf .bf-quiet { font-size: 14.5px; }
+  .pulse-grid { margin-top: 0; padding: 9px 0; }
+  .pulse-cell { padding: 0 10px; }
+  .pulse-cell:first-child, .pulse-cell:nth-child(3n + 1) { padding-left: 2px; }
+  .pulse-cell:nth-child(n + 4) { padding-top: 9px; margin-top: 9px; }
+  @container (max-width: 440px) {
+    .bf .bf-tag { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+    .bf .bf-tag small { display: inline; margin: 0; }
+    .bf .bf-sec { padding: 22px 0; }
+  }
+}
+
+@media (max-width: 359px) {
+  .bf .bf-jump a { font-size: 12px; letter-spacing: 0.03em; }
+}
+
+/* 7. Watchlist rows: the company's name beside its ticker (row.py, lib.catalog.TICKER_NAMES).
+      A row of "000660.KS" told an outsider nothing, and the group's name under every ticker
+      repeated the group's own heading: under a heading it is no longer printed beside a
+      named company (a sales-growth order has no headings and keeps it). */
+.tk-tick-name {
+  font-family: var(--font-body); font-size: 12px; letter-spacing: 0; color: var(--color-text-3);
+  margin-top: 1px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tk-scroll:has(> .tk-group) .tk-tick-name + .tk-tick-cluster { display: none; }
+/* A PC row on one line (it was two: the day's move under the price, the distance under
+   the earnings date, the figure under the 50-day bar), 64px to about 40. 34 companies took
+   3.6 screens of a 1440 x 900 window. From 1160px, where the seven tracks' minimums
+   (850px, six 12px gaps, 24px of padding) fit the page with a scrollbar. Both selectors,
+   as above: the header row and every row are one grid.
+   Each cell that holds two things is a small grid of its own with fixed slots, so the
+   figures stay in line down the page whatever a row carries: the price ends where the
+   day's move begins, the move has a slot for the PRE / POST tag whether or not the row
+   has one, the earnings date ends where the distance begins. As plain flex rows a row
+   with a tag set its price 8px and its move 27px left of a row without (outside review
+   of the build, 2026-12-04). */
+@media (min-width: 1160px) {
+  .tk-row, details.tk-details > summary {
+    grid-template-columns: minmax(190px, 1.7fr) minmax(180px, 1fr) minmax(64px, 0.7fr) minmax(64px, 0.7fr)
+      minmax(168px, 1.4fr) minmax(44px, 0.5fr) minmax(140px, 1fr);
+  }
+  details.tk-details > summary { padding: 9px 12px; }
+  details.tk-details > summary > .tk-tick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; }
+  details.tk-details > summary > .tk-tick .tk-tick-name { flex: 1 1 0; margin-top: 0; }
+  details.tk-details > summary > .tk-tick .tk-tick-cluster { flex-basis: 100%; }
+  details.tk-details > summary > .tk-last { display: grid; grid-template-columns: minmax(0, 1fr) 92px; column-gap: 9px; align-items: baseline; }
+  details.tk-details > summary .tk-last-chg { display: grid; grid-template-columns: 58px 30px; column-gap: 4px; align-items: baseline;
+    text-align: right; font-size: 12px; }
+  details.tk-details > summary .tk-last-chg .ext-tag { justify-self: start; margin-left: 0; }
+  details.tk-details > summary > .tk-earn { display: grid; grid-template-columns: minmax(0, 1fr) 84px; column-gap: 7px; align-items: baseline; }
+  details.tk-details > summary .tk-earn-sub { margin-top: 0; text-align: left; white-space: nowrap; }
+  details.tk-details > summary > .tk-ext { flex-direction: row; align-items: center; gap: 9px; }
+  details.tk-details > summary .tk-ext-track { flex: 1 1 auto; margin: 0; }
+  details.tk-details > summary .tk-ext-num { flex: none; width: 46px; text-align: left; }
+}
+/* 720 to 1159px: the name sits under the ticker, as the group's name did. In a sales-growth
+   order (no group headings) the group follows the name on that second line, so the cell
+   stays two lines. */
+@media (min-width: 719.01px) and (max-width: 1159.98px) {
+  details.tk-details > summary > .tk-tick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  details.tk-details > summary > .tk-tick .tk-tick-id { flex: 0 0 100%; }
+  details.tk-details > summary > .tk-tick .tk-tick-name { flex: 0 1 auto; margin-top: 1px; }
+  details.tk-details > summary > .tk-tick .tk-tick-cluster { flex: 1 1 0; min-width: 0; margin-top: 0; }
+}
+@media (max-width: 719px) {
+  /* A phone row is two flex lines here, not the grid it was: line 1 is the ticker and the
+     name, then the price and the day's move at their own width; the name takes what the
+     price leaves and is cut with an ellipsis, so the two cannot overlap at any width (as
+     grid tracks they did at 320 and 360px in a first build, and a track sized to the price
+     pushed the page sideways there). The ::after is a zero-height item a full line wide:
+     it ends line 1. Line 2 keeps the three fixed widths, so the 5 d, 1 mo and RSI figures
+     stay in line down the page, and the earnings cell takes the rest, at the right. */
+  details.tk-details > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+  details.tk-details > summary::after { content: ""; order: 3; flex: 0 0 100%; height: 0; }
+  /* the 5px between the two lines (a row gap would count the empty ::after line too) */
+  details.tk-details > summary > div:nth-child(n + 3) { margin-top: 5px; }
+  details.tk-details > summary > div:nth-child(1) { order: 1; flex: 1 1 0; min-width: 0; }
+  details.tk-details > summary > div:nth-child(2) { order: 2; flex: none; }
+  details.tk-details > summary > div:nth-child(3) { order: 4; flex: 0 0 66px; }
+  details.tk-details > summary > div:nth-child(4) { order: 5; flex: 0 0 72px; }
+  details.tk-details > summary > div:nth-child(6) { order: 6; flex: 0 0 44px; }
+  details.tk-details > summary > div:nth-child(7) { order: 7; flex: 1 1 0; }
+  details.tk-details > summary > div.tk-growth { order: 8; flex: 0 0 100%; margin-top: 5px; }
+  /* The name gives way before the group does: in a sales-growth order (no headings) a closed
+     row still names its group, after the company's name. Under headings the rule above hides
+     it, and an opened row shows it on a line of its own (the layout review's rule). */
+  details.tk-details > summary > .tk-tick .tk-tick-name { margin-top: 0; font-size: 12.5px; flex: 0 1 auto; }
+  details.tk-details > summary > .tk-tick .tk-tick-cluster { flex: 0 2 auto; }
+  details.tk-details[open] > summary .tk-tick-name + .tk-tick-cluster { display: block; flex-basis: 100%; }
+  .tk-last-chg { font-size: 12.5px; }
+  /* 8. An opened row's Technicals and Valuation: two columns of small cells, the label over
+        its figure. Each was a full-width row with the label at one edge and the figure at
+        the other. */
+  .tk-drilldown .dd-col:has(> .dd-pair) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+  .tk-drilldown .dd-col:has(> .dd-pair) > .dd-eyebrow { grid-column: 1 / -1; }
+  .tk-drilldown .dd-col > .dd-pair { display: block; padding: 7px 0 8px; }
+  .tk-drilldown .dd-col > .dd-pair .dd-pair-lbl { display: block; font-size: 11.5px; line-height: 1.3; }
+  .tk-drilldown .dd-col > .dd-pair .dd-pair-val { display: block; margin-top: 2px; text-align: left; font-size: 14px; color: var(--color-text); }
+}
+/* 9. The Company profile's parts are drawers of their own (company_profile._fold): the
+      revenue mix open, the rest behind their headings. */
+.tk-drilldown details.cp-fold > summary.dd-section {
+  cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 8px;
+  margin: 0; padding: 12px 0 10px;
+}
+.tk-drilldown details.cp-fold > summary::-webkit-details-marker { display: none; }
+.tk-drilldown details.cp-fold > summary::marker { content: ""; }
+.tk-drilldown details.cp-fold > summary::before { content: "\25B6"; font-size: 8px; line-height: 1; flex: none; }
+.tk-drilldown details.cp-fold[open] > summary::before { transform: rotate(90deg); }
+.tk-drilldown details.cp-fold[open] > summary.dd-section { margin-bottom: 10px; }
+.tk-drilldown details.cp-fold > summary:hover { color: var(--color-text); }
+.tk-drilldown details.cp-fold > summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tk-drilldown .dd-section.cp-plain-h { margin: 12px 0 8px; }
+@media (max-width: 719px) {
+  .tk-drilldown details.cp-fold > summary.dd-section { min-height: 44px; box-sizing: border-box; }
+}

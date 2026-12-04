@@ -16,8 +16,10 @@ from tests.test_briefing_card import _v2, _with_tape
 ROOT = Path(__file__).resolve().parents[1]
 CSS = (ROOT / "assets" / "theme.css").read_text(encoding="utf-8")
 # The block, from the end of its own heading comment, with every later comment taken out.
+# It ends where the next block's heading begins (the look pass of 2026-12-04, pinned by
+# tests/test_look_pass.py).
 BLOCK = re.sub(r"/\*.*?\*/", "", CSS.split("Briefing card: text sizes, spacing and the direction of a move", 1)[1]
-               .split("*/", 1)[1], flags=re.S)
+               .split("*/", 1)[1].split("/* ── Look and reading pass 2026-12-04", 1)[0], flags=re.S)
 PHONE_OPEN = "@media (max-width: 719px) {"
 PC, PHONE = BLOCK.split(PHONE_OPEN, 1)[0], BLOCK.split(PHONE_OPEN, 1)[1].split("\n}\n", 1)[0]
 AFTER_PHONE = BLOCK.split(PHONE_OPEN, 1)[1].split("\n}\n", 1)[1]
@@ -83,7 +85,7 @@ def test_a_size_or_a_level_that_is_not_a_number_is_left_out():
     nums["also_moved"] = [{"key": "WRD", "name": "WeRide", "chg_pct": -4.49, "x_usual": nan, "vol_ratio": 1.27},
                           {"key": "NBIS", "name": "Nebius", "chg_pct": 5.2}]
     html = briefing_card_html(payload, "2026-09-28")
-    assert '<td class="bf-mv bf-up">+3.66%<small> · vol 1.60×</small>' in html
+    assert '<td class="bf-mv bf-up">+3.66%<small>vol 1.60×</small>' in html
     assert '<span class="bf-also-x">vol 1.27×</span>' in html and '<span class="bf-also-x"></span>' in html
     assert "nan×" not in html and "nan%" not in html and "> usual" not in html
     # and a row with both figures reads as it did
@@ -262,9 +264,9 @@ def test_the_wide_card_rules_apply_only_to_a_wide_card():
     assert ".bf .bf-movers td" not in outside and ".bf .bf-wk" not in outside
 
 
-def test_the_cards_text_greys_are_the_warmer_ramp_on_the_card_only():
-    # Owner 2026-11-24, shown the two side by side: "warmer whites are nice. Go with that."
-    assert ".bf { --ink: #f5f4ee; --ink-2: #d8d7d0; --ink-3: #a6a59e; }" in AFTER_PHONE
-    # the site's own three values are as they were, so the other pages do not change
-    assert "--text-dark:#e9e8e2;" in CSS and "--text-2-dark:#d7d8db;" in CSS and "--text-3-dark:#a0a2a7;" in CSS
-    assert CSS.count("#f5f4ee") == 2 and CSS.count("#d8d7d0") == 2 and CSS.count("#a6a59e") == 2   # the rule and its comment
+def test_the_warmer_text_greys_are_the_sites_own_since_the_look_pass():
+    # Owner 2026-11-24, shown the two side by side on the card: "warmer whites are nice. Go with
+    # that." They were set on the card only until 2026-12-04; now every page has them, and the
+    # card sets no ink of its own.
+    assert "--text-dark:#f5f4ee;" in CSS and "--text-2-dark:#d8d7d0;" in CSS and "--text-3-dark:#a6a59e;" in CSS
+    assert not re.search(r"\.bf\s*\{[^}]*--ink(-\d)?\s*:", re.sub(r"/\*.*?\*/", "", CSS, flags=re.S))

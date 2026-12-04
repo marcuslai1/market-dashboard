@@ -16,6 +16,7 @@ from __future__ import annotations
 from components.watchlist.drilldown import render_drilldown_detail_html
 from components.watchlist.gauge import extension_gauge_html
 from components.watchlist.grid import cluster_of
+from lib.catalog import TICKER_NAMES
 from lib.formatters import (
     _ccy_decimals,
     _ccy_prefix,
@@ -87,10 +88,16 @@ def render_ticker_details_html(tk: str, d: dict, earnings_hist=None,
     session = d.get("live_session")
     ext_tag = f'<span class="ext-tag">{_escape_attr(session)}</span>' if session else ""
 
+    # The company's short name beside the ticker (lib.catalog.TICKER_NAMES); a ticker with no
+    # name on file prints as before. The group's name stays in the markup after it: the
+    # stylesheet shows it where no group heading says it (a sales-growth order, an opened
+    # row on a phone).
+    name = TICKER_NAMES.get(tk)
+    name_html = f'<div class="tk-tick-name">{_escape_dollars(name)}</div>' if name else ""
     summary = (
         '<summary>'
         '<div class="tk-tick">'
-        f'<div class="tk-tick-id"><span class="tk-tick-tk">{display_tk}</span></div>'
+        f'<div class="tk-tick-id"><span class="tk-tick-tk">{display_tk}</span></div>{name_html}'
         f'<div class="tk-tick-cluster">{_escape_dollars(cluster_of(tk, d))}</div></div>'
         '<div class="tk-last">'
         '<div class="tk-last-px">'
