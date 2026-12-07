@@ -273,6 +273,26 @@ def _last_day_closes(bars, sym_to_key: dict[str, str]) -> dict[str, float] | Non
     return out or None
 
 
+def _keep_day_closes(bars, bar_syms: dict[str, str], state: dict) -> None:
+    """Keep, for the session, the last bar of each symbol the download brought.
+    By symbol first, then to every report key that shares the symbol (SKHY and
+    its old alias)."""
+    by_sym = _last_day_closes(bars, {sym: sym for sym in bar_syms.values()}) or {}
+    state["day_closes"].update(
+        {key: by_sym[sym] for key, sym in bar_syms.items() if sym in by_sym})
+
+
+def _keep_late_day_closes(fut, bar_syms: dict[str, str], state: dict) -> None:
+    """Done-callback of the night's bar download. A download that ends after
+    its batch's deadline is not thrown away: its bars are kept for the next
+    batch. (On the live server the first batches after a restart ran to the
+    4-second limit and the bars missed it for several minutes, 2026-12-07.)"""
+    try:
+        _keep_day_closes(fut.result(), bar_syms, state)
+    except Exception:   # a failed or cancelled download: nothing to keep
+        pass
+
+
 def _merge_night(out: dict[str, dict], state: dict) -> dict[str, int]:
     """Turn each quote's working night fields into the three ``ext_*`` fields a
     PRE / POST print uses, or drop them. In place; ``state`` is _night_state's.
@@ -401,6 +421,9 @@ def fetch_live_quotes() -> dict:
         # Two report keys can share one Yahoo symbol (SKHY and its old alias).
         ext_fut = (pool.submit(_fetch_ext_bars, list(dict.fromkeys(bar_syms.values())))
                    if bar_syms else None)
+        if night and ext_fut is not None:
+            ext_fut.add_done_callback(
+                lambda fut: _keep_late_day_closes(fut, bar_syms, state))
         futures = {
             (pool.submit(_fetch_one, sym, night=True) if (night and key in us)
              else pool.submit(_fetch_one, sym)): key
@@ -426,10 +449,9 @@ def fetch_live_quotes() -> dict:
             # renderers need no night-specific branch: the price, its move
             # against the last regular close, and the tag.
             try:
-                # By symbol first, then to every key that shares the symbol.
-                by_sym = _last_day_closes(bars, {sym: sym for sym in bar_syms.values()}) or {}
-                state["day_closes"].update(
-                    {key: by_sym[sym] for key, sym in bar_syms.items() if sym in by_sym})
+                # Kept here as well as in the download's callback: the callback
+                # can run a moment after the result is handed over.
+                _keep_day_closes(bars, bar_syms, state)
                 night_counts = _merge_night(out, state)
             except Exception:
                 # Night prices are garnish too. The working fields must still

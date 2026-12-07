@@ -443,6 +443,8 @@ def _night_batch(monkeypatch, quote_for, day_closes, fetch_bars=None):
         return "the frame"
 
     def fake_day_closes(bars, sym_to_key):
+        if bars is None:            # as the real one: no frame, nothing read
+            return None
         seen["bars"], seen["sym_to_key"] = bars, sym_to_key
         return day_closes(sym_to_key) if callable(day_closes) else day_closes
 
@@ -587,6 +589,54 @@ def test_night_batch_keeps_shares_already_seen_when_their_quote_alone_comes_back
     assert bars_calls == [_us_syms()]                         # asked again, nothing came
     assert out["__meta__"]["session"] == "NIGHT"
     assert all(out[k]["ext_session"] == "NIGHT" for k in us)
+
+
+def test_night_bars_that_miss_the_deadline_are_kept_for_the_next_batch(monkeypatch):
+    """Seen on the live server, 2026-12-07: after a restart the batches ran to
+    the limit and the bars missed it minute after minute, so no night price was
+    shown. A download that ends late now counts for the next batch."""
+    import time
+
+    us = lp._us_symbols(lp.TICKER_TO_YAHOO)
+    monkeypatch.setattr(lp, "_FETCH_DEADLINE_S", 0.3)
+
+    def slow_bars(syms):
+        time.sleep(0.8)
+        return "the frame"
+
+    out, _asked, _calls, _seen = _night_batch(monkeypatch, _night_quote, _far_bars,
+                                              fetch_bars=slow_bars)
+    assert out["__meta__"]["session"] is None           # the bars were not back in time
+    assert all(q == _PLAIN for q in _quotes(out).values())
+    for _ in range(40):                                 # the download ends on its own
+        if len(lp._night["day_closes"]) == len(us):
+            break
+        time.sleep(0.1)
+    assert len(lp._night["day_closes"]) == len(us)
+    # the next batch needs no download and shows the night prices
+    out, _asked, bars_calls, _seen = _night_batch(monkeypatch, _night_quote, _far_bars)
+    assert bars_calls == []
+    assert all(out[k]["ext_session"] == "NIGHT" for k in us)
+
+
+def test_a_late_bar_download_that_failed_or_was_cancelled_keeps_nothing():
+    from concurrent.futures import Future
+
+    state = _state()
+    failed = Future()
+    failed.set_exception(RuntimeError("Yahoo unreachable"))
+    lp._keep_late_day_closes(failed, {"NVDA": "NVDA"}, state)
+    cancelled = Future()
+    cancelled.cancel()
+    lp._keep_late_day_closes(cancelled, {"NVDA": "NVDA"}, state)
+    unreadable = Future()
+    unreadable.set_result(object())
+    lp._keep_late_day_closes(unreadable, {"NVDA": "NVDA"}, state)
+    assert state["day_closes"] == {}
+    good = Future()
+    good.set_result(_bars([_at(4, 19, 59)], {"SKHY": [129.0]}))
+    lp._keep_late_day_closes(good, {"SKHY": "SKHY", "SKHYV": "SKHY"}, state)
+    assert state["day_closes"] == {"SKHY": 129.0, "SKHYV": 129.0}   # both keys of the symbol
 
 
 def test_batch_reads_the_clock_once(monkeypatch):
