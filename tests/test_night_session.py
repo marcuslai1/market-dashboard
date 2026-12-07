@@ -348,6 +348,16 @@ def test_merge_night_shows_a_price_that_differs_from_the_close_and_the_last_bar(
     assert state["seen"] == {"NVDA"}
 
 
+def test_merge_night_counts_what_it_found():
+    out = {"NVDA": _q(98.0), "KLIC": _q(101.5), "PLAB": _q(), "AMZN": _q(97.0),
+           "MSFT": _q(100.0, at_close=True), "BAD": _q(float("nan"))}
+    counts = lp._merge_night(out, _state({"NVDA": 97.2, "KLIC": 101.4961, "MSFT": 99.0}))
+    # four quotes carried a figure (not PLAB, not the NaN), three of them away
+    # from the close; three last bars kept; one night price shown
+    assert counts == {"field": 4, "moved": 3, "bars": 3, "shown": 1}
+    assert lp._merge_night({}, _state()) == {"field": 0, "moved": 0, "bars": 0, "shown": 0}
+
+
 def test_merge_night_a_cent_from_the_last_bar_is_a_night_price():
     out = {"NVDA": _q(133.64)}
     lp._merge_night(out, _state({"NVDA": 133.63}))
@@ -479,6 +489,8 @@ def test_night_batch_tags_us_names_and_asks_no_one_else(monkeypatch):
     assert seen["sym_to_key"] == {sym: sym for sym in _us_syms()}
     assert len(us) > len(_us_syms()), "no two keys share a symbol: the alias case is untested"
     assert out["__meta__"]["session"] == "NIGHT"
+    assert out["__meta__"]["night"] == {"field": len(us), "moved": len(us), "bars": len(us),
+                                        "shown": len(us)}
     for key in us:
         q = out[key]
         assert q["ext_price"] == 98.0
@@ -563,6 +575,7 @@ def test_night_batch_survives_a_failure_in_the_night_merge(monkeypatch):
 
     out, *_ = _night_batch(monkeypatch, _night_quote, boom)
     assert out["__meta__"]["session"] is None
+    assert out["__meta__"]["night"] is None         # the hidden note says "failed"
     assert _quotes(out) and all(q == _PLAIN for q in _quotes(out).values())
 
 
@@ -612,6 +625,7 @@ def test_pre_batch_with_no_bar_in_the_window_names_no_session(monkeypatch):
     out = lp.fetch_live_quotes()
     lp.fetch_live_quotes.clear()
     assert out["__meta__"]["session"] is None
+    assert "night" not in out["__meta__"]            # no night note outside the night
     assert lp._night == {"id": None, "seen": set(), "day_closes": {}}   # untouched by day
 
 
@@ -662,6 +676,23 @@ def test_live_caption_says_nothing_of_night_prices_in_other_sessions(markdown_ca
 def test_live_caption_failed_fetch_at_night_says_only_that(markdown_capture):
     html = _caption(markdown_capture, "NIGHT", n_ok=0)
     assert "FETCH FAILED" in html and "NIGHT" not in html and "night" not in html
+
+
+def test_live_caption_carries_the_nights_counts_out_of_sight(markdown_capture):
+    from lib.pills import _render_live_caption
+    meta = {"fetched_at": "2026-12-07T04:47:00+00:00", "n_ok": 40, "n_total": 41,
+            "session": None, "night": {"field": 31, "moved": 0, "bars": 31, "shown": 0}}
+    _render_live_caption({"__meta__": meta}, enabled=True)
+    html = "".join(markdown_capture)
+    assert '<div data-night="field=31 moved=0 bars=31 shown=0" style=' in html
+    assert "field" not in html.split(">", 1)[1]      # in the attribute only, never in the text
+    markdown_capture.clear()
+    _render_live_caption({"__meta__": dict(meta, night=None)}, enabled=True)
+    assert 'data-night="failed"' in "".join(markdown_capture)
+    markdown_capture.clear()
+    del meta["night"]
+    _render_live_caption({"__meta__": meta}, enabled=True)
+    assert "data-night" not in "".join(markdown_capture)
 
 
 def test_pulse_cell_tags_and_reads_out_the_night_session(markdown_capture):

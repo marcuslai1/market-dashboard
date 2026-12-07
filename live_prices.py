@@ -273,9 +273,13 @@ def _last_day_closes(bars, sym_to_key: dict[str, str]) -> dict[str, float] | Non
     return out or None
 
 
-def _merge_night(out: dict[str, dict], state: dict) -> None:
+def _merge_night(out: dict[str, dict], state: dict) -> dict[str, int]:
     """Turn each quote's working night fields into the three ``ext_*`` fields a
     PRE / POST print uses, or drop them. In place; ``state`` is _night_state's.
+    Returns four counts for the caption's hidden note (how many quotes carried
+    the field, how many of those were away from the close, how many last bars
+    are kept, how many night prices are shown), so a night with no tag can be
+    told apart: Yahoo sent no figure, none had moved, or the bars never came.
 
     A share is first shown at a night price when the figure differs from both
     prices the day's bars end on: the regular close (the flag from _night_price)
@@ -292,10 +296,13 @@ def _merge_night(out: dict[str, dict], state: dict) -> None:
     pending = [(key, q, q.pop("night_price", None), q.pop("night_at_close", False))
                for key, q in out.items()]
     seen, day_closes = state["seen"], state["day_closes"]
+    counts = {"field": 0, "moved": 0, "bars": len(day_closes), "shown": 0}
     for key, q, night_px, at_close in pending:
         night_px, base = _pos_float(night_px), _pos_float(q.get("price"))
         if night_px is None or base is None:
             continue
+        counts["field"] += 1
+        counts["moved"] += not at_close
         if key not in seen:
             held = day_closes.get(key)
             if at_close or held is None or abs(night_px - held) <= _SAME_PRINT:
@@ -304,6 +311,8 @@ def _merge_night(out: dict[str, dict], state: dict) -> None:
         q["ext_price"] = night_px
         q["ext_chg_pct"] = (night_px - base) / base * 100
         q["ext_session"] = "NIGHT"
+        counts["shown"] += 1
+    return counts
 
 
 def _fetch_one(yahoo_sym: str, night: bool = False) -> dict | None:
@@ -379,6 +388,7 @@ def fetch_live_quotes() -> dict:
     # Not using the context manager: its __exit__ calls shutdown(wait=True), which
     # would block on stragglers and defeat the deadline. We cancel/return instead.
     pool = ThreadPoolExecutor(max_workers=12)
+    night_counts = None
     try:
         # The prepost download rides the same pool and deadline as the
         # fast_info batch; measured ~0.9s, it finishes well inside the batch.
@@ -420,7 +430,7 @@ def fetch_live_quotes() -> dict:
                 by_sym = _last_day_closes(bars, {sym: sym for sym in bar_syms.values()}) or {}
                 state["day_closes"].update(
                     {key: by_sym[sym] for key, sym in bar_syms.items() if sym in by_sym})
-                _merge_night(out, state)
+                night_counts = _merge_night(out, state)
             except Exception:
                 # Night prices are garnish too. The working fields must still
                 # come off (_merge_night takes them off first; this covers a
@@ -453,6 +463,10 @@ def fetch_live_quotes() -> dict:
         "n_total": len(items),
         "session": session if tagged else None,
     }
+    if night:
+        # By the clock it is the night session: what the batch found, for the
+        # caption's hidden note. None when the night step failed.
+        out["__meta__"]["night"] = night_counts
     return out
 
 

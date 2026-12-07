@@ -52,8 +52,18 @@ def _render_live_caption(live: dict, enabled: bool) -> None:
         f"LIVE{session_label} · {when} · {n_ok}/{n_total} quotes{age_note}"
         if n_ok else "LIVE · FETCH FAILED — showing snapshot"
     )
+    # Not shown: while the clock says the US night session is open, what the
+    # batch found (live_prices._merge_night's counts), readable in the page
+    # source. It tells a night with no tag apart: no figure from Yahoo, none
+    # away from its close, or no bars.
+    night_note = ""
+    if "night" in meta:
+        counts = meta["night"]
+        note = ("failed" if not isinstance(counts, dict) else
+                " ".join(f"{k}={int(counts.get(k, 0))}" for k in ("field", "moved", "bars", "shown")))
+        night_note = f' data-night="{note}"'
     st.markdown(
-        f'<div style="font-family:var(--mono);font-size:10.5px;'
+        f'<div{night_note} style="font-family:var(--mono);font-size:10.5px;'
         f'letter-spacing:0.08em;color:var(--ink-3);text-transform:uppercase;'
         f'margin:6px 0 8px;">'
         f'<span style="color:{dot};">●</span> {label}</div>',
