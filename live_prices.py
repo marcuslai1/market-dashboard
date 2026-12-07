@@ -12,6 +12,7 @@ falls back to the report-snapshot values.
 from __future__ import annotations
 
 import concurrent.futures
+import contextlib
 import json
 import math
 import os
@@ -287,10 +288,9 @@ def _keep_late_day_closes(fut, bar_syms: dict[str, str], state: dict) -> None:
     its batch's deadline is not thrown away: its bars are kept for the next
     batch. (On the live server the first batches after a restart ran to the
     4-second limit and the bars missed it for several minutes, 2026-12-07.)"""
-    try:
+    # A failed or cancelled download raises here: nothing to keep.
+    with contextlib.suppress(Exception):
         _keep_day_closes(fut.result(), bar_syms, state)
-    except Exception:   # a failed or cancelled download: nothing to keep
-        pass
 
 
 def _merge_night(out: dict[str, dict], state: dict) -> dict[str, int]:
