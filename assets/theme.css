@@ -825,9 +825,9 @@ pre, code, .stCodeBlock { font-family: var(--mono) !important; }
 .down { color: var(--down); }   /* not the CAUTION signal hue */
 .flat { color: var(--ink-3); }
 
-/* ── Extended-hours (PRE/POST) tag ────────────────────────────────────────────
-   Marks a price as a pre/post-market print (live_prices overlay sets
-   live_session). Muted amber on purpose: informational, not an alert — it
+/* ── Extended-hours (PRE/POST/NIGHT) tag ──────────────────────────────────────
+   Marks a price as a pre/post-market or night-session print (live_prices
+   overlay sets live_session). Muted amber on purpose: informational, not an alert — it
    must not compete with the red/green delta it sits beside. inline-block +
    tiny metrics keep it from shifting the dense row/pulse line heights. */
 .ext-tag {

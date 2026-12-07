@@ -21,11 +21,11 @@ from lib.formatters import (
     _ccy_decimals,
     _ccy_prefix,
     _delta_class,
-    _escape_attr,
     _escape_dollars,
     _fmt_num,
     _sign,
     display_ticker,
+    ext_tag_html,
 )
 from lib.next_earnings import days_phrase, next_earnings, short_date
 
@@ -83,10 +83,9 @@ def render_ticker_details_html(tk: str, d: dict, earnings_hist=None,
     chg = d.get("chg_pct")
     d5 = d.get("5d_pct")
     m1 = d.get("1mo_pct")
-    # PRE/POST tag when the live overlay swapped in an extended-hours print
-    # (overlay_live sets live_session only in that case).
-    session = d.get("live_session")
-    ext_tag = f'<span class="ext-tag">{_escape_attr(session)}</span>' if session else ""
+    # PRE / POST / NIGHT tag when the live overlay swapped in a price from
+    # outside regular hours (overlay_live sets live_session only in that case).
+    ext_tag = ext_tag_html(d.get("live_session"))
 
     # The company's short name beside the ticker (lib.catalog.TICKER_NAMES); a ticker with no
     # name on file prints as before. The group's name stays in the markup after it: the

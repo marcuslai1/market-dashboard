@@ -37,13 +37,19 @@ def _render_live_caption(live: dict, enabled: bool) -> None:
         when = "—"
     # A status light for the quote fetch (worked / failed), not a market reading.
     dot = TONE_COLORS["pos"] if n_ok else TONE_COLORS["neg"]
-    # Name the US extended session so a Singapore-evening reader knows the US
-    # rows are pre/post-market prints, not the regular session.
-    session_label = {"PRE": " · PRE-MARKET", "POST": " · AFTER-HOURS"}.get(
-        meta.get("session"), ""
-    )
+    # Name the US session behind the tagged rows so a reader in Singapore knows
+    # they are pre-market, after-hours or night-session prices, not the regular
+    # session (the night session falls in the Singapore working day). The
+    # session is named only when a quote carries its tag (live_prices). A night
+    # price has no time stamp, and the page says so here, where it is shown.
+    session = meta.get("session")
+    session_label = {"PRE": " · PRE-MARKET", "POST": " · AFTER-HOURS",
+                     "NIGHT": " · US NIGHT SESSION"}.get(session, "")
+    # One unbreakable piece, so a narrow screen wraps before it, not inside it.
+    age_note = (' <span style="white-space:nowrap;">· age of night prices not known</span>'
+                if session == "NIGHT" else "")
     label = (
-        f"LIVE{session_label} · {when} · {n_ok}/{n_total} quotes"
+        f"LIVE{session_label} · {when} · {n_ok}/{n_total} quotes{age_note}"
         if n_ok else "LIVE · FETCH FAILED — showing snapshot"
     )
     st.markdown(

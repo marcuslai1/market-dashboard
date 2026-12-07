@@ -236,7 +236,8 @@ SECTIONS = [
         "title": "Price Levels",
         "descriptor": "The ladder at the top of every drill-down",
         "kw": ("levels level support resistance swing high low zone ladder sma50 sma200 "
-               "moving average distance move last price"),
+               "moving average distance move last price live quote tag pre post night "
+               "pre-market after-hours session"),
         "answer": (
             "Prices the chart has turned at — up to two below the last price (support) and "
             "two above it (resistance) — with the 50- and 200-day averages, sorted high to "
@@ -257,7 +258,13 @@ SECTIONS = [
                  "The simple average of the last 50 or 200 daily closes."),
                 ("Last",
                  "The last price — the report's, or the live quote on the latest report when "
-                 "Yahoo returns one."),
+                 "Yahoo returns one. A US share or fund quoted outside regular hours "
+                 "carries a tag: <b>PRE</b> (pre-market, 04:00 to 09:30 New York), "
+                 "<b>POST</b> (after-hours, 16:00 to 20:00) or <b>NIGHT</b> (the night "
+                 "session, 21:00 to 04:00, Sunday evening to Friday morning). The move "
+                 "beside a tagged price is from the last regular close, so the regular "
+                 "session's own move is not shown while a tag is. Yahoo gives a night "
+                 "price no time, so its age is not known."),
             ], label_w="150px")
         ),
         "drawers": [
@@ -592,13 +599,18 @@ SECTIONS = [
         "title": "Pulse Strip",
         "descriptor": "How the benchmarks are formatted",
         "kw": ("pulse strip benchmark benchmarks spy qqq vix us10y soxx usdsgd usd/sgd "
-               "sgd singapore dollar currency decimals inverted volatility"),
+               "sgd singapore dollar currency decimals inverted volatility "
+               "tag pre post night session"),
         "answer": (
             "Six benchmarks — SPY · QQQ · VIX · US10Y · SOXX · USD/SGD "
             "— each showing the latest level and the day's percent change. Colour "
             "follows the sign, except <b>VIX</b>, which is inverted (rising "
             "volatility is the risk-off direction), and <b>USD/SGD</b>, which stays "
-            "neutral: a currency move is good for some readers and bad for others."
+            "neutral: a currency move is good for some readers and bad for others. "
+            "On the latest report SPY, QQQ and SOXX carry a <b>PRE</b>, <b>POST</b> or "
+            "<b>NIGHT</b> tag when their live quote is from one of those US sessions, "
+            "and their move is then from the last regular close (see Last under Price "
+            "Levels)."
         ),
         "body": _grid([
             ("SPY · QQQ", "The S&amp;P 500 and Nasdaq-100 exchange-traded funds."),

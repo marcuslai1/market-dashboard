@@ -38,6 +38,27 @@ def _escape_attr(text) -> str:
     return html.escape(str(text), quote=True)
 
 
+#: The live overlay's session tags (live_prices): the words a screen reader hears
+#: and the hover title on the tag. A night price has no time stamp, and the tag
+#: says so where it is shown.
+SESSION_WORDS = {"PRE": "pre-market", "POST": "after-hours", "NIGHT": "night session"}
+_SESSION_TITLES = {
+    "PRE": "Pre-market price, 04:00 to 09:30 New York",
+    "POST": "After-hours price, 16:00 to 20:00 New York",
+    "NIGHT": ("Night-session price, 21:00 to 04:00 New York. "
+              "Yahoo gives it no time, so its age is not known"),
+}
+
+
+def ext_tag_html(session) -> str:
+    """The small PRE / POST / NIGHT tag beside a move, or "" when there is none."""
+    if not session:
+        return ""
+    title = _SESSION_TITLES.get(session)
+    title_attr = f' title="{_escape_attr(title)}"' if title else ""
+    return f'<span class="ext-tag"{title_attr}>{_escape_attr(session)}</span>'
+
+
 def _safe_href(url) -> str:
     """Sanitise a URL for use inside ``href="..."``.
 

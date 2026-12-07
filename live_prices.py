@@ -13,10 +13,11 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
+import math
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from datetime import time as dtime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -30,6 +31,32 @@ _ET = ZoneInfo("America/New_York")
 # prepost download simply has no bars inside today's window.
 _PRE_START, _PRE_END = dtime(4, 0), dtime(9, 30)
 _POST_START, _POST_END = dtime(16, 0), dtime(20, 0)
+# The US night session (ET), since 2026-12-06: 21:00 to 04:00, first opening on
+# Sunday evening and last closing on Friday morning. Yahoo returns no bars for
+# it (read 2026-12-06, the first night), so its price comes from one field of
+# the chart metadata: see _night_price. The window is by the clock and knows no
+# holiday. PRE and POST correct themselves on a closed day because no bar falls
+# inside the window; a night price has no bar and no time, so a share is first
+# shown at one only when the figure differs from its regular close and from its
+# last bar of the day (_merge_night), and the caption names a session only when
+# a quote carries its tag.
+_NIGHT_START = dtime(21, 0)
+_NIGHT_EVENINGS = (6, 0, 1, 2, 3)   # Sunday to Thursday: a session opens at 21:00
+# A night price this close to the day's last bar is taken to be that bar's
+# price carried over, not a night trade. Half a cent: Yahoo gives the field to
+# the cent or the tenth of a cent, a bar to four decimals (7.924 against 7.9239).
+_SAME_PRINT = 0.0051
+# What is kept for the night session now open, and dropped when the next opens
+# (_night_state). Lost on a restart, after which each is learned again.
+# - "seen": report keys already shown at a night price. Once a share has traded
+#   at night, a later price that lands on its close or on the day's last bar is
+#   still a night price: an $8 share crosses its close to the cent many times a
+#   night, and without this its row would swap between "+0.00% NIGHT" and the
+#   regular day's move.
+# - "day_closes": each key's last bar of the day (_last_day_closes). Those bars
+#   end at 20:00 and do not change during the night, so they are downloaded
+#   once a session, and again only for the symbols still missing.
+_night: dict = {"id": None, "seen": set(), "day_closes": {}}
 
 
 def _live_quotes_disabled() -> bool:
@@ -60,11 +87,17 @@ TICKER_TO_YAHOO: dict[str, str] = json.loads(
 
 
 def _us_session_now(now: datetime | None = None) -> str | None:
-    """"PRE" / "POST" when the US market is in an extended session, else None."""
+    """"PRE" / "POST" / "NIGHT" when the US market is outside regular hours and
+    a session is open by the clock, else None (regular hours, the 20:00 to 21:00
+    pause, Friday 20:00 to Sunday 21:00)."""
     now = (now or datetime.now(_ET)).astimezone(_ET)
-    if now.weekday() >= 5:
+    wd, t = now.weekday(), now.time()
+    # Night: from 21:00 on Sunday to Thursday, and before 04:00 on Monday to
+    # Friday (the session that opened the evening before).
+    if (t >= _NIGHT_START and wd in _NIGHT_EVENINGS) or (t < _PRE_START and wd <= 4):
+        return "NIGHT"
+    if wd >= 5:
         return None
-    t = now.time()
     if _PRE_START <= t < _PRE_END:
         return "PRE"
     if _POST_START <= t < _POST_END:
@@ -142,14 +175,151 @@ def _ext_quotes_from_bars(
     return out
 
 
-def _fetch_one(yahoo_sym: str) -> dict | None:
-    """Pull last_price + previous_close for a single symbol. None on any error."""
+def _pos_float(value) -> float | None:
+    """``value`` as a finite number above zero, else None."""
+    try:
+        f = float(value)
+    except (TypeError, ValueError):
+        return None
+    return f if math.isfinite(f) and f > 0 else None
+
+
+def _night_session_id(now: datetime) -> str:
+    """The opening date of the night session ``now`` falls in (the evening it
+    began: before 04:00 that is the day before)."""
+    return (now.astimezone(_ET) - timedelta(hours=_PRE_START.hour)).date().isoformat()
+
+
+def _night_state(session_id: str) -> dict:
+    """The kept state for this night session, started afresh when the session is
+    new. A new dictionary, not the old one emptied: a batch still holding the
+    last session's state goes on writing into that, which nothing reads again."""
+    global _night
+    if _night["id"] != session_id:
+        _night = {"id": session_id, "seen": set(), "day_closes": {}}
+    return _night
+
+
+def _night_price(tkr, regular: float) -> tuple[float, bool] | None:
+    """Yahoo's ``fulldayPrice`` for this ticker and whether it equals the
+    regular close, or None when there is no usable figure.
+
+    Yahoo's chart metadata carries a ``fulldayPrice`` that moves while the night
+    session trades; its 1-minute bars, ``marketState`` and the quote endpoint do
+    not (read 2026-12-06, the first night). fast_info has already made the chart
+    requests, so reading the metadata here costs no request of its own (counted
+    on yfinance 1.5.1, 1.6.0 and 1.8.0). The field has no time stamp: a share
+    that trades little at night can show a price that is hours old, and nothing
+    here can tell.
+
+    Two cases return None, and the row then keeps the regular close as it did
+    before the night session existed:
+    - the read fails, or the field is missing or not a price;
+    - the metadata's own ``regularMarketPrice`` and fast_info's close
+      (``regular``, the base the move is measured from) are more than 1% apart:
+      the two disagree about the close (a split day), so a move worked out from
+      one against the other would be wrong.
+
+    The flag is True when the field equals the regular close: Yahoo then holds
+    no later price, or a night trade landed on the close, and the field alone
+    cannot say which (_merge_night decides). The test is against the metadata's
+    own close where it has one, since both are rounded alike and fast_info's is
+    not (141.437 against 141.4365234375, seen 2026-12-07); only without it,
+    against fast_info's close with room for that rounding (0.001%).
+    """
+    if _pos_float(regular) is None:
+        return None
+    try:
+        md = tkr.get_history_metadata() or {}
+        px = _pos_float(md.get("fulldayPrice"))
+        meta_close = _pos_float(md.get("regularMarketPrice"))
+    except Exception:
+        return None
+    if px is None:
+        return None
+    if meta_close is not None:
+        if not math.isclose(meta_close, regular, rel_tol=0.01):
+            return None
+        return px, math.isclose(px, meta_close, rel_tol=1e-9)
+    return px, math.isclose(px, regular, rel_tol=1e-5)
+
+
+def _last_day_closes(bars, sym_to_key: dict[str, str]) -> dict[str, float] | None:
+    """{report_key: close of the last 1-minute bar between 04:00 and 20:00 ET}.
+
+    The price Yahoo's bars already hold for the latest trading day: for most
+    names the last after-hours print. None when nothing can be read (the
+    download failed, the frame is not one column a symbol, the index has no
+    zone, no symbol has a bar inside those hours). A symbol with no bar of its
+    own is absent, and a share with no entry is not shown at a new night price:
+    without its last bar a night trade cannot be told from a price carried over.
+    """
+    if bars is None or getattr(bars, "empty", True):
+        return None
+    try:
+        closes = bars["Close"]
+        et = closes.index.tz_convert(_ET)   # a tz-naive index raises: its hours cannot be trusted
+        minutes = et.hour * 60 + et.minute
+        day = closes.loc[(minutes >= _PRE_START.hour * 60) & (minutes < _POST_END.hour * 60)]
+        out: dict[str, float] = {}
+        for sym, key in sym_to_key.items():
+            if sym not in day.columns:
+                continue
+            last = _pos_float(day[sym].dropna().iloc[-1:].squeeze())
+            if last is not None:
+                out[key] = last
+    except Exception:
+        return None
+    return out or None
+
+
+def _merge_night(out: dict[str, dict], state: dict) -> None:
+    """Turn each quote's working night fields into the three ``ext_*`` fields a
+    PRE / POST print uses, or drop them. In place; ``state`` is _night_state's.
+
+    A share is first shown at a night price when the figure differs from both
+    prices the day's bars end on: the regular close (the flag from _night_price)
+    and its last bar's close (within _SAME_PRINT). A share whose last bar is not
+    known is not shown at one. Whether Yahoo carries the after-hours price into
+    the field on a weekday evening was not known when this was written (on the
+    first Sunday night it did not), and on a night with no session nothing
+    trades; in both cases the row keeps the regular close and no tag. Once a
+    share has been shown at a night price in this session (``state["seen"]``),
+    its figure is a night price whatever it equals.
+    """
+    # The working fields come off every quote before anything else, so none can
+    # reach the page whatever happens below.
+    pending = [(key, q, q.pop("night_price", None), q.pop("night_at_close", False))
+               for key, q in out.items()]
+    seen, day_closes = state["seen"], state["day_closes"]
+    for key, q, night_px, at_close in pending:
+        night_px, base = _pos_float(night_px), _pos_float(q.get("price"))
+        if night_px is None or base is None:
+            continue
+        if key not in seen:
+            held = day_closes.get(key)
+            if at_close or held is None or abs(night_px - held) <= _SAME_PRINT:
+                continue
+            seen.add(key)
+        q["ext_price"] = night_px
+        q["ext_chg_pct"] = (night_px - base) / base * 100
+        q["ext_session"] = "NIGHT"
+
+
+def _fetch_one(yahoo_sym: str, night: bool = False) -> dict | None:
+    """Pull last_price + previous_close for a single symbol. None on any error.
+
+    ``night`` (a US symbol while the night session is open) adds the working
+    fields ``night_price`` and ``night_at_close`` when Yahoo holds a figure: see
+    _night_price. fetch_live_quotes turns them into ``ext_*`` or drops them.
+    """
     try:
         import yfinance as yf
     except ImportError:
         return None
     try:
-        fi = yf.Ticker(yahoo_sym).fast_info
+        tkr = yf.Ticker(yahoo_sym)
+        fi = tkr.fast_info
         # yfinance FastInfo exposes attributes in snake_case but its .get()
         # uses camelCase keys — use attribute access for consistency across
         # versions.
@@ -162,12 +332,18 @@ def _fetch_one(yahoo_sym: str) -> dict | None:
             # Days-old listing (e.g. SKHYV the week of its IPO): Yahoo has a
             # live print but no previous_close yet. A live price with an
             # unknown Δ beats silently freezing the row at the snapshot.
-            return {"price": last_f, "chg_pct": None}
-        prev_f = float(prev)
-        return {
-            "price":   last_f,
-            "chg_pct": (last_f - prev_f) / prev_f * 100,
-        }
+            quote = {"price": last_f, "chg_pct": None}
+        else:
+            prev_f = float(prev)
+            quote = {
+                "price":   last_f,
+                "chg_pct": (last_f - prev_f) / prev_f * 100,
+            }
+        if night:
+            held = _night_price(tkr, last_f)
+            if held is not None:
+                quote["night_price"], quote["night_at_close"] = held
+        return quote
     except Exception:
         return None
 
@@ -191,9 +367,14 @@ def fetch_live_quotes() -> dict:
             "session": None,
         }
         return out
-    session = _us_session_now()
-    us = _us_symbols(TICKER_TO_YAHOO) if session else {}
+    # One clock read for the whole batch: the session and the night's id must
+    # come from the same instant, or a batch that straddles 04:00 would file
+    # tonight's shares under tomorrow evening's session.
     now_et = datetime.now(_ET)
+    session = _us_session_now(now_et)
+    us = _us_symbols(TICKER_TO_YAHOO) if session else {}
+    night = session == "NIGHT"
+    state = _night_state(_night_session_id(now_et)) if night else None
     t0 = time.monotonic()
     # Not using the context manager: its __exit__ calls shutdown(wait=True), which
     # would block on stragglers and defeat the deadline. We cancel/return instead.
@@ -201,8 +382,20 @@ def fetch_live_quotes() -> dict:
     try:
         # The prepost download rides the same pool and deadline as the
         # fast_info batch; measured ~0.9s, it finishes well inside the batch.
-        ext_fut = pool.submit(_fetch_ext_bars, list(us.values())) if us else None
-        futures = {pool.submit(_fetch_one, sym): key for key, sym in items}
+        # At night the bars hold no night trade: the price rides each US
+        # symbol's own fast_info fetch (_night_price) and the bars only say
+        # which prices are not new (_merge_night). They are asked for only the
+        # symbols whose last bar of the day is not yet kept.
+        bar_syms = ({key: sym for key, sym in us.items() if key not in state["day_closes"]}
+                    if night else us)
+        # Two report keys can share one Yahoo symbol (SKHY and its old alias).
+        ext_fut = (pool.submit(_fetch_ext_bars, list(dict.fromkeys(bar_syms.values())))
+                   if bar_syms else None)
+        futures = {
+            (pool.submit(_fetch_one, sym, night=True) if (night and key in us)
+             else pool.submit(_fetch_one, sym)): key
+            for key, sym in items
+        }
         try:
             for fut in as_completed(futures, timeout=_FETCH_DEADLINE_S):
                 quote = fut.result()
@@ -210,15 +403,36 @@ def fetch_live_quotes() -> dict:
                     out[futures[fut]] = quote
         except concurrent.futures.TimeoutError:
             pass  # Yahoo slow/unreachable — keep what completed, fall back for the rest.
+        bars = None
         if ext_fut is not None:
             try:
                 remaining = max(0.05, _FETCH_DEADLINE_S - (time.monotonic() - t0))
                 bars = ext_fut.result(timeout=remaining)
-                ext = _ext_quotes_from_bars(
-                    bars, session, now_et, {sym: key for key, sym in us.items()}
-                )
             except Exception:
-                ext = {}  # ext quotes are garnish — never fail the batch over them
+                bars = None  # ext quotes are garnish — never fail the batch over them
+        sym_to_key = {sym: key for key, sym in bar_syms.items()}
+        if night:
+            # Same three fields as a PRE / POST print, so overlay_live and the
+            # renderers need no night-specific branch: the price, its move
+            # against the last regular close, and the tag.
+            try:
+                # By symbol first, then to every key that shares the symbol.
+                by_sym = _last_day_closes(bars, {sym: sym for sym in bar_syms.values()}) or {}
+                state["day_closes"].update(
+                    {key: by_sym[sym] for key, sym in bar_syms.items() if sym in by_sym})
+                _merge_night(out, state)
+            except Exception:
+                # Night prices are garnish too. The working fields must still
+                # come off (_merge_night takes them off first; this covers a
+                # failure before it ran).
+                for q in out.values():
+                    q.pop("night_price", None)
+                    q.pop("night_at_close", None)
+        elif ext_fut is not None:
+            try:
+                ext = _ext_quotes_from_bars(bars, session, now_et, sym_to_key)
+            except Exception:
+                ext = {}
             for key, ext_price in ext.items():
                 q = out.get(key)
                 base = (q or {}).get("price")
@@ -229,11 +443,15 @@ def fetch_live_quotes() -> dict:
                 q["ext_session"] = session
     finally:
         pool.shutdown(wait=False, cancel_futures=True)
+    # The caption names a session only when a quote on the page carries its tag:
+    # on a US holiday, or if Yahoo stops filling the night field, the clock still
+    # says PRE / POST / NIGHT and nothing shown is from that session.
+    tagged = any(q.get("ext_session") for q in out.values())
     out["__meta__"] = {
         "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "n_ok": len(out),
         "n_total": len(items),
-        "session": session,
+        "session": session if tagged else None,
     }
     return out
 
@@ -252,9 +470,9 @@ def overlay_live(report: dict, live: dict) -> dict:
     def _apply(entry: dict, q: dict) -> dict:
         ne = dict(entry)
         if q.get("ext_price"):
-            # Extended session: show the pre/post print, Δ vs last regular
-            # close (matches IBKR / Yahoo's own pre-market %), and tag the
-            # entry so renderers can mark it PRE/POST.
+            # Extended session: show the pre/post/night print, Δ vs last
+            # regular close (matches IBKR / Yahoo's own pre-market %), and tag
+            # the entry so renderers can mark it PRE/POST/NIGHT.
             ne["price"] = q["ext_price"]
             ne["chg_pct"] = q["ext_chg_pct"]
             ne["live_session"] = q.get("ext_session")
