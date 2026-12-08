@@ -16,6 +16,7 @@ from components.briefing.daily_briefing import briefing_card_html
 from components.briefing.daily_briefing_v2 import _ALSO_OPEN, _sec
 from tests.test_briefing_card import _v2
 from tests.test_briefing_type import PHONE, _phone, _px
+from tests.test_card_filler import _no_marks
 from tests.test_look_batch2 import _block
 
 CSS = (Path(__file__).resolve().parents[1] / "assets" / "theme.css").read_text(encoding="utf-8")
@@ -73,7 +74,7 @@ def test_a_short_also_moved_list_shows_as_before():
 
 
 def test_a_long_also_moved_list_is_a_closed_drawer_that_gives_the_count():
-    html = _card_with_also(_ALSO_OPEN + 1)
+    html = _no_marks(_card_with_also(_ALSO_OPEN + 1))
     assert '<div class="bf-also">' not in html
     drawer = html.split('<details class="bf-also">', 1)[1].split("</details>", 1)[0]
     assert drawer.startswith("<summary><b>Also moved, not looked up:</b> 7 names</summary><ul>")

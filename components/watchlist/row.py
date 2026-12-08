@@ -27,6 +27,7 @@ from lib.formatters import (
     display_ticker,
     ext_tag_html,
 )
+from lib.logos import logo_html
 from lib.next_earnings import days_phrase, next_earnings, short_date
 
 
@@ -96,7 +97,7 @@ def render_ticker_details_html(tk: str, d: dict, earnings_hist=None,
     summary = (
         '<summary>'
         '<div class="tk-tick">'
-        f'<div class="tk-tick-id"><span class="tk-tick-tk">{display_tk}</span></div>{name_html}'
+        f'<div class="tk-tick-id">{logo_html(tk, name)}<span class="tk-tick-tk">{display_tk}</span></div>{name_html}'
         f'<div class="tk-tick-cluster">{_escape_dollars(cluster_of(tk, d))}</div></div>'
         '<div class="tk-last">'
         '<div class="tk-last-px">'

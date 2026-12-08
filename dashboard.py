@@ -41,6 +41,7 @@ from lib.data_loader import (
     load_report,
     load_text_asset,
 )
+from lib.logos import logos_css
 from lib.pills import _render_live_caption
 from live_prices import fetch_live_quotes, overlay_live
 
@@ -57,6 +58,9 @@ st.set_page_config(page_title="MarketReport Dashboard", layout="wide")
 # instead of decoding the whole file each time, while edits still hot-reload.
 _THEME_CSS = load_text_asset(Path(__file__).parent / "assets" / "theme.css")
 st.markdown(f"<style>{_THEME_CSS}</style>", unsafe_allow_html=True)
+# Company marks (lib/logos.py): one rule a company, each file inlined, in a block of its own so
+# it is identical on every rerun whatever the stylesheet does.
+st.markdown(f"<style>{logos_css()}</style>", unsafe_allow_html=True)
 
 # Live Yahoo quotes on the latest report (benchmarks and the watchlist's Last / Δ;
 # RSI, 1-month and the averages stay at the report date; past reports are never

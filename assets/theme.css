@@ -3284,3 +3284,56 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 @media (max-width: 719px) {
   .tk-drilldown details.cp-fold > summary.dd-section { min-height: 44px; box-sizing: border-box; }
 }
+
+/* Company marks (lib/logos.py): a small square of the company's own icon or logo beside its
+   name, on the Watchlist and the briefing card. Each picture is already on a white ground (a
+   dark mark would vanish on this page). The tile's size is one variable, --lg, so every place
+   that wants another size sets that and nothing else. The background is set property by
+   property: the shorthand would wipe the picture, which comes from a second style block.
+   The hairline is a border (a shadow is dropped in a forced-colours mode); it keeps a dark tile
+   (Palantir's) apart from the page. overflow: hidden puts the tile's baseline at its bottom edge
+   whether it holds a picture or a letter, so both sit at the same height in a line of text. */
+.lg {
+  --lg: 18px;
+  display: inline-block; flex: none; box-sizing: border-box; overflow: hidden;
+  width: var(--lg); height: var(--lg); border-radius: 4px; border: 1px solid var(--rule-strong);
+  background-color: var(--ink); background-position: center; background-size: cover;
+  background-repeat: no-repeat; background-origin: border-box;
+  vertical-align: -3px; margin-right: 7px; user-select: none;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+/* A company with no file: its first letter on a plain tile. The letter is generated content, so
+   it is not copied with the name and not found by a search of the page. */
+.lg-none { background-color: var(--paper-3); }
+.lg-none::before {
+  content: attr(data-l); display: block; text-align: center;
+  font-family: var(--font-display); font-weight: 600; color: var(--ink-3);
+  font-size: calc(var(--lg) * 0.62); line-height: calc(var(--lg) - 2px);
+}
+/* A forced-colours mode: one browser drops a background picture there unless told to keep it.
+   The letter tile is left to take the system's colours. */
+@media (forced-colors: active) { .lg:not(.lg-none) { forced-color-adjust: none; } }
+/* The Watchlist's ticker line is a flex row with its own gap. */
+.tk-tick-id > .lg { margin-right: 0; align-self: center; }
+/* The briefing's names-that-moved table: the cell is indented and the mark sits in that margin,
+   so a long name wraps beside it and the ticker under the name starts under the name. The mark
+   is placed against the name itself (the name is a block), centred on its first line whatever
+   the cell's own padding is: a row in a shared-reason group has less than a row on its own. Every
+   name in this table has a mark or a letter, so the cell is indented always. The mark takes the
+   name's font size (the cell's rule for a span would give it the ticker's), so 0.75em is half
+   of the name's line. */
+.bf .bf-movers td.bf-nm { padding-left: 26px; }
+.bf-nm b { position: relative; }
+.bf-nm b > .lg { position: absolute; left: -26px; top: calc(0.75em - var(--lg) / 2); margin: 0; font-size: 1em; }
+/* The briefing's earnings card sets its company name large: the mark follows. The card's rule
+   for a span in the name (the period beside it) would also give the mark that span's left
+   margin, so the margin is set whole. */
+.bf-ec-name > .lg { --lg: 22px; margin: 0 9px 0 0; vertical-align: -4px; }
+.bf-also-n > .lg, .bf-eg-h b > .lg, .bf-out b > .lg { --lg: 16px; border-radius: 3px; margin-right: 6px; }
+/* On a phone the ticker line has less room for the name once a mark is in it: a smaller mark
+   and tighter gaps give 7px of it back. */
+@media (max-width: 719px) {
+  .tk-tick-id > .lg { --lg: 16px; border-radius: 3px; }
+  details.tk-details > summary > .tk-tick .tk-tick-id { gap: 4px; }
+  details.tk-details > summary > .tk-tick .tk-tick-id::before { margin-right: 3px; }
+}

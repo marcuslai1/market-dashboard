@@ -133,7 +133,8 @@ SECTIONS = [
         "descriptor": "The same order every day, unless you sort by growth",
         "kw": ("order watchlist grouped group cluster clusters sort sorting alphabetical "
                "a-z rows layout fixed semis bigtech neocloud header median move "
-               "experimental sales growth two-year average latest quarter operating margin"),
+               "experimental sales growth two-year average latest quarter operating margin "
+               "logo logos icon mark marks"),
         "answer": (
             "Names are grouped by cluster — each group under its own heading — "
             "and listed in one fixed order. An experimental control above the table can "
@@ -146,6 +147,11 @@ SECTIONS = [
                  "cluster goes in an “Other” group at the end."),
                 ("Names",
                  "Alphabetical by ticker inside each group."),
+                ("Company marks",
+                 "The small square beside a company's name, here and on the Briefing, is the "
+                 "company's own icon or logo, taken from its website. It is there only to tell "
+                 "the rows apart and says nothing about the share. Each mark belongs to its "
+                 "company. A company with no picture on file gets its first letter."),
                 ("Stability",
                  "The order is a rule, not a list, so it never moves with the day's prices and "
                  "a newly added ticker slots itself in. Retired tickers are left out."),

@@ -14,6 +14,7 @@ from pathlib import Path
 
 from components.briefing.daily_briefing import briefing_card_html
 from components.briefing.daily_briefing_v2 import _points, _sentences
+from tests.test_card_filler import _no_marks
 
 _CSS = (Path(__file__).resolve().parent.parent / "assets" / "theme.css").read_text(encoding="utf-8")
 
@@ -108,6 +109,7 @@ def test_also_moved_is_one_row_a_name():
                                 {"key": "U11_SI", "name": "UOB", "chg_pct": 2.14, "x_usual": 2.0,
                                  "vol_ratio": 0.72, "vol_basis": "same_time_of_day"},
                                 {"key": "WRD", "name": "WeRide", "chg_pct": -4.49, "x_usual": 1.4}]})
+    html = _no_marks(html)
     block = html.split('<div class="bf-also">', 1)[1].split("</div>", 1)[0]
     assert block.startswith("<b>Also moved, not looked up:</b><ul>")
     assert block.count("<li>") == 3
@@ -228,6 +230,7 @@ def test_text_under_a_headline_stays_a_paragraph_however_long():
                  numbers={"health": {"fetched": 35, "expected": 35}, "names": {"WRD": "WeRide"},
                           "tape": [{"name": "SPY", "chg_pct": -3.64, "5d_pct": -8.6}]},
                  sources=_SRC)
+    html = _no_marks(html)
     assert "bf-pts" not in html
     # the paragraph whole and unmarked, and its links on a line after it
     assert f'<span class="bf-det">{_LONG} <span class="bf-srcl"><span class="bf-srcl-l">Source</span><a class="bf-src"' in html

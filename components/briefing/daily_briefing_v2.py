@@ -53,6 +53,7 @@ from components.earnings_chart import (
 )
 from lib.cards import card_container
 from lib.formatters import _escape_attr
+from lib.logos import logo_html
 
 _MARKET_ORDER = ("US", "SGX", "KRX", "Europe")
 _MARKET_LABEL = {"US": "US", "SGX": "Singapore", "KRX": "Korea", "Europe": "Europe"}
@@ -506,7 +507,7 @@ def _movers(latest: dict, nums: dict, sources: list) -> str:
                 size = _txt(it["size_note"]) if it.get("size_note") else (
                     f'{_x(n.get("x_usual"))} usual' if _num(n.get("x_usual")) is not None else "")
                 vol = f'vol {_vol(n)}' if _num(n.get("vol_ratio")) is not None else ""
-                cells = (f'<td class="bf-nm"><b>{_txt(n.get("name") or it["key"])}</b>'
+                cells = (f'<td class="bf-nm"><b>{logo_html(it["key"], n.get("name"))}{_txt(n.get("name") or it["key"])}</b>'
                          f'<span>{_txt(it["key"].split("_")[0])}</span></td>'
                          f'<td class="bf-mv{_dir(n.get("chg_pct"))}">{_signed(n.get("chg_pct"))}'
                          # joined, not run together: with no size the line began " · vol"
@@ -541,7 +542,7 @@ def _movers(latest: dict, nums: dict, sources: list) -> str:
             name = str(a.get("name") or a.get("key") or "")
             tick = str(a.get("key") or "").split("_")[0]
             twice = name and shown.count(name) > 1 and tick and tick != name
-            return _txt(name) + (f' <small>{_txt(tick)}</small>' if twice else "")
+            return logo_html(a.get("key"), name) + _txt(name) + (f' <small>{_txt(tick)}</small>' if twice else "")
 
         rows = "".join(
             f'<li><span class="bf-also-n">{also_name(a)}</span>'
@@ -735,7 +736,7 @@ def _week_grid(latest: dict, nums: dict, earnings: dict, skip: set) -> str:
     cells = ""
     for when, key in sorted(rows):
         chart = revenue_chart_html(quarter_series(earnings[key]), revenue_currency(key), mini=True)
-        cells += (f'<div class="bf-eg"><div class="bf-eg-h"><b>{_txt(names.get(key, key))}</b>'
+        cells += (f'<div class="bf-eg"><div class="bf-eg-h"><b>{logo_html(key, names.get(key))}{_txt(names.get(key, key))}</b>'
                   f'<time datetime="{when.isoformat()}">{_txt(_date(when.isoformat()))}</time></div>'
                   f'{chart or "<p class=ec-note>Not enough reported quarters on file.</p>"}</div>')
     if not cells:
@@ -764,7 +765,7 @@ def _earnings(latest: dict, nums: dict, sources: list, earnings: dict | None = N
         bars = charts or (_range_bar(rev, "Revenue", "US$ billions", 1)
                           + _range_bar(eps, "Earnings per share", "US$", 2))
         body += (f'<div class="bf-ec"><div class="bf-ec-top"><div class="bf-ec-name">'
-                 f'{_txt(names.get(e["key"], e["key"]))}{period}</div>'
+                 f'{logo_html(e["key"], names.get(e["key"]))}{_txt(names.get(e["key"], e["key"]))}{period}</div>'
                  f'<div class="bf-ec-when"><b><time datetime="{_escape_attr(sgt)}+08:00">'
                  f'{_txt(_date(sgt))} · {_txt(_hm(sgt))} SGT</time></b>{when_note}</div></div>'
                  f'{_figures(rev)}{bars}{facts}</div>')
@@ -772,7 +773,7 @@ def _earnings(latest: dict, nums: dict, sources: list, earnings: dict | None = N
     out = [e for e in earn.get("out") or [] if isinstance(e, dict) and e.get("text")]
     if out:
         body += '<ul class="bf-out">' + "".join(
-            f'<li><b>{_txt(names.get(e.get("key"), e.get("key")))}</b> {_txt(e["text"])} '
+            f'<li><b>{logo_html(e.get("key"), names.get(e.get("key")))}{_txt(names.get(e.get("key"), e.get("key")))}</b> {_txt(e["text"])} '
             f'{_chips(e.get("src"), sources)}</li>' for e in out) + "</ul>"
     elif body:
         body += '<p class="bf-cap">Reported since the last run: none.</p>'

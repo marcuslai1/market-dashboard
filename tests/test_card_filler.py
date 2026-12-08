@@ -22,6 +22,12 @@ from components.briefing.daily_briefing import briefing_card_html
 from components.briefing.daily_briefing_v2 import _BREADTH_MIN, _SUB_LEVEL, _shared, _why_key
 from tests.test_briefing_card import _series, _v2
 
+
+# The company marks beside names (lib/logos.py, 2026-12-07) are pinned in tests/test_logos.py; the
+# tests here spell out the name markup and read the card without them.
+def _no_marks(html: str) -> str:
+    return re.sub(r'<span class="lg [^"]*"(?: data-l="[^"]*")? aria-hidden="true"></span>', "", html)
+
 ROOT = Path(__file__).resolve().parents[1]
 CSS = (ROOT / "assets" / "theme.css").read_text(encoding="utf-8")
 CODE = (ROOT / "components" / "briefing" / "daily_briefing_v2.py").read_text(encoding="utf-8")
@@ -285,7 +291,7 @@ def _movers(rows: list) -> str:
     nums["movers"] = {r["key"]: {"name": r["key"].title(), "market": r.get("market", "US"), "chg_pct": 5.0 + i,
                                  "x_usual": 2.0, "vol_ratio": 1.2} for i, r in enumerate(rows)}
     payload["latest"]["sources"] += [{"title": "Rally (AP)", "url": "https://apnews.com/x", "date": "2026-09-28"}]
-    html = briefing_card_html(payload, "2026-09-28")
+    html = _no_marks(briefing_card_html(payload, "2026-09-28"))
     return html.split('<table class="bf-movers">', 1)[1].split("</table>", 1)[0]
 
 
@@ -355,7 +361,7 @@ def test_a_name_the_card_shows_twice_carries_its_ticker_in_also_moved():
         {"key": "SKHY", "name": "SK Hynix", "chg_pct": 20.0, "x_usual": 3.9, "vol_ratio": 1.62},
         {"key": "WRD", "name": "WeRide", "chg_pct": -4.49, "x_usual": 1.4, "vol_ratio": 1.27},
         {"key": "NOK", "name": "NOK", "chg_pct": 9.7}]
-    html = briefing_card_html(payload, "2026-09-28")
+    html = _no_marks(briefing_card_html(payload, "2026-09-28"))
     assert '<span class="bf-also-n">SK Hynix <small>SKHY</small></span>' in html      # the fixture's movers hold 000660_KS
     assert '<span class="bf-also-n">WeRide</span>' in html and '<span class="bf-also-n">NOK</span>' in html
     assert "always looked up" not in html and "are listed without a reason" in html
