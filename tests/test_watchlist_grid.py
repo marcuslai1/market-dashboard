@@ -7,6 +7,7 @@ ticker; retired names excluded. A report that stamps ``cluster`` on every entry
 """
 import glob
 import json
+import re
 
 import pytest
 
@@ -87,8 +88,14 @@ def test_the_latest_report_matches_the_spec_order():
 
 def test_column_header_is_the_seven_fact_columns():
     html = column_header_html()
-    for label in ("Ticker", "Last · Δ", "5 d", "1 mo", "vs 50-day", "RSI", "Earnings"):
+    for label in ("Ticker", "5 d", "1 mo", "RSI", "Earnings"):
         assert f">{label}</div>" in html
+    # "Last · Δ" is one cell in two parts and "vs 50-day" sits in a box of its own, so each
+    # label can be set over its own figure on a PC row (theme.css)
+    cells = [re.sub(r"<[^>]+>", "", c) for c in re.findall(r'<div role="columnheader"[^>]*>(.*?)</div>', html)]
+    assert cells == ["Ticker", "Last · Δ", "5 d", "1 mo", "vs 50-day", "RSI", "Earnings"]
+    assert 'class="tk-h-right tk-h-last"' in html and 'class="tk-h-right tk-h-earn"' in html
+    assert '<div role="columnheader" class="tk-h-center tk-h-ext"><span class="tk-h-bar">vs 50-day</span></div>' in html
     for gone in ("Signal", "R:R"):
         assert gone not in html
 

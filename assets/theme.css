@@ -288,7 +288,11 @@
 /* font-variant-numeric inherits, so setting it on the app root gives every
    number tabular figures (design-spec §5) — Barlow isn't monospaced. */
 .stApp { background: var(--paper); color: var(--ink); font-family: var(--sans); font-variant-numeric: tabular-nums; }
-/* One centred column whose CONTENT is at most 1200px wide (owner 2026-11-24).
+/* One centred column whose CONTENT is at most 1480px wide on every tab (1200px from
+   2026-11-24; the Briefing alone went to 1480px on 2026-12-03, and the masthead and the
+   tabs then jumped sideways on a wide window when the tab changed. Owner 2026-12-08:
+   "moving from briefing to watchlist, the tabs are moving in location". All three tabs
+   now share the one width.)
    Streamlit's page container counts its side padding inside its own width (5rem
    each side from an 864px window, 1rem below), so the cap is 1200px plus the wide
    padding. Until then the rule here was `.main .block-container { max-width: 1200px }`,
@@ -296,7 +300,7 @@
    the Watchlist table measured 1,270px in a 1,440px window and 1,750px in a 1,920px
    one. !important because Streamlit's own wide-layout rule sets `max-width: none`. */
 [data-testid="stMainBlockContainer"] {
-  max-width: calc(1200px + 10rem) !important; margin-left: auto; margin-right: auto;
+  max-width: calc(1480px + 10rem) !important; margin-left: auto; margin-right: auto;
 }
 
 /* Hide default Streamlit chrome. The header is both hidden AND collapsed to
@@ -2857,9 +2861,10 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
    space is on the desktop version"). At a 1920px window the page stopped at 1,200px
    with about 350px empty on each side, the right-hand column was 458px and a Week
    ahead day 228px, five or six lines an event.
-   1. On the Briefing, when the card is in two columns, the page's content may reach
-      1,480px. The Watchlist and Terminology keep 1,200px, so on a wide window the
-      masthead is wider on the Briefing than on the other two tabs.
+   1. The page's content may reach 1,480px. At first only the Briefing did, with the
+      Watchlist and Terminology at 1,200px, and the masthead and tabs moved when the tab
+      changed; since 2026-12-08 the site's one width rule (near .stApp) is 1,480px for
+      every tab and this block no longer sets it.
    2. The left column stops at 665px: its sentences are capped at 60ch and cannot use
       more, and everything past that goes to the right-hand column. Up to a 1,200px
       page the first track is the old 1.45 : 1 share of the width less the 28px gap
@@ -2867,7 +2872,6 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
       widths they had.
    3. (Removed 2026-12-04.) Week ahead was held two days abreast in the right-hand
       column; since the look pass it is one column of days there. */
-[data-testid="stMainBlockContainer"]:has(.bf-cols) { max-width: calc(1480px + 10rem) !important; }
 @media (min-width: 1220px) {
   .bf .bf-cols { grid-template-columns: min(665px, calc((100% - 28px) * 1.45 / 2.45)) minmax(0, 1fr); }
 }
@@ -3222,6 +3226,25 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
   details.tk-details > summary > .tk-ext { flex-direction: row; align-items: center; gap: 9px; }
   details.tk-details > summary .tk-ext-track { flex: 1 1 auto; margin: 0; }
   details.tk-details > summary .tk-ext-num { flex: none; width: 46px; text-align: left; }
+}
+/* Column labels over their figures (owner 2026-12-08: "the numbers arent lining up with
+   the headers"). On a PC row three cells hold two things each, in fixed slots (the block
+   above), and their labels were set against the whole cell: "Last · Δ" ended over the
+   empty PRE / POST / NIGHT slot, 34px right of the day's move and 101px right of the
+   price; "Earnings" ended 91px right of the date; "vs 50-day" was centred on the bar and
+   its figure together. The label cell now repeats its row cell's slots: "Last" ends where
+   the price ends, "Δ" where the move ends, "Earnings" where the date ends, and "vs 50-day"
+   is centred on the bar alone. Below 1160px a cell is two lines, both set to the cell's
+   own edge, and the labels stay as they were. The numbers here are the block's above
+   and .tk-ext-track's: 92px, 9px, 58px; 84px + 7px; 196px, 9px, 46px. */
+@media (min-width: 1160px) {
+  .tk-row.tk-head > .tk-h-last { display: grid; grid-template-columns: minmax(0, 1fr) 92px; column-gap: 9px; }
+  .tk-row.tk-head > .tk-h-last > .tk-h-sep { display: none; }
+  .tk-row.tk-head > .tk-h-last > .tk-h-chg { width: 58px; }
+  .tk-row.tk-head > .tk-h-earn { padding-right: 91px; }
+  .tk-row.tk-head > .tk-h-ext { display: flex; gap: 9px; }
+  .tk-row.tk-head > .tk-h-ext > .tk-h-bar { flex: 1 1 auto; max-width: 196px; }
+  .tk-row.tk-head > .tk-h-ext::after { content: ""; flex: none; width: 46px; }
 }
 /* 720 to 1159px: the name sits under the ticker, as the group's name did. In a sales-growth
    order (no group headings) the group follows the name on that second line, so the cell

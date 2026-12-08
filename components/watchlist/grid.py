@@ -33,16 +33,20 @@ from lib.formatters import _escape_dollars, _fmt_num, _sign, display_ticker
 #: The group a name with no cluster lands in. Always last, whatever its size.
 OTHER_CLUSTER = "Other"
 
-#: (label, alignment). Order is the grid's own; the phone-width labels in
-#: theme.css (``nth-child`` 2–7) must follow it.
-_COLUMNS: list[tuple[str, str]] = [
-    ("Ticker", "left"),
-    ("Last · Δ", "right"),
-    ("5 d", "right"),
-    ("1 mo", "right"),
-    ("vs 50-day", "center"),
-    ("RSI", "right"),
-    ("Earnings", "right"),
+#: (label, alignment, the cell's own class or ""). Order is the grid's own; the
+#: phone-width labels in theme.css (``nth-child`` 2–7) must follow it. Three
+#: cells carry a class because their row cells hold two things on a PC row: the
+#: label is set over the figure, not over the cell (theme.css, "Column labels
+#: over their figures").
+_COLUMNS: list[tuple[str, str, str]] = [
+    ("Ticker", "left", ""),
+    ('<span class="tk-h-px">Last</span><span class="tk-h-sep"> · </span>'
+     '<span class="tk-h-chg">Δ</span>', "right", "tk-h-last"),
+    ("5 d", "right", ""),
+    ("1 mo", "right", ""),
+    ('<span class="tk-h-bar">vs 50-day</span>', "center", "tk-h-ext"),
+    ("RSI", "right", ""),
+    ("Earnings", "right", "tk-h-earn"),
 ]
 
 
@@ -91,8 +95,8 @@ def column_header_html() -> str:
     labels from rows.
     """
     cells = "".join(
-        f'<div role="columnheader" class="tk-h-{align}">{label}</div>'
-        for label, align in _COLUMNS
+        f'<div role="columnheader" class="tk-h-{align}{" " + cls if cls else ""}">{label}</div>'
+        for label, align, cls in _COLUMNS
     )
     return f'<div class="tk-row tk-head" role="row">{cells}</div>'
 

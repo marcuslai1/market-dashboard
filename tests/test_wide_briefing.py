@@ -3,8 +3,9 @@ wider given how much space is on the desktop version").
 
 Three rules, each pinned here so a later edit cannot undo it quietly:
 
-1. On the Briefing, when the card is in two columns, the page's content may reach 1,480px. The
-   other two tabs keep the 1,200px rule.
+1. The page's content may reach 1,480px. At first only the Briefing's did; since 2026-12-08
+   the three tabs share that width, so the masthead and the tabs stay where they are when the
+   tab changes (owner: "moving from briefing to watchlist, the tabs are moving in location").
 2. The card's left column stops at 665px and the right-hand column takes the rest. Up to a
    1,200px page the left column keeps the 1.45 : 1 share it had.
 3. (Removed 2026-12-04.) Week ahead was held two days abreast in the right-hand column. Since
@@ -22,15 +23,12 @@ _RULES = re.sub(r"/\*.*?\*/", "", _WIDE.split("*/", 1)[1], flags=re.S)
 _PC = _block(_RULES, "@media (min-width: 1220px)")
 
 
-def test_the_briefing_page_may_reach_1480px_and_only_the_briefing():
-    wider = '[data-testid="stMainBlockContainer"]:has(.bf-cols) { max-width: calc(1480px + 10rem) !important; }'
-    assert wider in _outside_media(_RULES)
-    # The site's own rule is untouched: a page with no two-column card keeps 1,200px.
-    assert "max-width: calc(1200px + 10rem) !important" in _block(_CSS, '[data-testid="stMainBlockContainer"] {')
-    # One rule widens the page, and it names the card's two columns.
-    assert len(re.findall(r'\[data-testid="stMainBlockContainer"\][^{]*\{[^}]*max-width', _CSS)) == 2
-    # It comes after the site's rule, so with equal weight on the property it wins.
-    assert _CSS.index(wider) > _CSS.index('[data-testid="stMainBlockContainer"] {')
+def test_every_tab_may_reach_1480px_by_the_one_rule():
+    assert "max-width: calc(1480px + 10rem) !important" in _block(_CSS, '[data-testid="stMainBlockContainer"] {')
+    # One rule sets the page's width, for every tab: a second one, on one tab only, is what
+    # made the masthead and the tabs jump sideways when the tab changed.
+    assert len(re.findall(r'\[data-testid="stMainBlockContainer"\][^{]*\{[^}]*max-width', _CSS)) == 1
+    assert "stMainBlockContainer" not in _RULES and ":has(.bf-cols)" not in _CSS
 
 
 def test_the_left_column_stops_and_the_calendar_takes_the_rest():

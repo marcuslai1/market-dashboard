@@ -54,10 +54,11 @@ _BATCH2 = _CSS[_CSS.index("Layout review 2026-11-24, batch 2"):]
 
 
 # ── the page's width ─────────────────────────────────────────────────────────
-def test_page_content_is_capped_at_1200px():
+def test_page_content_is_capped_at_1480px_on_every_tab():
     rule = _block(_CSS, '[data-testid="stMainBlockContainer"] {')
-    # Streamlit counts its 5rem side padding inside the container's width.
-    assert "max-width: calc(1200px + 10rem) !important" in rule
+    # Streamlit counts its 5rem side padding inside the container's width. 1,200px until
+    # 2026-12-08; one width for the three tabs, so the masthead and tabs do not move.
+    assert "max-width: calc(1480px + 10rem) !important" in rule
     assert "margin-left: auto" in rule and "margin-right: auto" in rule
     # The old rule named a class the page no longer has; nothing may bring it back as the cap.
     assert not re.search(r"(?m)^\.main \.block-container \{[^}]*max-width", _CSS)
