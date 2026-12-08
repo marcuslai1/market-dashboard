@@ -91,7 +91,8 @@ def test_column_header_is_the_seven_fact_columns():
     for label in ("Ticker", "5 d", "1 mo", "RSI", "Earnings"):
         assert f">{label}</div>" in html
     # "Last · Δ" is one cell in two parts and "vs 50-day" sits in a box of its own, so each
-    # label can be set over its own figure on a PC row (theme.css)
+    # label can be set over its own figure on a PC row (theme.css; tests/test_header_labels.py
+    # pins the parts and the rules)
     cells = [re.sub(r"<[^>]+>", "", c) for c in re.findall(r'<div role="columnheader"[^>]*>(.*?)</div>', html)]
     assert cells == ["Ticker", "Last · Δ", "5 d", "1 mo", "vs 50-day", "RSI", "Earnings"]
     assert 'class="tk-h-right tk-h-last"' in html and 'class="tk-h-right tk-h-earn"' in html

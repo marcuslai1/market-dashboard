@@ -24,10 +24,15 @@ _PC = _block(_RULES, "@media (min-width: 1220px)")
 
 
 def test_every_tab_may_reach_1480px_by_the_one_rule():
-    assert "max-width: calc(1480px + 10rem) !important" in _block(_CSS, '[data-testid="stMainBlockContainer"] {')
-    # One rule sets the page's width, for every tab: a second one, on one tab only, is what
-    # made the masthead and the tabs jump sideways when the tab changed.
-    assert len(re.findall(r'\[data-testid="stMainBlockContainer"\][^{]*\{[^}]*max-width', _CSS)) == 1
+    every_width = _outside_media(_CSS)
+    assert "max-width: calc(1480px + 10rem) !important" in _block(every_width, '[data-testid="stMainBlockContainer"] {')
+    # One rule sets the page's width, for every tab and at every window width: a second one,
+    # on one tab only, is what made the masthead and the tabs jump sideways when the tab
+    # changed. Any selector that names the page's container counts, in or out of a media block.
+    setters = [sel.strip() for sel, body in re.findall(r"([^{}]*)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", _CSS, flags=re.S))
+               if re.search(r"stMainBlockContainer|block-container", sel)
+               and re.search(r"(?<![-\w])(?:max-)?width\s*:", body)]
+    assert setters == ['[data-testid="stMainBlockContainer"]']
     assert "stMainBlockContainer" not in _RULES and ":has(.bf-cols)" not in _CSS
 
 

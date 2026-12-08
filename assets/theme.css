@@ -294,8 +294,8 @@
    "moving from briefing to watchlist, the tabs are moving in location". All three tabs
    now share the one width.)
    Streamlit's page container counts its side padding inside its own width (5rem
-   each side from an 864px window, 1rem below), so the cap is 1200px plus the wide
-   padding. Until then the rule here was `.main .block-container { max-width: 1200px }`,
+   each side from an 864px window, 1rem below), so the cap is the content's width plus
+   the wide padding. Until 2026-11-24 the rule here was `.main .block-container { max-width: 1200px }`,
    a class the current Streamlit page does not carry, so the page had no cap at all:
    the Watchlist table measured 1,270px in a 1,440px window and 1,750px in a 1,920px
    one. !important because Streamlit's own wide-layout rule sets `max-width: none`. */
@@ -3241,7 +3241,12 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
   .tk-row.tk-head > .tk-h-last { display: grid; grid-template-columns: minmax(0, 1fr) 92px; column-gap: 9px; }
   .tk-row.tk-head > .tk-h-last > .tk-h-sep { display: none; }
   .tk-row.tk-head > .tk-h-last > .tk-h-chg { width: 58px; }
-  .tk-row.tk-head > .tk-h-earn { padding-right: 91px; }
+  /* A flex line packed to its end, on one line: where the track is at its 140px minimum
+     (windows of about 1160 to 1300px) the 49px left of the padding is narrower than the
+     word, and the word then runs a few px to the LEFT, into the column gap, with its right
+     edge still on the date's. As a right-aligned block it broke as "EARNING / S" and made
+     the label row taller (outside review of the build, 2026-12-08). */
+  .tk-row.tk-head > .tk-h-earn { display: flex; justify-content: flex-end; white-space: nowrap; padding-right: 91px; }
   .tk-row.tk-head > .tk-h-ext { display: flex; gap: 9px; }
   .tk-row.tk-head > .tk-h-ext > .tk-h-bar { flex: 1 1 auto; max-width: 196px; }
   .tk-row.tk-head > .tk-h-ext::after { content: ""; flex: none; width: 46px; }
