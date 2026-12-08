@@ -6,6 +6,7 @@ clock window, the read, which night prices are shown (``_merge_night``), what is
 kept for the session (``_night_state``), the merge into the same three ``ext_*``
 fields a PRE / POST print uses, and the words each surface shows.
 """
+import re
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -54,6 +55,7 @@ def _at(day, hour, minute=0):
     (_at(8, 20, 30), "NIGHT"),   # Tuesday evening, inside the first hour
     (_at(8, 21, 0), "NIGHT"),
     (_at(9, 20, 4), None),       # Wednesday
+    (_at(9, 20, 30), "NIGHT"),
     (_at(10, 20, 5), "NIGHT"),   # Thursday
     (_at(9, 2, 0), "NIGHT"),     # Wednesday before 04:00
     (_at(9, 21, 30), "NIGHT"),   # Wednesday evening
@@ -456,7 +458,7 @@ def test_merge_night_needs_two_usable_prices_and_leaves_no_working_field(price, 
 
 # ── The batch ──────────────────────────────────────────────────────────
 
-def _night_batch(monkeypatch, quote_for, day_closes, fetch_bars=None):
+def _night_batch(monkeypatch, quote_for, day_closes, fetch_bars=None, sid=_SID):
     """Run one fetch_live_quotes batch with the clock in the night session.
 
     ``day_closes`` is what ``_last_day_closes`` returns, keyed by Yahoo symbol
@@ -480,7 +482,7 @@ def _night_batch(monkeypatch, quote_for, day_closes, fetch_bars=None):
         return day_closes(sym_to_key) if callable(day_closes) else day_closes
 
     monkeypatch.setattr(lp, "_us_session_now", lambda now=None: "NIGHT")
-    monkeypatch.setattr(lp, "_night_session_id", lambda now: _SID)
+    monkeypatch.setattr(lp, "_night_session_id", lambda now: sid)
     monkeypatch.setattr(lp, "_fetch_one", fake_fetch_one)
     monkeypatch.setattr(lp, "_fetch_ext_bars", fetch_bars or fake_bars)
     monkeypatch.setattr(lp, "_last_day_closes", fake_day_closes)
@@ -648,6 +650,60 @@ def test_night_bars_that_miss_the_deadline_are_kept_for_the_next_batch(monkeypat
     out, _asked, bars_calls, _seen = _night_batch(monkeypatch, _night_quote, _far_bars)
     assert bars_calls == []
     assert all(out[k]["ext_session"] == "NIGHT" for k in us)
+
+
+def _near_bars(sym_to_key):
+    """Every symbol's last bar is its night price: nothing new to show."""
+    return dict.fromkeys(sym_to_key, 98.0)
+
+
+def test_batches_either_side_of_2035_do_not_share_what_is_kept(monkeypatch):
+    """The whole batch, not only the id: before 20:35 every US name is tagged against bars
+    that were still arriving; the first batch after it downloads the bars again and judges
+    every name afresh, so with the settled bars at the night price none keeps the tag."""
+    us = lp._us_symbols(lp.TICKER_TO_YAHOO)
+    out, _asked, bars_calls, _seen = _night_batch(monkeypatch, _night_quote, _far_bars,
+                                                  sid="2026-12-07-early")
+    assert bars_calls == [_us_syms()]
+    assert all(out[k]["ext_session"] == "NIGHT" for k in us)
+    # still before 20:35: the bars are kept and the names remembered
+    out, _asked, bars_calls, _seen = _night_batch(monkeypatch, _night_quote, _near_bars,
+                                                  sid="2026-12-07-early")
+    assert bars_calls == [] and all(out[k]["ext_session"] == "NIGHT" for k in us)
+    # 20:35: a new download, nothing remembered
+    out, _asked, bars_calls, _seen = _night_batch(monkeypatch, _night_quote, _near_bars,
+                                                  sid="2026-12-07")
+    assert bars_calls == [_us_syms()]
+    assert out["__meta__"]["session"] is None
+    assert all(q == _PLAIN for q in _quotes(out).values())
+    assert lp._night["id"] == "2026-12-07" and lp._night["seen"] == set()
+
+
+def test_a_bar_download_begun_before_2035_never_lands_in_the_state_after_it(monkeypatch):
+    """A slow download asked for at 20:34 can end after 20:35. Its bars belong to the half
+    hour that asked for them: written into the night's own state they would be the unfinished
+    bars the reset exists to drop."""
+    import time
+
+    us = lp._us_symbols(lp.TICKER_TO_YAHOO)
+    monkeypatch.setattr(lp, "_FETCH_DEADLINE_S", 0.3)
+
+    def slow_bars(syms):
+        time.sleep(0.8)
+        return "the frame"
+
+    _night_batch(monkeypatch, _night_quote, _far_bars, fetch_bars=slow_bars,
+                 sid="2026-12-07-early")
+    early = lp._night
+    assert early["id"] == "2026-12-07-early" and early["day_closes"] == {}
+    settled = lp._night_state("2026-12-07")             # 20:35 arrives before the download ends
+    for _ in range(40):
+        if len(early["day_closes"]) == len(us):
+            break
+        time.sleep(0.1)
+    assert len(early["day_closes"]) == len(us)          # it landed where it was asked for
+    assert settled["day_closes"] == {} and settled["seen"] == set()
+    assert lp._night is settled
 
 
 def test_a_late_bar_download_that_failed_or_was_cancelled_keeps_nothing():
@@ -821,7 +877,9 @@ def test_terminology_defines_the_three_session_tags():
         assert tag in levels and tag in pulse
     assert ("<b>NIGHT</b> (overnight trading, shown 20:05 to 04:00, Sunday evening to "
             "Friday morning). The move") in levels
-    assert "21:00" not in levels and "night session" not in levels
+    for text in (levels.lower(), pulse.lower()):
+        # "overnight session" in the search words is not "night session": whole word only
+        assert "21:00" not in text and not re.search(r"(?<![a-z])night[ -]session", text)
     assert "Yahoo gives an overnight price no time, so its age is not known." in levels
     assert "own move is not shown while a tag is" in levels
     # the strip's sentence claims a tag only when the quote is from a session
