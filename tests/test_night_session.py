@@ -1,4 +1,4 @@
-"""The US night session (21:00 to 04:00 New York, since 2026-12-06) on the live overlay.
+"""The US night session (shown 20:05 to 04:00 New York, since 2026-12-06) on the live overlay.
 
 Yahoo returns no bars for the session; the price is the chart metadata's
 ``fulldayPrice``, read through ``live_prices._night_price``. These tests pin the
@@ -34,16 +34,21 @@ def _at(day, hour, minute=0):
 # ── The clock ──────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("when, expected", [
-    (_at(6, 20, 59), None),      # Sunday, before the week's first session
-    (_at(6, 21, 0), "NIGHT"),    # Sunday 21:00: it opens
+    (_at(6, 19, 59), None),      # Sunday, before the week's first session
+    (_at(6, 20, 4), None),
+    (_at(6, 20, 5), "NIGHT"),    # Sunday 20:05: the window opens
+    (_at(6, 21, 0), "NIGHT"),
     (_at(7, 0, 0), "NIGHT"),     # midnight
     (_at(7, 0, 5), "NIGHT"),     # Monday 00:05, the daily report's run time
     (_at(7, 3, 59), "NIGHT"),
     (_at(7, 4, 0), "PRE"),       # pre-market takes over at 04:00
     (_at(7, 9, 30), None),       # regular hours
     (_at(7, 16, 0), "POST"),
-    (_at(7, 20, 0), None),       # the 20:00 to 21:00 pause
-    (_at(7, 20, 59), None),
+    (_at(7, 19, 59), "POST"),
+    (_at(7, 20, 0), None),       # five minutes with no session named
+    (_at(7, 20, 4), None),
+    (_at(7, 20, 5), "NIGHT"),    # Yahoo's figure moves from 20:00 (logged 2026-12-07)
+    (_at(7, 20, 59), "NIGHT"),
     (_at(7, 21, 0), "NIGHT"),
     (_at(8, 21, 0), "NIGHT"),    # Tuesday evening
     (_at(9, 2, 0), "NIGHT"),     # Wednesday before 04:00
@@ -52,7 +57,8 @@ def _at(day, hour, minute=0):
     (_at(11, 3, 59), "NIGHT"),   # Friday before 04:00: still that session
     (_at(11, 19, 59), "POST"),
     (_at(11, 20, 0), None),      # Friday 20:00: the week is over
-    (_at(11, 21, 0), None),      # Friday evening: none opens
+    (_at(11, 20, 5), None),      # Friday evening: none opens
+    (_at(11, 21, 0), None),
     (_at(12, 2, 0), None),       # Saturday
     (_at(12, 22, 0), None),
     (_at(6, 3, 0), None),        # Sunday before dawn
@@ -67,17 +73,19 @@ def test_session_is_read_on_the_new_york_clock_whatever_zone_is_passed():
     # 13:05 in Singapore on Monday 7 Dec is 00:05 in New York
     sgt = ZoneInfo("Asia/Singapore")
     assert lp._us_session_now(datetime(2026, 12, 7, 13, 5, tzinfo=sgt)) == "NIGHT"
-    # summer time (UTC-4): 00:30 UTC on Tuesday 14 Jul 2026 is 20:30 Monday, the pause;
-    # an hour later it is 21:30 and the session is open
-    assert lp._us_session_now(datetime(2026, 7, 14, 0, 30, tzinfo=timezone.utc)) is None
-    assert lp._us_session_now(datetime(2026, 7, 14, 1, 30, tzinfo=timezone.utc)) == "NIGHT"
+    # summer time (UTC-4): 00:02 UTC on Tuesday 14 Jul 2026 is 20:02 Monday, before the
+    # window; at 00:30 UTC it is 20:30 and the window is open
+    assert lp._us_session_now(datetime(2026, 7, 14, 0, 2, tzinfo=timezone.utc)) is None
+    assert lp._us_session_now(datetime(2026, 7, 14, 0, 30, tzinfo=timezone.utc)) == "NIGHT"
 
 
 @pytest.mark.parametrize("when, expected", [
-    (_at(6, 21, 0), "2026-12-06"),     # Sunday evening: the session opens
+    (_at(6, 20, 5), "2026-12-06"),     # Sunday evening: the window opens
+    (_at(6, 21, 0), "2026-12-06"),
     (_at(7, 0, 5), "2026-12-06"),      # after midnight it is still Sunday's session
     (_at(7, 3, 59), "2026-12-06"),
-    (_at(7, 21, 0), "2026-12-07"),     # Monday evening: a new one
+    (_at(7, 20, 5), "2026-12-07"),     # Monday evening: a new one
+    (_at(7, 21, 0), "2026-12-07"),
     (datetime(2026, 12, 7, 5, 5, tzinfo=timezone.utc), "2026-12-06"),   # 00:05 New York
     (datetime(2026, 7, 14, 1, 30, tzinfo=timezone.utc), "2026-07-13"),  # 21:30 Monday, summer
     (datetime(2026, 7, 14, 7, 30, tzinfo=timezone.utc), "2026-07-13"),  # 03:30 Tuesday, summer
@@ -786,7 +794,7 @@ def test_terminology_defines_the_three_session_tags():
     levels, pulse = repr(by_id["levels"]), repr(by_id["pulse"])
     for tag in ("<b>PRE</b>", "<b>POST</b>", "<b>NIGHT</b>"):
         assert tag in levels and tag in pulse
-    assert "21:00 to 04:00" in levels
+    assert "shown 20:05 to 04:00" in levels
     assert "Yahoo gives a night price no time, so its age is not known." in levels
     assert "own move is not shown while a tag is" in levels
     # the strip's sentence claims a tag only when the quote is from a session

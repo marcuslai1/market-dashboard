@@ -266,8 +266,8 @@ SECTIONS = [
                  "The last price — the report's, or the live quote on the latest report when "
                  "Yahoo returns one. A US share or fund quoted outside regular hours "
                  "carries a tag: <b>PRE</b> (pre-market, 04:00 to 09:30 New York), "
-                 "<b>POST</b> (after-hours, 16:00 to 20:00) or <b>NIGHT</b> (the night "
-                 "session, 21:00 to 04:00, Sunday evening to Friday morning). The move "
+                 "<b>POST</b> (after-hours, 16:00 to 20:00) or <b>NIGHT</b> (overnight "
+                 "trading, shown 20:05 to 04:00, Sunday evening to Friday morning). The move "
                  "beside a tagged price is from the last regular close, so the regular "
                  "session's own move is not shown while a tag is. Yahoo gives a night "
                  "price no time, so its age is not known."),

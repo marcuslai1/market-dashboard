@@ -32,17 +32,22 @@ _ET = ZoneInfo("America/New_York")
 # prepost download simply has no bars inside today's window.
 _PRE_START, _PRE_END = dtime(4, 0), dtime(9, 30)
 _POST_START, _POST_END = dtime(16, 0), dtime(20, 0)
-# The US night session (ET), since 2026-12-06: 21:00 to 04:00, first opening on
-# Sunday evening and last closing on Friday morning. Yahoo returns no bars for
-# it (read 2026-12-06, the first night), so its price comes from one field of
-# the chart metadata: see _night_price. The window is by the clock and knows no
-# holiday. PRE and POST correct themselves on a closed day because no bar falls
+# The US night session (ET), since 2026-12-06: the exchanges' own runs 21:00 to
+# 04:00, first opening on Sunday evening and last closing on Friday morning.
+# Yahoo returns no bars for it (read 2026-12-06, the first night), so its price
+# comes from one field of the chart metadata: see _night_price. That field
+# already moves from 20:00 (logged Monday 2026-12-07, 20 names: back at the
+# regular close by 20:01, the first night figures at 20:06), so the window
+# here opens at 20:05. The five minutes keep the after-hours session's last
+# price out, should the field still hold it at the turn of the hour, and let
+# the day's last bars finish before they are downloaded. The window is by the
+# clock and knows no holiday. PRE and POST correct themselves on a closed day because no bar falls
 # inside the window; a night price has no bar and no time, so a share is first
 # shown at one only when the figure differs from its regular close and from its
 # last bar of the day (_merge_night), and the caption names a session only when
 # a quote carries its tag.
-_NIGHT_START = dtime(21, 0)
-_NIGHT_EVENINGS = (6, 0, 1, 2, 3)   # Sunday to Thursday: a session opens at 21:00
+_NIGHT_START = dtime(20, 5)
+_NIGHT_EVENINGS = (6, 0, 1, 2, 3)   # Sunday to Thursday evenings
 # A night price this close to the day's last bar is taken to be that bar's
 # price carried over, not a night trade. Half a cent: Yahoo gives the field to
 # the cent or the tenth of a cent, a bar to four decimals (7.924 against 7.9239).
@@ -89,11 +94,11 @@ TICKER_TO_YAHOO: dict[str, str] = json.loads(
 
 def _us_session_now(now: datetime | None = None) -> str | None:
     """"PRE" / "POST" / "NIGHT" when the US market is outside regular hours and
-    a session is open by the clock, else None (regular hours, the 20:00 to 21:00
-    pause, Friday 20:00 to Sunday 21:00)."""
+    a session is open by the clock, else None (regular hours, 20:00 to 20:05,
+    Friday 20:00 to Sunday 20:05)."""
     now = (now or datetime.now(_ET)).astimezone(_ET)
     wd, t = now.weekday(), now.time()
-    # Night: from 21:00 on Sunday to Thursday, and before 04:00 on Monday to
+    # Night: from 20:05 on Sunday to Thursday, and before 04:00 on Monday to
     # Friday (the session that opened the evening before).
     if (t >= _NIGHT_START and wd in _NIGHT_EVENINGS) or (t < _PRE_START and wd <= 4):
         return "NIGHT"

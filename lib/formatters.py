@@ -45,7 +45,7 @@ SESSION_WORDS = {"PRE": "pre-market", "POST": "after-hours", "NIGHT": "night ses
 _SESSION_TITLES = {
     "PRE": "Pre-market price, 04:00 to 09:30 New York",
     "POST": "After-hours price, 16:00 to 20:00 New York",
-    "NIGHT": ("Night-session price, 21:00 to 04:00 New York. "
+    "NIGHT": ("Night-session price, shown 20:05 to 04:00 New York. "
               "Yahoo gives it no time, so its age is not known"),
 }
 
