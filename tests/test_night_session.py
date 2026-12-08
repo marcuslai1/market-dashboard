@@ -47,10 +47,14 @@ def _at(day, hour, minute=0):
     (_at(7, 19, 59), "POST"),
     (_at(7, 20, 0), None),       # five minutes with no session named
     (_at(7, 20, 4), None),
+    (datetime(2026, 12, 7, 20, 4, 59, tzinfo=_ET), None),    # to the second
     (_at(7, 20, 5), "NIGHT"),    # Yahoo's figure moves from 20:00 (logged 2026-12-07)
     (_at(7, 20, 59), "NIGHT"),
     (_at(7, 21, 0), "NIGHT"),
-    (_at(8, 21, 0), "NIGHT"),    # Tuesday evening
+    (_at(8, 20, 30), "NIGHT"),   # Tuesday evening, inside the first hour
+    (_at(8, 21, 0), "NIGHT"),
+    (_at(9, 20, 4), None),       # Wednesday
+    (_at(10, 20, 5), "NIGHT"),   # Thursday
     (_at(9, 2, 0), "NIGHT"),     # Wednesday before 04:00
     (_at(9, 21, 30), "NIGHT"),   # Wednesday evening
     (_at(10, 23, 0), "NIGHT"),   # Thursday evening: the week's last session
@@ -80,18 +84,37 @@ def test_session_is_read_on_the_new_york_clock_whatever_zone_is_passed():
 
 
 @pytest.mark.parametrize("when, expected", [
-    (_at(6, 20, 5), "2026-12-06"),     # Sunday evening: the window opens
+    (_at(6, 20, 5), "2026-12-06-early"),   # Sunday evening: the window opens
+    (_at(6, 20, 34), "2026-12-06-early"),
+    (datetime(2026, 12, 6, 20, 34, 59, tzinfo=_ET), "2026-12-06-early"),
+    (_at(6, 20, 35), "2026-12-06"),    # the bars have settled: the night's own id
     (_at(6, 21, 0), "2026-12-06"),
     (_at(7, 0, 5), "2026-12-06"),      # after midnight it is still Sunday's session
     (_at(7, 3, 59), "2026-12-06"),
-    (_at(7, 20, 5), "2026-12-07"),     # Monday evening: a new one
+    (_at(7, 20, 5), "2026-12-07-early"),   # Monday evening: a new one
+    (_at(7, 20, 35), "2026-12-07"),
     (_at(7, 21, 0), "2026-12-07"),
+    (datetime(2026, 7, 14, 0, 30, tzinfo=timezone.utc), "2026-07-13-early"),  # 20:30 Monday, summer
     (datetime(2026, 12, 7, 5, 5, tzinfo=timezone.utc), "2026-12-06"),   # 00:05 New York
     (datetime(2026, 7, 14, 1, 30, tzinfo=timezone.utc), "2026-07-13"),  # 21:30 Monday, summer
     (datetime(2026, 7, 14, 7, 30, tzinfo=timezone.utc), "2026-07-13"),  # 03:30 Tuesday, summer
 ])
 def test_night_session_id_is_the_evening_it_opened(when, expected):
     assert lp._night_session_id(when) == expected
+
+
+def test_what_was_kept_before_the_bars_settled_is_dropped_at_2035():
+    """Yahoo's 1-minute bars are still arriving for half an hour after 20:00, so a share
+    taken for a night trade against an unfinished bar must not keep the tag all night."""
+    early = lp._night_state(lp._night_session_id(_at(7, 20, 6)))
+    early["seen"].add("KLIC")
+    early["day_closes"]["KLIC"] = 58.76          # the 16:00 bar: the 19:14 bar had not arrived
+    assert lp._night_state(lp._night_session_id(_at(7, 20, 34))) is early
+    settled = lp._night_state(lp._night_session_id(_at(7, 20, 35)))
+    assert settled is not early
+    assert settled == {"id": "2026-12-07", "seen": set(), "day_closes": {}}
+    # and that state is the one kept to 04:00
+    assert lp._night_state(lp._night_session_id(_at(8, 3, 59))) is settled
 
 
 def test_night_state_is_kept_for_a_session_and_emptied_for_the_next():
@@ -720,9 +743,9 @@ def _caption(markdown_capture, session, n_ok=40):
 
 def test_live_caption_names_the_night_session_and_says_the_age_is_not_known(markdown_capture):
     html = _caption(markdown_capture, "NIGHT")
-    assert "LIVE · US NIGHT SESSION ·" in html
+    assert "LIVE · US OVERNIGHT ·" in html and "NIGHT SESSION" not in html
     assert ('40/41 quotes <span style="white-space:nowrap;">'
-            "· age of night prices not known</span>") in html
+            "· age of overnight prices not known</span>") in html
 
 
 @pytest.mark.parametrize("session", ["PRE", "POST", None])
@@ -760,7 +783,7 @@ def test_pulse_cell_tags_and_reads_out_the_night_session(markdown_capture):
                   "SOXX": {"price": 135.33, "chg_pct": -1.65, "live_session": "POST"}})
     html = "".join(markdown_capture)
     assert ">NIGHT</span>" in html
-    assert "(night session)" in html
+    assert "(overnight)" in html and "night session" not in html
     assert "(pre-market)" in html and "(after-hours)" in html
     assert html.count('class="ext-tag"') == 3
     assert html.count('class="ext-tag" title="') == 3      # drawn by the shared helper
@@ -772,13 +795,15 @@ def test_watchlist_row_tags_the_night_session():
     html = render_ticker_details_html(
         "NVDA", {"price": 136.46, "chg_pct": -1.69, "live_session": "NIGHT"})
     assert 'class="ext-tag"' in html and ">NIGHT</span>" in html
-    assert 'title="Night-session price' in html and "its age is not known" in html
+    assert 'title="Overnight price, shown 20:05 to 04:00 New York.' in html
+    assert "its age is not known" in html
 
 
 def test_the_night_tag_says_its_age_is_not_known_where_it_is_shown():
     from lib.formatters import ext_tag_html
     night = ext_tag_html("NIGHT")
-    assert night.startswith('<span class="ext-tag" title="Night-session price')
+    assert night.startswith('<span class="ext-tag" title="Overnight price, shown 20:05 to 04:00 New York. ')
+    assert "21:00" not in night and "ession" not in night
     assert "its age is not known" in night and night.endswith(">NIGHT</span>")
     assert "Pre-market price" in ext_tag_html("PRE")
     assert "After-hours price" in ext_tag_html("POST")
@@ -794,11 +819,13 @@ def test_terminology_defines_the_three_session_tags():
     levels, pulse = repr(by_id["levels"]), repr(by_id["pulse"])
     for tag in ("<b>PRE</b>", "<b>POST</b>", "<b>NIGHT</b>"):
         assert tag in levels and tag in pulse
-    assert "shown 20:05 to 04:00" in levels
-    assert "Yahoo gives a night price no time, so its age is not known." in levels
+    assert ("<b>NIGHT</b> (overnight trading, shown 20:05 to 04:00, Sunday evening to "
+            "Friday morning). The move") in levels
+    assert "21:00" not in levels and "night session" not in levels
+    assert "Yahoo gives an overnight price no time, so its age is not known." in levels
     assert "own move is not shown while a tag is" in levels
     # the strip's sentence claims a tag only when the quote is from a session
     assert "when their live quote is from one of those US sessions" in pulse
-    for word in ("night", "pre-market", "after-hours", "tag"):
+    for word in ("night", "overnight", "pre-market", "after-hours", "tag"):
         assert word in by_id["levels"]["kw"].split()
-    assert "night" in by_id["pulse"]["kw"].split()
+    assert {"night", "overnight"} <= set(by_id["pulse"]["kw"].split())

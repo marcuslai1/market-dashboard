@@ -242,7 +242,7 @@ SECTIONS = [
         "title": "Price Levels",
         "descriptor": "The ladder at the top of every drill-down",
         "kw": ("levels level support resistance swing high low zone ladder sma50 sma200 "
-               "moving average distance move last price live quote tag pre post night "
+               "moving average distance move last price live quote tag pre post night overnight "
                "pre-market after-hours session"),
         "answer": (
             "Prices the chart has turned at — up to two below the last price (support) and "
@@ -269,7 +269,7 @@ SECTIONS = [
                  "<b>POST</b> (after-hours, 16:00 to 20:00) or <b>NIGHT</b> (overnight "
                  "trading, shown 20:05 to 04:00, Sunday evening to Friday morning). The move "
                  "beside a tagged price is from the last regular close, so the regular "
-                 "session's own move is not shown while a tag is. Yahoo gives a night "
+                 "session's own move is not shown while a tag is. Yahoo gives an overnight "
                  "price no time, so its age is not known."),
             ], label_w="150px")
         ),
@@ -606,7 +606,7 @@ SECTIONS = [
         "descriptor": "How the benchmarks are formatted",
         "kw": ("pulse strip benchmark benchmarks spy qqq vix us10y soxx usdsgd usd/sgd "
                "sgd singapore dollar currency decimals inverted volatility "
-               "tag pre post night session"),
+               "tag pre post night overnight session"),
         "answer": (
             "Six benchmarks — SPY · QQQ · VIX · US10Y · SOXX · USD/SGD "
             "— each showing the latest level and the day's percent change. Colour "

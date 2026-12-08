@@ -38,15 +38,21 @@ _POST_START, _POST_END = dtime(16, 0), dtime(20, 0)
 # comes from one field of the chart metadata: see _night_price. That field
 # already moves from 20:00 (logged Monday 2026-12-07, 20 names: back at the
 # regular close by 20:01, the first night figures at 20:06), so the window
-# here opens at 20:05. The five minutes keep the after-hours session's last
-# price out, should the field still hold it at the turn of the hour, and let
-# the day's last bars finish before they are downloaded. The window is by the
-# clock and knows no holiday. PRE and POST correct themselves on a closed day because no bar falls
+# here opens at 20:05, five minutes late in case the field still holds the
+# after-hours session's last price at the turn of the hour. Yahoo's 1-minute
+# bars are not final then: in that log an after-hours bar reached the feed up to
+# 27 minutes after its minute, and SPY's 19:58 bar changed at 20:17. So what is
+# kept before 20:35 (_NIGHT_SETTLED) is kept apart and dropped at 20:35, when the
+# bars are downloaded again and every share is judged afresh against them
+# (_night_session_id). A share wrongly taken for a night trade against an
+# unfinished bar loses the tag then, not at 04:00. The window is by the clock
+# and knows no holiday. PRE and POST correct themselves on a closed day because no bar falls
 # inside the window; a night price has no bar and no time, so a share is first
 # shown at one only when the figure differs from its regular close and from its
 # last bar of the day (_merge_night), and the caption names a session only when
 # a quote carries its tag.
 _NIGHT_START = dtime(20, 5)
+_NIGHT_SETTLED = dtime(20, 35)
 _NIGHT_EVENINGS = (6, 0, 1, 2, 3)   # Sunday to Thursday evenings
 # A night price this close to the day's last bar is taken to be that bar's
 # price carried over, not a night trade. Half a cent: Yahoo gives the field to
@@ -60,8 +66,9 @@ _SAME_PRINT = 0.0051
 #   night, and without this its row would swap between "+0.00% NIGHT" and the
 #   regular day's move.
 # - "day_closes": each key's last bar of the day (_last_day_closes). Those bars
-#   end at 20:00 and do not change during the night, so they are downloaded
-#   once a session, and again only for the symbols still missing.
+#   end at 20:00, so they are downloaded once for the first half hour and once
+#   at 20:35 for the rest of the night (the bars are still arriving before
+#   that), and again only for the symbols still missing.
 _night: dict = {"id": None, "seen": set(), "day_closes": {}}
 
 
@@ -192,8 +199,12 @@ def _pos_float(value) -> float | None:
 
 def _night_session_id(now: datetime) -> str:
     """The opening date of the night session ``now`` falls in (the evening it
-    began: before 04:00 that is the day before)."""
-    return (now.astimezone(_ET) - timedelta(hours=_PRE_START.hour)).date().isoformat()
+    began: before 04:00 that is the day before), with "-early" from 20:05 to
+    20:35. The first half hour has an id of its own, so what was kept while the
+    day's last bars were still arriving is dropped at 20:35 (_night_state)."""
+    et = now.astimezone(_ET)
+    opened = (et - timedelta(hours=_PRE_START.hour)).date().isoformat()
+    return f"{opened}-early" if _NIGHT_START <= et.time() < _NIGHT_SETTLED else opened
 
 
 def _night_state(session_id: str) -> dict:

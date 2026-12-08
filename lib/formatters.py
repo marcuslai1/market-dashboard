@@ -41,11 +41,11 @@ def _escape_attr(text) -> str:
 #: The live overlay's session tags (live_prices): the words a screen reader hears
 #: and the hover title on the tag. A night price has no time stamp, and the tag
 #: says so where it is shown.
-SESSION_WORDS = {"PRE": "pre-market", "POST": "after-hours", "NIGHT": "night session"}
+SESSION_WORDS = {"PRE": "pre-market", "POST": "after-hours", "NIGHT": "overnight"}
 _SESSION_TITLES = {
     "PRE": "Pre-market price, 04:00 to 09:30 New York",
     "POST": "After-hours price, 16:00 to 20:00 New York",
-    "NIGHT": ("Night-session price, shown 20:05 to 04:00 New York. "
+    "NIGHT": ("Overnight price, shown 20:05 to 04:00 New York. "
               "Yahoo gives it no time, so its age is not known"),
 }
 
