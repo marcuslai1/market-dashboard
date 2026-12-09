@@ -34,6 +34,7 @@ their JSON; nothing here reads them.
 """
 from __future__ import annotations
 
+import math
 import re
 from datetime import date
 
@@ -175,6 +176,13 @@ def _ladder_html(d: dict, price_fn) -> str:
     )
 
 
+def _figure(v):
+    """A finite number, or None: a bool, a NaN, an infinity or text is not a figure."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return None
+    return float(v) if math.isfinite(v) else None
+
+
 def _technicals_html(d: dict) -> str:
     rising = d.get("sma50_rising")
     trend = "rising" if rising is True else "not rising" if rising is False else "—"
@@ -191,9 +199,20 @@ def _technicals_html(d: dict) -> str:
     else:
         vol_text = f"{_fmt_num(vol_ratio, 2)}× 10-session avg"
     rsi = d.get("rsi_14")
+    # The share's usual day and its distance from the 50-day average in those
+    # units (MarketReport 2026-12-09, `report_data._attach_usual_day`): two
+    # numbers, no colour, no mark. A report without the fields prints neither row.
+    usual = _figure(d.get("usual_move_pct"))
+    usual = usual if usual is not None and usual > 0 else None
+    in_usual = _figure(d.get("vs_sma50_x_usual"))
+    if in_usual is not None:
+        in_usual = round(in_usual, 1) or 0.0        # never "-0.0"
     pairs = _pairs_html([
         ("RSI (14-session)", _fmt_num(rsi, 0) if rsi is not None else "—"),
         ("vs 50-day", _pct(d.get("vs_sma50_pct"))),
+        ("vs 50-day, in usual days",
+         f"{_sign(in_usual)}{_fmt_num(in_usual, 1)}" if in_usual is not None and usual else "—"),
+        ("Usual day (60 sessions)", f"{_fmt_num(usual, 1)}%" if usual else "—"),
         ("50-day average", trend),
         ("Sessions above 50-day", str(days_above) if days_above is not None else "—"),
         ("Volume", vol_text),

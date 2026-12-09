@@ -35,6 +35,10 @@ SITE_FACTS_ONLY_SINCE = "2026-10-01"
 #: open-market volume against the same time of day, the new headline choice. The
 #: first run after the merge — move it if the merge lands later.
 INFO_FIXES_SINCE = "2026-10-12"
+#: First report that carries each name's usual day and its distance from the 50-day
+#: average in usual days (MarketReport spec 2026-12-09-vs-50-day-in-usual-days). The
+#: first run after the merge — move it if the merge lands later.
+USUAL_DAY_SINCE = "2026-12-10"
 #: The day the pipeline's evaluation log started taking rows (its scoring record).
 EVAL_LOG_FROM = "2026-04-01"
 
@@ -289,7 +293,8 @@ SECTIONS = [
         "title": "Technical Indicators",
         "descriptor": "Price-and-volume readings, as numbers",
         "kw": ("technical technicals rsi sma50 sma 50 sma200 moving average volume trend "
-               "days above rising returns 5-day five day 1-month month cluster relative"),
+               "days above rising returns 5-day five day 1-month month cluster relative "
+               "usual day typical move stretched volatility"),
         "answer": (
             "Price-and-volume readings computed from daily bars. The site prints each one as "
             "a number, with no zone word and no colour band."
@@ -303,6 +308,27 @@ SECTIONS = [
             ("vs 50-day",
              "Percent distance of the last price from its 50-day average: (last − average) / "
              "average. The Watchlist gauge draws it centred on zero, clamped at ±20%."),
+            ("vs 50-day, in usual days",
+             "The same distance divided by the share's <b>usual day</b> (the next entry), "
+             "keeping its sign: −3.8 means the price is 3.8 usual days below its 50-day "
+             "average. It puts a calm share and a volatile one on one scale: 7% below the "
+             "average is nearly four usual days for a share with a 1.9% usual day and one "
+             "for a share with a 7% usual day. The distance builds up over weeks, so this "
+             "figure runs larger than a one-day move does: for a price that moves at random "
+             "it is beyond 3, up or down, nearly half the time. It is not the briefing's "
+             "one-day “× usual”, where 2 is a large day. It describes where the price is. It "
+             "is not a forecast, and nothing on the site is sorted, coloured or marked by "
+             "it."),
+            ("Usual day",
+             "The standard deviation of the share's last 60 daily percent changes, close to "
+             "close: a measure of how much it moves. On most days it moves less than this, "
+             "and one large day, such as a results day, lifts the figure for the next 60 "
+             "sessions. It is computed from completed sessions on the same adjusted daily "
+             "bars as the averages, so a share split or a dividend is not counted as a "
+             "move. A share with fewer than 61 completed sessions of price history shows "
+             "neither figure. The briefing's “× usual” uses the day's change saved in up to "
+             "60 earlier morning reports, which are never edited, so the two can differ, and "
+             "sharply after a share split."),
             ("50-day average",
              "<b>Rising</b> when the average is higher than it was ten sessions ago, otherwise "
              "<b>not rising</b>. There is no separate flat state."),
@@ -327,10 +353,13 @@ SECTIONS = [
             ("When the price is newer than the bars",
              "<p>Some exchanges' daily bars arrive a session late. The price is then the "
              "latest quote, the 5-day and 1-month windows count back from the quote's own "
-             "session, and the averages, RSI and volume ratio are a session behind. The "
+             "session, and the averages, RSI, usual day and volume ratio are a session behind. The "
              "drill-down says so in a Data freshness chip.</p>"),
         ],
         "history": [
+            (USUAL_DAY_SINCE, "the distance from the 50-day in usual days",
+             "<p>Reports before this date carry no usual day, so an opened row for an older "
+             "date shows the percent distance alone.</p>"),
             (INFO_FIXES_SINCE, "volume on a market still open",
              "<p>Until this date a Singapore or Korea listing's volume so far was divided by "
              "the average of whole sessions, so an ordinary morning read about half of "
