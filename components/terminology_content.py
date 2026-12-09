@@ -322,8 +322,8 @@ SECTIONS = [
             ("Usual day",
              "The standard deviation of the share's last 60 daily percent changes, close to "
              "close: a measure of how much it moves. On most days it moves less than this, "
-             "and one large day, such as a results day, lifts the figure for the next 60 "
-             "sessions. It is computed from completed sessions on the same adjusted daily "
+             "and one large day, such as a results day, lifts the figure for 60 sessions. "
+             "It is computed from completed sessions on the same adjusted daily "
              "bars as the averages, so a share split or a dividend is not counted as a "
              "move. A share with fewer than 61 completed sessions of price history shows "
              "neither figure. The briefing's “× usual” uses the day's change saved in up to "
