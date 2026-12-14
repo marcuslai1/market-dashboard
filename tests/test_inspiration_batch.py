@@ -419,15 +419,17 @@ def test_the_tile_footnote_names_the_terminology_section_as_titled():
 
 def test_averages_far_apart_are_not_read_as_a_split():
     # seven reports with no stored average while the price halves on its own: not a split
-    adj = split_adjusted(_pts([100.0, 90.0, 80.0, 70.0, 62.0, 56.0, 52.0, 50.0],
-                              [100.0, None, None, None, None, None, None, 50.0]))
-    assert adj == [100.0, 90.0, 80.0, 70.0, 62.0, 56.0, 52.0, 50.0]
+    prices = [100.0, 100.0, 60.0, 58.0, 55.0, 52.0, 50.0, 50.0]   # a 40% fall inside the gap
+    assert split_adjusted(_pts(prices, [100.0, None, None, None, None, None, None, 50.0])) == prices
 
 
 def test_the_jump_nearest_the_ratio_wins_over_an_earlier_fall():
     # an average a report behind, a real 5% fall first and the 2-for-1 after it
     adj = split_adjusted(_pts([100.0, 95.0, 47.5], [100.0, 100.0, 50.0]))
     assert [round(x, 2) for x in adj] == [50.0, 47.5, 47.5]
+    # blank averages: a real 35% fall and the split both fit; the split's jump is nearer the ratio
+    adj = split_adjusted(_pts([100.0, 65.0, 60.0, 30.0, 30.0], [100.0, None, None, 50.0, 50.0]))
+    assert [round(x, 2) for x in adj] == [50.0, 32.5, 30.0, 30.0, 30.0]
 
 
 def test_a_step_of_the_average_with_no_same_way_jump_in_reach_changes_nothing():
@@ -440,3 +442,44 @@ def test_a_fall_far_smaller_than_the_ratio_is_not_taken_for_the_split():
     # the average steps by a tenth; the only fall in reach is 5%
     prices = [100.0, 95.0, 96.0]
     assert split_adjusted(_pts(prices, [100.0, 100.0, 10.0])) == prices
+    prices = [100.0, 100.0, 25.0]   # a 75% fall against a tenth: nearer the ratio than no move, still too far
+    assert split_adjusted(_pts(prices, [100.0, 100.0, 10.0])) == prices
+
+
+# ── 8. After the third outside review (pack 2026-12-14-inspiration-build-r3) ──────────────────
+
+def test_an_ordinary_day_is_never_taken_for_a_split():
+    # its three inputs: a 5% fall, a 0.09% fall and a 1% fall, each the only same-way move in reach
+    for prices, smas in (([100.0, 95.0, 96.0], [100.0, 100.0, 50.0]),
+                         ([150.0, 100.0, 110.0, 109.9], [150.0, 150.0, 150.0, 100.0]),
+                         ([200.0, 198.0, 100.0], [200.0, 100.0, 100.0])):
+        assert split_adjusted(_pts(prices, smas)) == prices
+
+
+def test_a_real_fall_the_report_before_does_not_take_a_clean_split():
+    adj = split_adjusted(_pts([100.0, 70.0, 50.0], [100.0, 99.0, 66.0]))   # -30%, then 3-for-2 on +7.1%
+    assert [round(x, 2) for x in adj] == [66.67, 46.67, 50.0]
+
+
+def test_one_jump_is_never_taken_out_twice():
+    adj = split_adjusted(_pts([100.0, 50.0, 51.0], [100.0, 50.0, 25.0]))   # a second, false halving
+    assert adj == [50.0, 50.0, 51.0]
+
+
+def test_the_aside_is_about_the_table_even_when_only_also_moved_names_are_listed():
+    latest = {"data_date": "2026-12-14", "movers": [],
+              "numbers": {"movers": {}, "also_moved": [{"key": "WRD", "name": "WeRide", "chg_pct": -5.2,
+                                                        "x_usual": 2.1, "vol_ratio": 1.3}]}}
+    wl = _wl({"NVDA": 1.0, "AMD": -1.0, "MU": 2.0, "INTC": 0.5, "TSM": 3.0})
+    out = briefing_v2_html(latest, "2026-12-14", {}, wl, {})
+    assert "<table" not in out.split('id="sec-movers"')[1].split("</section>")[0]
+    assert "grouped by when" not in out and "Also moved, not looked up" in out and "× usual =" in out
+
+
+def test_a_fund_chart_label_never_stands_out_of_the_plot():
+    own = [{"date": f"2026-11-{d:02d}", "price": 100 + i * 9.727, "sma50": None, "sma200": None}
+           for i, d in enumerate(range(1, 13))]
+    fund = [dict(r, price=100.0) for r in own]
+    out = relative_chart_html("NVDA", own, fund, None)
+    tops = [float(x) for x in re.findall(r'class="pc-ylab[^"]*" style="top:([0-9.]+)%', out)]
+    assert tops and all(t >= 16.0 for t in tops if t > 0) and "+100%" not in out

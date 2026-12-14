@@ -165,6 +165,7 @@ def _pct(v: float) -> str:
 #: a real fall next to a split are all handled, and a jump the average does not confirm is left alone.
 _SPLIT_TOL = 0.05         # |log(average step / split ratio)| allowed
 _SPLIT_LOOK = 5           # most reports between two neighbouring stored averages for a step to count
+_SPLIT_FIT = 0.25         # |log(jump / ratio)| close enough that the report before is not tried
 _RATIOS = tuple(sorted({float(k) for k in range(2, 51)} | {1 / k for k in range(2, 51)}
                        | {1.5, 2.5, 2 / 3, 0.4}))
 
@@ -177,6 +178,24 @@ def split_adjusted(pts: list[dict]) -> list[float]:
     prices = [r["price"] for r in pts]
     known = [j for j, r in enumerate(pts) if (r.get("sma50") or 0) > 0]
     splits: list[tuple[int, float]] = []
+    used: set[int] = set()
+
+    def nearest(span, factor: float):
+        """The jump in ``span`` nearest the ratio: 0.5-2x its size, nearer the ratio than no move at
+        all (else a -0.1% day passes for a 2-for-1; it also means the jump goes the ratio's way), and
+        not already taken."""
+        best = None
+        for i in span:
+            ratio = prices[i] / prices[i - 1] if prices[i - 1] else 0.0
+            if i in used or ratio <= 0 or not 0.5 <= ratio / factor <= 2.0:
+                continue
+            fit = abs(math.log(ratio / factor))
+            if fit >= abs(math.log(ratio)):
+                continue
+            if best is None or fit < best[0]:
+                best = (fit, i)
+        return best
+
     for p, q in itertools.pairwise(known):
         if q - p > _SPLIT_LOOK:
             continue
@@ -184,17 +203,15 @@ def split_adjusted(pts: list[dict]) -> list[float]:
         factor = min(_RATIOS, key=lambda f, s=step: abs(math.log(s / f)))
         if abs(math.log(step / factor)) > _SPLIT_TOL:
             continue
-        # The jump can sit on the first report of the span (an average a report behind) up to the
-        # last; the one whose size is nearest the ratio wins, and it must go the same way.
-        best = None
-        for i in range(max(1, p), q + 1):
-            ratio = prices[i] / prices[i - 1] if prices[i - 1] else 0.0
-            if ratio <= 0 or (ratio < 1) != (factor < 1) or not 0.5 <= ratio / factor <= 2.0:
-                continue
-            fit = abs(math.log(ratio / factor))
-            if best is None or fit < best[0]:
-                best = (fit, i)
+        # The jump is looked for after the last unchanged average first; the report of that average
+        # itself (an average a report behind) only when nothing after it fits closely.
+        best = nearest(range(p + 1, q + 1), factor)
+        if p >= 1 and (best is None or best[0] > _SPLIT_FIT):
+            alt = nearest((p,), factor)
+            if alt is not None and (best is None or alt[0] < best[0]):
+                best = alt
         if best is not None:
+            used.add(best[1])
             splits.append((best[1], factor))
     for i, factor in splits:
         for j in range(i):
@@ -282,7 +299,8 @@ def relative_chart_html(key: str, rows: list[dict] | None, bench_rows: list[dict
 
     all_ticks = nice_ticks(lo, hi)
     step = all_ticks[1] - all_ticks[0] if len(all_ticks) > 1 else 1.0
-    ticks = [t for t in all_ticks if y_of(t) >= _H * 0.1 and abs(t) > step * 1e-6]
+    # 16%: a label sits above its line, and nearer the top it would stand out of a 100px phone plot
+    ticks = [t for t in all_ticks if y_of(t) >= _H * 0.16 and abs(t) > step * 1e-6]
     grid = "".join(f'<line class="pc-grid" x1="0" x2="{_W}" y1="{y_of(t)}" y2="{y_of(t)}" '
                    'vector-effect="non-scaling-stroke"/>' for t in ticks)
     grid += (f'<line class="rc-zero" x1="0" x2="{_W}" y1="{y_of(0)}" y2="{y_of(0)}" '

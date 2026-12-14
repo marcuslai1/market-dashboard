@@ -598,7 +598,7 @@ def _movers(latest: dict, nums: dict, sources: list, watchlist: dict | None = No
             twice = name and shown.count(name) > 1 and tick and tick != name
             return logo_html(a.get("key"), name) + _txt(name) + (f' <small>{_txt(tick)}</small>' if twice else "")
 
-        rows = "".join(
+        also_rows = "".join(
             f'<li><span class="bf-also-n">{also_name(a)}</span>'
             f'<span class="bf-also-m{_dir(a.get("chg_pct"))}">{_signed(a.get("chg_pct"))}</span>'
             f'<span class="bf-also-x">' + " · ".join(
@@ -607,9 +607,9 @@ def _movers(latest: dict, nums: dict, sources: list, watchlist: dict | None = No
             for a in also)
         if len(also) > _ALSO_OPEN:
             table += (f'<details class="bf-also"><summary><b>Also moved, not looked up:</b> {len(also)} names'
-                      f'</summary><ul>{rows}</ul></details>')
+                      f'</summary><ul>{also_rows}</ul></details>')
         else:
-            table += f'<div class="bf-also"><b>Also moved, not looked up:</b><ul>{rows}</ul></div>'
+            table += f'<div class="bf-also"><b>Also moved, not looked up:</b><ul>{also_rows}</ul></div>'
     aside = ("table grouped by when the price was taken" if strip else "grouped by when the price was taken") if rows else ""
     return _sec("Names that moved", table, aside, kind="price", anchor="movers",
                 # "Moves of 2x or more are always looked up" stood here until 2026-11-25, under fifteen
