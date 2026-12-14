@@ -403,7 +403,7 @@ def _mark(m) -> str:
 
 #: Markets tiles that get a small line, and the key of their history in ``load_price_history``.
 #: Only where the stored history is the same price the tile states: on 2026-12-14 these five
-#: matched on every stored report (194 to 197 each). For oil, gold and the dollar index the stored
+#: matched on every stored report (188 to 197 each). For oil, gold and the dollar index the stored
 #: price differs from the tile's on many reports (oil 45 of 199, 13 of the last 15; gold 40 and 10;
 #: the dollar 25 and 5; 77.99 against 77.20 for oil that day: the tile uses the settled daily
 #: price), so a line could end away from the tile's figure. USD/SGD matches but is stored to two
