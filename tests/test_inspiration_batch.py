@@ -456,7 +456,7 @@ def test_an_ordinary_day_is_never_taken_for_a_split():
     # its three inputs: a 5% fall, a 0.09% fall and a 1% fall, each the only same-way move in reach
     for prices, smas in (([100.0, 95.0, 96.0], [100.0, 100.0, 50.0]),
                          ([150.0, 100.0, 110.0, 109.9], [150.0, 150.0, 150.0, 100.0]),
-                         ([200.0, 198.0, 100.0], [200.0, 100.0, 100.0])):
+                         ([200.0, 198.0, 197.0], [200.0, 100.0, 100.0])):
         assert split_adjusted(_pts(prices, smas)) == prices
 
 
@@ -522,9 +522,12 @@ def test_the_split_sentence_reads_every_kind_of_split():
     assert "1-for-10 reverse split on 1 Dec, prices and averages are multiplied by 10," in split_note(
         [("2026-12-01", 10.0)])
     two = split_note([("2026-11-06", 1 / 3), ("2026-03-02", 0.5)])
-    assert two == ("Before the 2-for-1 split on 2 Mar, prices and averages are divided by 2. Before the 3-for-1 "
-                   "split on 6 Nov, prices and averages are divided by 3. The line is in after-split prices "
-                   "throughout.")
+    assert two == ("Before the 3-for-1 split on 6 Nov, prices and averages are divided by 3. Before the 2-for-1 "
+                   "split on 2 Mar, prices and averages are divided by 6 in all. The line is in after-split "
+                   "prices throughout.")
+    back = split_note([("2026-11-06", 2.0), ("2026-03-02", 0.5)])
+    assert "1-for-2 reverse split on 6 Nov, prices and averages are multiplied by 2." in back
+    assert "2-for-1 split on 2 Mar, prices and averages are as recorded." in back
     assert split_note([]) == ""
 
 
@@ -549,3 +552,33 @@ def test_a_fund_chart_keeps_a_scale_when_the_only_other_gridline_is_near_the_top
     own = [{"date": f"2026-11-{i + 1:02d}", "price": v, "sma50": None, "sma200": None} for i, v in enumerate(vals)]
     out = relative_chart_html("NVDA", own, [dict(r, price=100.0) for r in own], None)
     assert re.search(r'class="pc-ylab rc-below" style="top:1[0-5]\.\d%">\+20%<', out)
+
+
+# ── 11. After the fifth outside review (pack 2026-12-14-inspiration-build-r5) ─────────────────
+
+def test_a_twenty_for_one_with_drift_is_not_read_as_twenty_one_for_one():
+    pts = [{"date": "2026-11-18", "price": 2000.0, "sma50": 2000.0, "sma200": 2000.0},
+           {"date": "2026-11-19", "price": 1950.0, "sma50": None, "sma200": None},
+           {"date": "2026-11-20", "price": 97.5, "sma50": 97.5, "sma200": 97.5}]
+    rows, done = split_adjusted_rows(pts)
+    assert [round(r["price"], 2) for r in rows] == [100.0, 97.5, 97.5] and done == [("2026-11-20", 1 / 20)]
+
+
+def test_an_average_a_report_ahead_of_the_price_still_finds_the_split():
+    adj = split_adjusted(_pts([200.0, 198.0, 100.0], [200.0, 100.0, 100.0]))
+    assert [round(x, 2) for x in adj] == [100.0, 99.0, 100.0]
+    rows, _ = split_adjusted_rows(_pts([200.0, 198.0, 100.0], [200.0, 100.0, 100.0]))
+    assert [r["sma50"] for r in rows] == [100.0, 100.0, 100.0]      # the new average is not scaled again
+
+
+def test_rows_without_a_200_day_average_are_read():
+    rows, _ = split_adjusted_rows([{"date": "2026-11-01", "price": 300.0, "sma50": 300.0},
+                                   {"date": "2026-11-02", "price": 100.0, "sma50": 100.0}])
+    assert rows[0]["price"] == 100.0
+
+
+def test_a_price_gridline_on_a_half_step_keeps_its_decimal():
+    own = _pts([24.0 + i * 0.5 for i in range(13)], [None] * 13)
+    out = price_chart_html("NVDA", own, None, lambda v: f"${v:.2f}")
+    labels = re.findall(r'class="pc-ylab"[^>]*>([^<]+)<', out)
+    assert "27.5" in labels and "28" not in labels

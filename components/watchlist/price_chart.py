@@ -103,8 +103,12 @@ def nice_ticks(lo: float, hi: float, target: int = 3) -> list[float]:
 
 
 def _tick_label(v: float, step: float) -> str:
-    decimals = 0 if step >= 1 else 2
-    return _fmt_num(v, decimals)
+    """A price gridline's value with as many decimals as the step needs (2.5 prints 27.5, not 28);
+    a step under 1 keeps cents."""
+    nd = 0
+    while nd < 2 and abs(round(step, nd) - step) > 1e-9:
+        nd += 1
+    return _fmt_num(v, 2 if step < 1 else nd)
 
 
 def _polylines(points: list[tuple[int, float | None]], y_of, cls: str) -> str:
@@ -167,7 +171,11 @@ def _pct(v: float) -> str:
 _SPLIT_TOL = 0.05         # |log(average step / split ratio)| allowed
 _SPLIT_LOOK = 5           # most reports between two neighbouring stored averages for a step to count
 _SPLIT_FIT = 0.25         # |log(jump / ratio)| close enough that the report before is not tried
-_RATIOS = tuple(sorted({float(k) for k in range(2, 51)} | {1 / k for k in range(2, 51)}
+#: Split ratios: the usual ones only, each more than twice _SPLIT_TOL (in log) from the next (9 and 10 are
+#: the closest, 0.105), so an average's step can match one ratio at most; every whole number to 50 let a
+#: 20-for-1 with a little drift read as 21-for-1 (fifth outside review).
+_SPLIT_WHOLE = (2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40, 50)
+_RATIOS = tuple(sorted({float(k) for k in _SPLIT_WHOLE} | {1 / k for k in _SPLIT_WHOLE}
                        | {1.5, 2.5, 2 / 3, 0.4}))
 
 
@@ -177,7 +185,7 @@ def _splits(pts: list[dict]) -> list[tuple[int, int, float]]:
     earlier price times ``ratio`` is on the count after the split."""
     prices = [r["price"] for r in pts]
     known = [j for j, r in enumerate(pts) if (r.get("sma50") or 0) > 0]
-    splits: list[tuple[int, float]] = []
+    splits: list[tuple[int, int, float]] = []
     used: set[int] = set()
 
     def nearest(span, factor: float):
@@ -208,10 +216,13 @@ def _splits(pts: list[dict]) -> list[tuple[int, int, float]]:
         best = nearest(range(p + 1, q + 1), factor)
         # "Fits closely" shrinks with a small ratio: for a 3-for-2 a real 20% fall the report after
         # fits within 0.25 and would hide an exact split on the report before (fourth outside review).
-        if p >= 1 and (best is None or best[0] > min(_SPLIT_FIT, abs(math.log(factor)) / 3)):
-            alt = nearest((p,), factor)
-            if alt is not None and (best is None or alt[0] < best[0]):
-                best = alt
+        # The report after the new average is tried the same way: an average a report ahead of the
+        # price (fifth outside review).
+        if best is None or best[0] > min(_SPLIT_FIT, abs(math.log(factor)) / 3):
+            for span in ((p,) if p >= 1 else (), (q + 1,) if q + 1 < len(pts) else ()):
+                alt = nearest(span, factor)
+                if alt is not None and (best is None or alt[0] < best[0]):
+                    best = alt
         if best is not None:
             used.add(best[1])
             splits.append((best[1], q, factor))
@@ -246,7 +257,7 @@ def split_adjusted_rows(pts: list[dict], last: int | None = None) -> tuple[list[
             out[j]["price"] *= factor
         for j in range(q):
             for field in ("sma50", "sma200"):
-                if out[j][field] is not None:
+                if out[j].get(field) is not None:
                     out[j][field] *= factor
         done.append((pts[i]["date"], factor))
     return out, done
@@ -259,14 +270,25 @@ def _ratio_text(x: float) -> str:
 def split_note(splits: list[tuple[str, float]]) -> str:
     """One sentence on the splits taken out of the price chart, or ``""``."""
     parts = []
-    for when, factor in sorted(splits):
+    total = 1.0
+    # Latest first: the points before an earlier split are scaled by every split after them too, so
+    # each sentence gives the total (fifth outside review).
+    for when, factor in sorted(splits, reverse=True):
+        total *= factor
         if factor < 1:
             r = Fraction(1 / factor).limit_denominator(10)
-            kind, how = f"{r.numerator}-for-{r.denominator} split", f"divided by {_ratio_text(1 / factor)}"
+            kind = f"{r.numerator}-for-{r.denominator} split"
         else:
             r = Fraction(factor).limit_denominator(10)
-            kind, how = (f"{r.denominator}-for-{r.numerator} reverse split",
-                         f"multiplied by {_ratio_text(factor)}")
+            kind = f"{r.denominator}-for-{r.numerator} reverse split"
+        if abs(math.log(total)) < 1e-9:
+            how = "as recorded"
+        elif total < 1:
+            how = f"divided by {_ratio_text(1 / total)}"
+        else:
+            how = f"multiplied by {_ratio_text(total)}"
+        if parts and how != "as recorded":
+            how += " in all"
         parts.append(f"Before the {kind} on {_day(when)}, prices and averages are {how}")
     if len(parts) == 1:
         return parts[0] + ", so the line is in after-split prices throughout."
