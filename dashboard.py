@@ -19,6 +19,7 @@ sidebar's signal dots, legend and date-range filter went with the labels.
 """
 from __future__ import annotations
 
+import inspect
 from pathlib import Path
 
 import streamlit as st
@@ -122,11 +123,15 @@ def _page_briefing() -> None:
         # card's own figures; a card for an older day reads that day's report.
         _bday = str(((_payload or {}).get("latest") or {}).get("data_date") or "")[:10]
         _day = _base_report if _bday == latest_date else (load_report(_bday) if _bday in _dates else {})
+        # Streamlit Cloud re-reads this script on a push but can keep the modules it imported in
+        # memory until the app is rebooted: on 2026-12-14 the card's module from before the strip,
+        # which takes neither argument, broke the Briefing. Pass only what the loaded card takes.
+        _extra = {"day_watchlist": (_day or {}).get("watchlist"), "history": load_price_history()}
+        _takes = inspect.signature(briefing_card_html).parameters
         _briefing = briefing_card_html(_payload,
                                        (report.get("meta") or {}).get("report_date"),
                                        load_earnings_map(),
-                                       day_watchlist=(_day or {}).get("watchlist"),
-                                       history=load_price_history())
+                                       **{k: v for k, v in _extra.items() if k in _takes})
         if _briefing:
             st.markdown(_briefing, unsafe_allow_html=True)
             # The briefings before it, one line each, from the publish index.
