@@ -244,6 +244,10 @@ def test_v2_card_css_never_puts_a_verdict_colour_on_this_surface():
     direction = {
         ".bf .bf-v.bf-up, .bf .bf-mv.bf-up, .bf .bf-also-m.bf-up": "color: var(--up);",
         ".bf .bf-v.bf-down, .bf .bf-mv.bf-down, .bf .bf-also-m.bf-down": "color: var(--down);",
+        # Since 2026-12-14 (owner, "go ahead with your recommendations"): the dots of the strip of
+        # every name's day move (components/briefing/day_strip.py), the direction of a price move too.
+        ".bf .ds-dot.ds-up": "color: var(--up);",
+        ".bf .ds-dot.ds-down": "color: var(--down);",
     }
     seen = set()
     for selector, body in rules:

@@ -27,6 +27,7 @@ import statistics
 from collections.abc import Callable
 from datetime import date
 
+from components.watchlist.price_chart import benchmark_for
 from lib.catalog import CLUSTER_MAP, RETIRED_TICKERS
 from lib.formatters import _escape_dollars, _fmt_num, _sign, display_ticker
 
@@ -173,6 +174,7 @@ def build_grid_html(
                                      earnings_hist=(earnings_map or {}).get(tk),
                                      report_date=report_date,
                                      price_hist=(price_map or {}).get(tk),
+                                     bench_hist=(price_map or {}).get(benchmark_for(tk)),
                                      profile=(profile_map or {}).get(tk)))
     return (
         '<div class="tk-scroll" role="table" '
@@ -224,8 +226,8 @@ def method_note_html() -> str:
     return (
         '<div class="tk-method">'
         '<b>vs 50-day</b> is the distance of the last price from its 50-day '
-        'average; the bar is centred on zero and clamps at ±20%, the figure '
-        'beneath is exact. <b>RSI</b> is the 14-session relative strength index. '
+        'average; the bar is centred on zero and clamps at ±20%, a bar past '
+        'that ends in a bright cap, and its printed figure is exact. <b>RSI</b> is the 14-session relative strength index. '
         '<b>Earnings</b> is the next report date and the calendar days to it.'
         '</div>'
     )

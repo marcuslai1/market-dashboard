@@ -42,6 +42,7 @@ import datetime as _dt
 import math
 import re
 
+from components.briefing.day_strip import day_strip_html
 from components.briefing.sections import _txt
 from components.earnings_chart import (
     block_html,
@@ -51,6 +52,7 @@ from components.earnings_chart import (
     revenue_chart_html,
     revenue_currency,
 )
+from components.watchlist.price_chart import adjusted_by_date, series_until
 from lib.cards import card_container
 from lib.formatters import _escape_attr
 from lib.logos import logo_html
@@ -399,8 +401,50 @@ def _mark(m) -> str:
     return f'<span class="bf-s bf-mark">{_txt(text[:1].upper() + text[1:])}</span>'
 
 
-def _tape(latest: dict, nums: dict, sources: list | None = None) -> str:
+#: Markets tiles that get a small line, and the key of their history in ``load_price_history``.
+#: Only where the stored history is the same price the tile states: on 2026-12-14 these five
+#: matched on every stored report (194 to 197 each). For oil, gold and the dollar index the stored
+#: price differs from the tile's on many reports (oil 45 of 199, 13 of the last 15; gold 40 and 10;
+#: the dollar 25 and 5; 77.99 against 77.20 for oil that day: the tile uses the settled daily
+#: price), so a line could end away from the tile's figure. USD/SGD matches but is stored to two
+#: decimals from 30 Sep only, so its line would be steps. Those four get none.
+_SPARK = {"SPY": "SPY", "QQQ": "QQQ", "SOXX": "SOXX", "VIX": "_VIX", "US10Y": "_TNX"}
+_SPARK_N = 60          # reports, about three months
+_SPARK_FLOOR = 0.02    # the line's height spans at least 2% of the level, so a quiet series stays flat
+
+
+def _spark(rows, data_date: str, figure=None, index: bool = False) -> str:
+    """A tile's small line: its last ``_SPARK_N`` stored prices up to the card's day, or ``""``
+    when the history does not reach that day, holds fewer than ``_SPARK_N`` reports, or ends more
+    than 0.5% away from the tile's own ``figure`` (a line must end where the tile does). A fund's
+    share split (SOXX's, 6 Nov 2026) is taken out over the whole history first; an index
+    (``index``: the VIX, the 10-year yield) cannot split and is drawn as stored."""
+    pts = series_until(rows, data_date)
+    if len(pts) < _SPARK_N or pts[-1]["date"] != data_date:
+        return ""
+    last = pts[-1]["price"]
+    want = _num(figure)
+    if want is None or not want or abs(last / want - 1) > 0.005:
+        return ""
+    if index:
+        vals = [r["price"] for r in pts][-_SPARK_N:]
+    else:
+        adj = adjusted_by_date(rows)
+        vals = [adj[r["date"]] for r in pts][-_SPARK_N:]
+    lo, hi = min(vals), max(vals)
+    span = max(hi - lo, abs(sum(vals) / len(vals)) * _SPARK_FLOOR) or 1.0
+    mid = (hi + lo) / 2
+    lo = mid - span / 2
+    n = len(vals)
+    line = " ".join(f"{i / (n - 1) * 100:.1f},{(1 - (v - lo) / span) * 26 + 2:.1f}" for i, v in enumerate(vals))
+    return (f'<svg class="bf-spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">'
+            f'<polyline points="{line}" vector-effect="non-scaling-stroke"/></svg>')
+
+
+def _tape(latest: dict, nums: dict, sources: list | None = None, history: dict | None = None) -> str:
     tiles = ""
+    data_date = str(latest.get("data_date") or "")[:10]
+    drawn = 0
     for r in nums.get("tape") or []:
         name = r.get("name", "")
         price = _num(r.get("price"))
@@ -421,9 +465,13 @@ def _tape(latest: dict, nums: dict, sources: list | None = None) -> str:
             f'5d {_signed(r.get("5d_pct"), 1)}'] + (
             [f'1mo {_signed(r.get("mo_pct"), 1)}'] if _num(r.get("mo_pct")) is not None else [])
         sub = " · ".join(f'<span class="bf-nw">{p}</span>' for p in parts)
+        figure = level if level is not None else price
+        spark = (_spark((history or {}).get(_SPARK[name]), data_date, figure, _SPARK[name].startswith("_"))
+                 if name in _SPARK and data_date else "")
+        drawn += bool(spark)
         tiles += (f'<div class="bf-tile"><span class="bf-n">{_txt(_BENCH_LABEL.get(name, name))}</span>'
                   f'<span class="bf-v{moved}">{val}</span><span class="bf-s">{sub}</span>'
-                  f'{_mark(r.get("mark"))}</div>')
+                  f'{_mark(r.get("mark"))}{spark}</div>')
     if not tiles:
         return ""
     note = _points(latest.get("tape_note"), "bf-cap")
@@ -442,7 +490,11 @@ def _tape(latest: dict, nums: dict, sources: list | None = None) -> str:
     marked = any(isinstance(r.get("mark"), dict) for r in nums.get("tape") or [])
     prov = "Numbers: morning report" + (
         ". “Highest” / “lowest” compares the level with this site’s own earlier daily reports, not with all "
-        "history." if marked else "")
+        "history." if marked else "") + (
+        f"{'' if marked else '.'} The small line in a tile: its price or level over the last {_SPARK_N} morning "
+        "reports. Oil, gold, the dollar index and USD/SGD never carry one (Terminology, “Briefing: Strip and "
+        "Tile Lines”, says why)."
+        if drawn else "")
     return _sec("Markets", f'<div class="bf-tape">{tiles}</div>{note}', aside, prov=prov, kind="price",
                 anchor="markets")
 
@@ -479,7 +531,9 @@ def _shared(items: list) -> list:
     return out
 
 
-def _movers(latest: dict, nums: dict, sources: list) -> str:
+def _movers(latest: dict, nums: dict, sources: list, watchlist: dict | None = None) -> str:
+    # Every name's day move on one scale, above the few the table names (day_strip.py).
+    strip = day_strip_html(watchlist) if watchlist else ""
     mv = nums.get("movers") or {}
     groups: dict = {}
     for it in latest.get("movers") or []:
@@ -524,10 +578,10 @@ def _movers(latest: dict, nums: dict, sources: list) -> str:
                 rows += f'<tr class="bf-sh-row{place}">{cells}{span}</tr>'
             if len(items) > 1:
                 rows += f'<tr class="bf-sh-why"><td class="{cls}" colspan="3">{inner}</td></tr>'
-    if not rows:
+    if not rows and not strip:
         return ""
-    table = (f'<table class="bf-movers"><thead><tr><th scope="col">Name</th><th scope="col">Move</th>'
-             f'<th scope="col">Why</th></tr></thead><tbody>{rows}</tbody></table>')
+    table = strip + (f'<table class="bf-movers"><thead><tr><th scope="col">Name</th><th scope="col">Move</th>'
+                     f'<th scope="col">Why</th></tr></thead><tbody>{rows}</tbody></table>' if rows else "")
     also = [a for a in nums.get("also_moved") or [] if isinstance(a, dict)]
     if also:
         # One row a name (name, move, size against its usual day, volume). It was one
@@ -556,13 +610,14 @@ def _movers(latest: dict, nums: dict, sources: list) -> str:
                       f'</summary><ul>{rows}</ul></details>')
         else:
             table += f'<div class="bf-also"><b>Also moved, not looked up:</b><ul>{rows}</ul></div>'
-    return _sec("Names that moved", table, "grouped by when the price was taken", kind="price", anchor="movers",
+    aside = ("table grouped by when the price was taken" if strip else "grouped by when the price was taken") if rows else ""
+    return _sec("Names that moved", table, aside, kind="price", anchor="movers",
                 # "Moves of 2x or more are always looked up" stood here until 2026-11-25, under fifteen
                 # names at 2.2x to 4.0x that nobody had looked up (outside review of the build).
-                prov="× usual = the move divided by the name's typical daily swing (one standard deviation "
-                     "over recent reports). The largest moves are looked up, a few each day; other names "
-                     "that moved 2× usual or more, or 5% or more, are listed without a reason. Prices: "
-                     "morning report.")
+                prov=("× usual = the move divided by the name's typical daily swing (one standard deviation "
+                      "over recent reports). The largest moves are looked up, a few each day; other names "
+                      "that moved 2× usual or more, or 5% or more, are listed without a reason. Prices: "
+                      "morning report.") if rows or also else "Prices: morning report.")
 
 
 def _week(latest: dict) -> str:
@@ -1071,7 +1126,12 @@ def _sources(sources: list) -> str:
             f'<ol>{li}</ol></details></section>')
 
 
-def briefing_v2_html(latest: dict, report_date: str | None = None, earnings: dict | None = None) -> str:
+def briefing_v2_html(latest: dict, report_date: str | None = None, earnings: dict | None = None,
+                     day_watchlist: dict | None = None, history: dict | None = None) -> str:
+    """``day_watchlist`` is the watchlist of the morning report the card was written from (its
+    ``data_date``), as stored, never with live prices laid over it: it feeds the strip of every
+    name's day move. ``history`` is ``load_price_history()``: the small lines in the Markets tiles.
+    Either may be absent; the card then draws without that piece."""
     sources = latest.get("sources") if isinstance(latest.get("sources"), list) else []
     nums = latest.get("numbers") if isinstance(latest.get("numbers"), dict) else {}
     data_date = str(latest.get("data_date") or "")
@@ -1101,8 +1161,12 @@ def briefing_v2_html(latest: dict, report_date: str | None = None, earnings: dic
     # the 50-day count the markets note used to give). Below 1220px the wrappers take no
     # box, so the card reads today, chart, coming; from 1220px the stylesheet puts the
     # chart in the grid's second row, across both columns. One copy of the chart.
+    # A day the pipeline's price check tripped withholds every price on the card (owner 2026-11-20):
+    # the strip would bring the report's prices back, so it is left out (outside review of the build).
+    held = bool(nums.get("hold") or (nums.get("health") or {}).get("latch_active"))
     today = (_what_matters(latest, sources) + _after(latest, sources)
-             + _tape(latest, nums, sources) + _movers(latest, nums, sources))
+             + _tape(latest, nums, sources, history)
+             + _movers(latest, nums, sources, None if held else day_watchlist))
     coming = _week(latest) + _earnings(latest, nums, sources, earnings or {}) + _further(nums)
     chart = _breadth(nums)
     if today and coming:

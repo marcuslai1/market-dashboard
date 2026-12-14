@@ -64,7 +64,7 @@ def earnings_cell_html(d: dict, report_date: str | None) -> str:
 def render_ticker_details_html(tk: str, d: dict, earnings_hist=None,
                                report_date: str | None = None,
                                price_hist=None, profile=None,
-                               growth_html: str = "") -> str:
+                               growth_html: str = "", bench_hist=None) -> str:
     """Build a complete <details> block: row as summary, drill-down as body.
 
     ``earnings_hist`` (optional) is passed straight through to the drill-down for
@@ -74,7 +74,8 @@ def render_ticker_details_html(tk: str, d: dict, earnings_hist=None,
     ``profile`` (optional) its Company profile drawer. ``growth_html`` (the
     experimental growth sort's line, ``components.watchlist.growth``) is an eighth
     child of the summary that spans the row under its seven cells; the default
-    order passes none.
+    order passes none. ``bench_hist`` (optional) is the history of the name's fund
+    (``price_chart.benchmark_for``), drawn under the price chart.
     """
     display_tk = _escape_dollars(display_ticker(tk))
     ccy = d.get("currency", "USD")
@@ -114,7 +115,7 @@ def render_ticker_details_html(tk: str, d: dict, earnings_hist=None,
     )
     body = (
         '<div class="tk-drilldown">'
-        f'{render_drilldown_detail_html(tk, d, earnings_hist=earnings_hist, report_date=report_date, price_hist=price_hist, profile=profile)}'
+        f'{render_drilldown_detail_html(tk, d, earnings_hist=earnings_hist, report_date=report_date, price_hist=price_hist, profile=profile, bench_hist=bench_hist)}'
         '</div>'
     )
     # No shared ``name`` on the rows, on purpose. The layout review of 2026-11-24 (P3)

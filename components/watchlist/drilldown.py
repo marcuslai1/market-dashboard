@@ -367,7 +367,7 @@ def _news_html(d: dict) -> str:
 
 def render_drilldown_detail_html(tk: str, d: dict, earnings_hist=None,
                                  report_date: str | None = None,
-                                 price_hist=None, profile=None) -> str:
+                                 price_hist=None, profile=None, bench_hist=None) -> str:
     """The whole drill-down body for one ticker, as an HTML string.
 
     ``earnings_hist`` (optional) is the ticker's ``earnings_history`` records,
@@ -388,7 +388,7 @@ def render_drilldown_detail_html(tk: str, d: dict, earnings_hist=None,
     # (chart beside levels on a PC, two abreast on a tablet, stacked on a phone).
     cols = "".join(f'<div class="dd-col">{c}</div>'
                    for c in (_ladder_html(d, _p), _technicals_html(d), _valuation_html(d, tk)) if c)
-    grid = f'{price_chart_html(tk, price_hist, report_date, _p)}{cols}{_news_html(d)}'
+    grid = f'{price_chart_html(tk, price_hist, report_date, _p, bench_hist, ccy)}{cols}{_news_html(d)}'
     grid_html = f'<div class="dd-grid">{grid}</div>' if grid else ""
     return (
         '<div class="dd-card">'

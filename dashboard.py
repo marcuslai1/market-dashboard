@@ -38,6 +38,7 @@ from lib.data_loader import (
     list_report_dates,
     load_briefings,
     load_earnings_map,
+    load_price_history,
     load_report,
     load_text_asset,
 )
@@ -115,9 +116,17 @@ def _page_briefing() -> None:
 
         # The daily briefing (Claude in the terminal, MarketReport /briefing skill):
         # moves and why, the week ahead, earnings, further-out dates, chart facts.
-        _briefing = briefing_card_html(load_briefings(),
+        _payload = load_briefings()
+        # The strip of every name's day move reads the morning report the card was written
+        # from, as stored (never with live prices laid over it), so the dots agree with the
+        # card's own figures; a card for an older day reads that day's report.
+        _bday = str(((_payload or {}).get("latest") or {}).get("data_date") or "")[:10]
+        _day = _base_report if _bday == latest_date else (load_report(_bday) if _bday in _dates else {})
+        _briefing = briefing_card_html(_payload,
                                        (report.get("meta") or {}).get("report_date"),
-                                       load_earnings_map())
+                                       load_earnings_map(),
+                                       day_watchlist=(_day or {}).get("watchlist"),
+                                       history=load_price_history())
         if _briefing:
             st.markdown(_briefing, unsafe_allow_html=True)
             # The briefings before it, one line each, from the publish index.

@@ -208,7 +208,8 @@ SECTIONS = [
         "title": "Price Chart",
         "descriptor": "The line at the top of every drill-down",
         "kw": ("price chart line history close closes averages 50-day 200-day sma trend "
-               "high low first last since march intraday singapore korea"),
+               "high low first last since march intraday singapore korea "
+               "fund benchmark against compare relative soxx qqq spy"),
         "answer": (
             "The name's price at each morning report since its first one, with its 50- and "
             "200-day averages. Numbers only: no zones, targets or marks of any kind."
@@ -231,6 +232,20 @@ SECTIONS = [
             ("Spacing",
              "One step per report, not per calendar day: weekends, holidays and days with "
              "no report take no width."),
+            ("Against its fund",
+             "Under the price, a second chart sets the share's percent change beside a market "
+             "fund's, both from 0% on the first report that has both prices, on the same steps "
+             "as the chart above. The fund is <b>SOXX</b> (a fund of chip companies) for the chip "
+             "makers and for the AI hardware, power and data-centre names the project measures "
+             "against it; <b>QQQ</b> (the Nasdaq 100 fund) for Amazon, Alphabet, Meta, Microsoft, "
+             "Palantir and Anthropic; <b>SPY</b> (the S&amp;P 500 fund) for any other name. The "
+             "fund is an index fund, not one of the Watchlist's groups. The chart shows whether a "
+             "move belongs to the share or to the market its fund follows; it does not say which "
+             "is better. A share listed outside the US moves in its own currency, the fund in US "
+             "dollars. A share split is taken out of both lines, so they show the change in value: "
+             "it is found where the price and its 50-day average step by the same split ratio from "
+             "one report to the next. The chart above is not adjusted: it shows the prices the "
+             "reports recorded."),
         ], label_w="150px"),
         "drawers": [
             ("Why the last point can differ from the price in the row",
@@ -307,7 +322,8 @@ SECTIONS = [
              "them."),
             ("vs 50-day",
              "Percent distance of the last price from its 50-day average: (last − average) / "
-             "average. The Watchlist gauge draws it centred on zero, clamped at ±20%."),
+             "average. The Watchlist gauge draws it centred on zero, clamped at ±20%: a bar cut "
+             "off there ends in a bright cap, and its printed figure is the full distance."),
             ("vs 50-day, in usual days",
              "The same distance divided by the share's <b>usual day</b> (the next entry), "
              "keeping its sign: −3.8 means the price is 3.8 usual days below its 50-day "
@@ -665,6 +681,42 @@ SECTIONS = [
             ("Decimals",
              "Four-digit prices (SPY at 5,800) show 0 decimals for readability; sub-1000 "
              "prices show 2; USD/SGD shows 4."),
+        ], label_w="124px"),
+        "drawers": [],
+        "history": [],
+    },
+    # 9b ────────────────────────────────────────────────────────────────────
+    {
+        "id": "briefing-charts",
+        "title": "Briefing: Strip and Tile Lines",
+        "descriptor": "Two small pictures on the briefing card",
+        "kw": ("briefing chart charts strip dots dot all names day move markets tile tiles "
+               "line lines sparkline hollow part day rose fell scale"),
+        "answer": (
+            "Two of the briefing card's pictures, both drawn from the morning report: a strip of "
+            "every name's day move on one scale, and a line in five of the Markets tiles. Neither "
+            "rates anything. (The card's other charts, the watchlist through time and the "
+            "earnings bars, explain themselves on the card.)"
+        ),
+        "body": _grid([
+            ("All names",
+             "At the top of Names that moved: one dot per followed name at its day move in "
+             "the morning report, all on one scale with 0% in the middle, in rows by cluster "
+             "(clusters with one name share the last row). Green rose, red fell. A hollow dot is "
+             "a name whose market was still open when the report ran, so its move is part of "
+             "a day. The largest rise and fall are named at the two ends; the table under the "
+             "strip gives the names that were looked up. The figures are the report's, not "
+             "the live quotes, and the strip is left out on a day the card withholds its numbers."),
+            ("Line in a tile",
+             "The price or level over the last 60 morning reports, one point a report, ending "
+             "on the card's day at the tile's own figure. It is drawn for SPY, QQQ, SOXX, the VIX "
+             "and the 10-year yield. Oil, gold and the dollar index have none: their tiles show "
+             "the day's settled price, while the site stores the price at the moment the report "
+             "ran, and the two often differ, so a line would not end at the tile's figure. "
+             "USD/SGD has none because it is stored only to two decimals, which would draw steps. "
+             "A fund's share split is taken out first, as in the drill-down's chart against its "
+             "fund. The line's height always spans at least 2% of the level, so a quiet stretch "
+             "stays flat."),
         ], label_w="124px"),
         "drawers": [],
         "history": [],

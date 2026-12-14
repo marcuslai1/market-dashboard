@@ -3313,6 +3313,86 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
   .tk-drilldown details.cp-fold > summary.dd-section { min-height: 44px; box-sizing: border-box; }
 }
 
+/* ── Inspiration batch 2026-12-14 (owner: "go ahead with your recommendations") ─────────────
+   Three pictures and one mark, from the research in ~/agy-review/2026-12-14-dashboard-inspiration
+   (triage.md). Colour: green / red only on the strip's dots, for the direction of a price move
+   (the site's colour rule); every other line is brass, ink or a rule. */
+
+/* 1. Briefing, Names that moved: every name's day move on one scale (components/briefing/day_strip.py).
+   Dots are positioned spans so they stay round at any width; the axis is HTML. */
+.bf .ds { margin: 2px 0 26px; }
+.bf .ds-h { margin: 0 0 6px; font-family: var(--font-display); font-size: 15px; color: var(--ink-2); }
+.bf .ds-h b { color: var(--ink); font-weight: 600; margin-right: 10px; }
+.bf .ds-row { display: grid; grid-template-columns: 144px minmax(0, 1fr); align-items: stretch; }
+.bf .ds-lab {
+  align-self: center; display: flex; align-items: baseline; min-width: 0; padding-right: 10px;
+  font-family: var(--font-display); font-size: 13px; color: var(--color-text-muted);
+}
+/* Only the name gives way when the column is short; its count never does (outside review). */
+.bf .ds-lab-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bf .ds-lab small { flex: none; margin-left: 6px; font-size: 12px; color: var(--color-text-muted); }
+.bf .ds-plot { position: relative; }
+.bf .ds-row:not(.ds-ends):not(.ds-axis) .ds-plot { border-top: 1px solid var(--rule); }
+.bf .ds-zero { position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1px solid var(--rule-strong); }
+.bf .ds-grid { position: absolute; top: 0; bottom: 0; border-left: 1px dotted var(--rule); }
+.bf .ds-dot {
+  position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; box-sizing: border-box;
+  border-radius: 50%; background: currentColor; box-shadow: 0 0 0 1.5px var(--paper);
+}
+.bf .ds-dot.ds-up { color: var(--up); }
+.bf .ds-dot.ds-down { color: var(--down); }
+.bf .ds-dot.ds-flat { color: var(--ink-3); }
+.bf .ds-dot.ds-open { background: var(--paper); border: 2px solid currentColor; }
+.bf .ds-ends .ds-plot, .bf .ds-axis .ds-plot { height: 18px; }
+/* The two names at the ends share a line and keep apart on the narrowest phone (outside review). */
+.bf .ds-ends .ds-plot { display: flex; align-items: flex-end; gap: 8px; }
+.bf .ds-end {
+  font-family: var(--font-display); font-size: 13px; color: var(--ink-2); line-height: 1.2;
+  font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.bf .ds-end-r { margin-left: auto; }
+.bf .ds-axis .ds-plot { border-top: 1px solid var(--rule-strong); }
+.bf .ds-axis .ds-plot span {
+  position: absolute; top: 3px; transform: translateX(-50%); font-family: var(--font-display);
+  font-size: 12px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.bf .ds-axis .ds-plot span:first-child { transform: none; }
+.bf .ds-axis .ds-plot span:last-child { transform: translateX(-100%); }
+.bf .ds-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); max-width: 78ch; }
+@media (max-width: 719px) {
+  /* A long cluster name wraps to a second line instead of being cut ("AI Power Infrastructure"). */
+  .bf .ds-row { grid-template-columns: 96px minmax(0, 1fr); }
+  /* On a phone the name wraps and its count follows the last word (outside review). */
+  .bf .ds-lab { display: block; font-size: 12.5px; line-height: 1.15; padding: 3px 8px 3px 0; }
+  .bf .ds-lab-n { white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* 2. Briefing, Markets tiles: a small line of the last 60 reports, on five tiles (daily_briefing_v2._spark).
+   Neutral ink: the line says where the level has been, not whether that is good. 28px tall: line
+   charts lose accuracy below about 24px (Heer, Kong & Agrawala 2009). */
+.bf .bf-spark { display: block; width: 100%; height: 28px; margin-top: 6px; overflow: visible; }
+.bf .bf-spark polyline { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+
+/* 3. Watchlist, opened row: the share against its fund since the first shared report (price_chart.relative_chart_html). */
+.tk-drilldown .rc { margin-top: 20px; }
+.tk-drilldown .rc-plot { height: 120px; }
+.tk-drilldown .pc-svg .rc-own { stroke: var(--brass); stroke-width: 2; }
+/* The fund's line is dashed, so the two lines differ by more than colour (outside review). */
+.tk-drilldown .pc-svg .rc-fund { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 10 4; }
+.tk-drilldown .pc-svg .rc-zero { stroke: var(--rule-strong); stroke-width: 1; }
+.tk-drilldown .pc-swatch.rc-own { border-color: var(--brass); }
+.tk-drilldown .pc-swatch.rc-fund { border-top: 1.5px dashed var(--ink-2); }
+/* The zero line near the top of the plot: its label sits under the line, not above it. */
+.tk-drilldown .pc-ylab.rc-below { transform: none; padding: 1px 4px 0 0; }
+@media (max-width: 719px) {
+  .tk-drilldown .rc-plot { height: 100px; }
+}
+
+/* 4. Watchlist, vs 50-day bar: a bar cut off at the ±20% end carries a bright cap on that end (gauge.py).
+   A border, not a shadow: forced-colour modes drop shadows (outside review). */
+.tk-ext-fill.tk-ext-cut-l { box-sizing: border-box; border-left: 3px solid var(--ink); }
+.tk-ext-fill.tk-ext-cut-r { box-sizing: border-box; border-right: 3px solid var(--ink); }
+
 /* Company marks (lib/logos.py): a small square of the company's own icon or logo beside its
    name, on the Watchlist and the briefing card. Each picture is already on a white ground (a
    dark mark would vanish on this page). The tile's size is one variable, --lg, so every place
@@ -3365,3 +3445,4 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
   details.tk-details > summary > .tk-tick .tk-tick-id { gap: 4px; }
   details.tk-details > summary > .tk-tick .tk-tick-id::before { margin-right: 3px; }
 }
+

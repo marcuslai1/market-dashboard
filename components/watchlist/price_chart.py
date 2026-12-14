@@ -24,10 +24,16 @@ printed above the plot and the gridlines carry their values.
 """
 from __future__ import annotations
 
+import itertools
 import math
 from datetime import date
 
-from lib.formatters import _escape_attr, _fmt_num, _sign
+from lib.formatters import _escape_attr, _fmt_num, _sign, display_ticker
+
+
+def display_name(key: str) -> str:
+    """The ticker as the row prints it (``000660_KS`` → ``000660.KS``), escaped for HTML."""
+    return _escape_attr(display_ticker(key))
 
 #: Plot coordinate box. The SVG is stretched to the CSS box, so only the ratio
 #: of positions matters; integers keep the markup short.
@@ -47,6 +53,8 @@ _SERIES = (
 
 def _num(v):
     """A finite float, or ``None``."""
+    if isinstance(v, bool):
+        return None
     try:
         f = float(v)
     except (TypeError, ValueError):
@@ -124,13 +132,211 @@ def basis_note(key: str) -> str:
     return "Each point is the price the morning report recorded: the last close."
 
 
+#: The fund each name is set against: MarketReport ``pipeline/calibration._BENCHMARK_MAP`` as of
+#: 2026-12-14 (SOXX for the chip names and those the project groups with them, QQQ for big tech,
+#: Palantir and Anthropic; SPY for a name the map does not list). Keep the two alike.
+_QQQ_NAMES = frozenset({"AMZN", "GOOG", "MSFT", "META", "PLTR", "ANT"})
+_SOXX_NAMES = frozenset({
+    "NVDA", "AMD", "INTC", "ASML", "MU", "TSM", "TSEM", "AVGO", "LITE", "000660_KS", "CRWV", "CBRS",
+    "NBIS", "MRVL", "BE", "NVTS", "NOK", "SITM", "AXTI", "SNDK", "SKHY", "005930_KS",
+})
+_FUND_NAME = {"SOXX": "the chip fund", "QQQ": "the Nasdaq 100 fund", "SPY": "the S&P 500 fund"}
+
+
+def benchmark_for(key: str) -> str:
+    """The fund a name's line is drawn against in its drill-down."""
+    return "QQQ" if key in _QQQ_NAMES else "SOXX" if key in _SOXX_NAMES else "SPY"
+
+
+def _pct(v: float) -> str:
+    return f"{_sign(v)}{_fmt_num(v, 1)}%"
+
+
+#: A jump between two reports is a share split only when the 50-day average steps by the same ratio:
+#: the stored average comes from split-adjusted bars, so it steps by the split's ratio once the split
+#: is in the history, and a real one-day crash moves it by well under 1%. Found on 2026-12-14 in the
+#: stored history: SOXX 6 Nov (price ×0.293, average ×0.332), SanDisk 20 Nov (×0.122 and ×0.122),
+#: SiTime 7 Dec (×0.299 and ×0.327, the split day's average blank); the VIX's +70% on 6 Nov moved its
+#: average ×1.017, so it is left alone. The rule was rebuilt after two outside reviews of the build
+#: (packs ~/agy-review/2026-12-14-inspiration-build and -r2): it starts from the average, not the price.
+#: Each step between two neighbouring stored averages that matches a split ratio is one split, used
+#: once, at the price jump inside that span that fits the ratio best (same direction, within ×2).
+#: So a blank average on the split day, an average a report behind, a 3-for-2 split on an up day and
+#: a real fall next to a split are all handled, and a jump the average does not confirm is left alone.
+_SPLIT_TOL = 0.05         # |log(average step / split ratio)| allowed
+_SPLIT_LOOK = 5           # most reports between two neighbouring stored averages for a step to count
+_RATIOS = tuple(sorted({float(k) for k in range(2, 51)} | {1 / k for k in range(2, 51)}
+                       | {1.5, 2.5, 2 / 3, 0.4}))
+
+
+def split_adjusted(pts: list[dict]) -> list[float]:
+    """Each point's price with every later share split taken out (earlier points scaled by the
+    split's ratio), so a percent change across the split is a change in value. ``pts`` are
+    ``series_until`` rows in date order; pass the whole history (``report_date=None``) and cut it
+    afterwards, so a report dated on a split day still sees the averages after it."""
+    prices = [r["price"] for r in pts]
+    known = [j for j, r in enumerate(pts) if (r.get("sma50") or 0) > 0]
+    splits: list[tuple[int, float]] = []
+    for p, q in itertools.pairwise(known):
+        if q - p > _SPLIT_LOOK:
+            continue
+        step = pts[q]["sma50"] / pts[p]["sma50"]
+        factor = min(_RATIOS, key=lambda f, s=step: abs(math.log(s / f)))
+        if abs(math.log(step / factor)) > _SPLIT_TOL:
+            continue
+        # The jump can sit on the first report of the span (an average a report behind) up to the
+        # last; the one whose size is nearest the ratio wins, and it must go the same way.
+        best = None
+        for i in range(max(1, p), q + 1):
+            ratio = prices[i] / prices[i - 1] if prices[i - 1] else 0.0
+            if ratio <= 0 or (ratio < 1) != (factor < 1) or not 0.5 <= ratio / factor <= 2.0:
+                continue
+            fit = abs(math.log(ratio / factor))
+            if best is None or fit < best[0]:
+                best = (fit, i)
+        if best is not None:
+            splits.append((best[1], factor))
+    for i, factor in splits:
+        for j in range(i):
+            prices[j] *= factor
+    return prices
+
+
+def adjusted_by_date(rows: list[dict] | None) -> dict:
+    """``{date: split-adjusted price}`` over the whole stored history."""
+    full = series_until(rows, None)
+    return dict(zip((r["date"] for r in full), split_adjusted(full), strict=True))
+
+
+def _tick_pct(t: float, step: float) -> str:
+    """A gridline's percent with as many decimals as the step needs: 2.5 prints "+2.5%", not "+2%"."""
+    nd = 0
+    while nd < 3 and abs(round(step, nd) - step) > 1e-9:
+        nd += 1
+    return f"{_sign(round(t, nd))}{_fmt_num(t, nd)}%"
+
+
+#: Least gap between two month labels, as a share of the width: a history that starts in a month's
+#: last days put "Jun" and "Jul" on top of each other on a phone (outside review, SanDisk from 27 Jun).
+_MONTH_GAP = 9.0
+
+
+def _month_labels(pts: list[dict], x_of) -> str:
+    """Month starts along the bottom (one step per report). A label too close to the next one is
+    left out (an opening part-month first), and one too near the right edge is too."""
+    starts, prev = [], None
+    for i, r in enumerate(pts):
+        month = r["date"][:7]
+        if month != prev:
+            prev = month
+            starts.append((x_of(i) / _W * 100, date.fromisoformat(r["date"]).strftime("%b")))
+    if len(starts) > 1 and starts[1][0] - starts[0][0] < _MONTH_GAP:
+        starts = starts[1:]
+    out, last = [], None
+    for left, label in starts:
+        if left > 94 or (last is not None and left - last < _MONTH_GAP):
+            continue
+        out.append(f'<span class="pc-xlab" style="left:{left:.1f}%">{label}</span>')
+        last = left
+    return "".join(out)
+
+
+def relative_chart_html(key: str, rows: list[dict] | None, bench_rows: list[dict] | None,
+                        report_date: str | None, currency: str = "USD") -> str:
+    """The name's percent change beside its fund's, both from 0% on the first report that has
+    both prices and both ending on the last such report, on the price chart's own x-steps. ``""``
+    when the two share fewer than ten reports.
+
+    Owner 2026-12-14 ("go ahead with your recommendations", the inspiration research): the panel
+    gave "is it the company or the whole sector?" only as three "vs cluster" figures. Google
+    Finance's compare and Koyfin draw it; Glaser, Iliewa & Weber (J. Finance 2019) found price
+    charts and return charts lead readers to different expectations. Two lines on one percent
+    scale, never two y-axes; no shading of the gap and no colour for who is ahead. The fund's line
+    is dashed, so identity does not rest on colour alone. No labels at the lines' ends: the facts
+    line above gives both figures, and labels on the plot hid its last weeks (outside review).
+    """
+    pts = series_until(rows, report_date)
+    own_adj = adjusted_by_date(rows)
+    bench = adjusted_by_date(bench_rows)
+    shared = [i for i, r in enumerate(pts) if r["date"] in bench and r["date"] in own_adj]
+    if len(shared) < 10:
+        return ""
+    start, last = shared[0], shared[-1]
+    fund = benchmark_for(key)
+    base_n, base_b = own_adj[pts[start]["date"]], bench[pts[start]["date"]]
+    if not base_n or not base_b:
+        return ""
+    own = [(i, (own_adj[pts[i]["date"]] / base_n - 1) * 100) for i in range(start, last + 1)]
+    ref = [(i, (bench[pts[i]["date"]] / base_b - 1) * 100) for i in shared]
+    values = [v for _, v in own + ref] + [0.0]
+    lo, hi = min(values), max(values)
+    pad = (hi - lo) * _PAD or 1.0
+    lo, hi = lo - pad, hi + pad
+    n = len(pts)
+
+    def x_of(i: int) -> int:
+        return round(i / (n - 1) * _W)
+
+    def y_of(v: float) -> int:
+        return round((hi - v) / (hi - lo) * _H)
+
+    all_ticks = nice_ticks(lo, hi)
+    step = all_ticks[1] - all_ticks[0] if len(all_ticks) > 1 else 1.0
+    ticks = [t for t in all_ticks if y_of(t) >= _H * 0.1 and abs(t) > step * 1e-6]
+    grid = "".join(f'<line class="pc-grid" x1="0" x2="{_W}" y1="{y_of(t)}" y2="{y_of(t)}" '
+                   'vector-effect="non-scaling-stroke"/>' for t in ticks)
+    grid += (f'<line class="rc-zero" x1="0" x2="{_W}" y1="{y_of(0)}" y2="{y_of(0)}" '
+             'vector-effect="non-scaling-stroke"/>')
+    labels = "".join(f'<span class="pc-ylab" style="top:{y_of(t) / _H * 100:.1f}%">{_tick_pct(t, step)}</span>'
+                     for t in ticks)
+    # The zero line's label sits above its line, like the others, unless the line is near the top
+    # of the plot, where it would ride up into the facts line: then it sits below.
+    below = " rc-below" if y_of(0) < _H * 0.18 else ""
+    labels += f'<span class="pc-ylab{below}" style="top:{y_of(0) / _H * 100:.1f}%">0%</span>'
+    lines = (_polylines([(x_of(i), v) for i, v in ref], y_of, "rc-fund")
+             + _polylines([(x_of(i), v) for i, v in own], y_of, "rc-own"))
+
+    tick = display_name(key)
+    last_own, last_ref = own[-1][1], ref[-1][1]
+    since, until = _day(pts[start]["date"]), _day(pts[last]["date"])
+    span = f"Since {since}" if last == n - 1 else f"{since} → {until}"
+    facts = (f'<div class="pc-facts"><span>{span}: {tick} {_pct(last_own)} · '
+             f'{fund} ({_FUND_NAME[fund]}) {_pct(last_ref)}</span></div>')
+    legend = ('<div class="pc-key">'
+              f'<span class="pc-key-item"><i class="pc-swatch rc-own"></i>{tick}</span>'
+              f'<span class="pc-key-item"><i class="pc-swatch rc-fund"></i>{fund}</span></div>')
+    note = (f"Both start at 0% on {since}, the first report with both prices; one point per "
+            "morning report, as in the chart above. A share split is taken out of both lines; the "
+            "price chart above shows the prices as recorded.")
+    if last != n - 1:
+        note += f" The last report with both prices is {until}, so both lines stop there."
+    if currency and currency.upper() != "USD":
+        note += f" The share's change is in its own currency ({_escape_attr(currency.upper())}), the fund's in US dollars."
+    aria = _escape_attr(f"Percent change, {span}: {tick} {_pct(last_own)}, {fund} {_pct(last_ref)}.")
+    return (
+        '<div class="rc">'
+        f'<div class="dd-eyebrow">Against {_FUND_NAME[fund]} ({fund})</div>'
+        f'{facts}'
+        '<div class="pc-plot rc-plot">'
+        f'<svg class="pc-svg" viewBox="0 0 {_W} {_H}" preserveAspectRatio="none" '
+        f'role="img" aria-label="{aria}">{grid}{lines}</svg>'
+        f'{labels}'
+        '</div>'
+        f'<div class="pc-xaxis">{_month_labels(pts, x_of)}</div>'
+        f'{legend}'
+        f'<div class="pc-note">{note}</div>'
+        '</div>'
+    )
+
+
 def price_chart_html(key: str, rows: list[dict] | None, report_date: str | None,
-                     price_fn) -> str:
+                     price_fn, bench_rows: list[dict] | None = None, currency: str = "USD") -> str:
     """The chart block for one name, or ``""`` with fewer than two points.
 
     ``rows`` are ``{date, price, sma50, sma200}`` dicts (any order); ``price_fn``
     is the drill-down's currency-aware formatter, so the stated numbers read like
-    the rest of the card.
+    the rest of the card. ``bench_rows`` are the same rows for the name's fund
+    (``benchmark_for``): when given, the block ends with ``relative_chart_html``.
     """
     pts = series_until(rows, report_date)
     if len(pts) < 2:
@@ -171,18 +377,9 @@ def price_chart_html(key: str, rows: list[dict] | None, report_date: str | None,
         for field, cls, _ in reversed(_SERIES)          # price drawn last, on top
     )
 
-    # Month starts along the bottom (session scale, so weekends take no width);
-    # one too close to the right edge would run off the plot.
-    x_labels = []
-    prev_month = None
-    for i, r in enumerate(pts):
-        month = r["date"][:7]
-        if month != prev_month:
-            prev_month = month
-            left = x_of(i) / _W * 100
-            if left <= 94:
-                label = date.fromisoformat(r["date"]).strftime("%b")
-                x_labels.append(f'<span class="pc-xlab" style="left:{left:.1f}%">{label}</span>')
+    # Month starts along the bottom (session scale, so weekends take no width); one too close to the
+    # right edge or to its neighbour is left out (_month_labels, shared with the fund chart).
+    x_labels = [_month_labels(pts, x_of)]
 
     first, last = pts[0], pts[-1]
     hi_row = max(pts, key=lambda r: r["price"])
@@ -229,5 +426,6 @@ def price_chart_html(key: str, rows: list[dict] | None, report_date: str | None,
         f'<div class="pc-xaxis">{"".join(x_labels)}</div>'
         f'{legend}'
         f'<div class="pc-note">{basis_note(key)}</div>'
+        f'{relative_chart_html(key, rows, bench_rows, report_date, currency) if bench_rows else ""}'
         '</div>'
     )

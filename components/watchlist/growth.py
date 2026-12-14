@@ -21,6 +21,7 @@ from collections.abc import Callable
 from datetime import date
 
 from components.watchlist.grid import column_header_html
+from components.watchlist.price_chart import benchmark_for
 from lib.catalog import RETIRED_TICKERS
 from lib.formatters import _fmt_num, _sign, display_ticker
 
@@ -148,6 +149,7 @@ def sorted_grid_html(
                                  earnings_hist=(earnings_map or {}).get(tk),
                                  report_date=report_date,
                                  price_hist=(price_map or {}).get(tk),
+                                 bench_hist=(price_map or {}).get(benchmark_for(tk)),
                                  profile=(profile_map or {}).get(tk),
                                  growth_html=growth_line_html(growth_map.get(tk), field)))
     return (
