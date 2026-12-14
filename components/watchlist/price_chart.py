@@ -27,6 +27,7 @@ from __future__ import annotations
 import itertools
 import math
 from datetime import date
+from fractions import Fraction
 
 from lib.formatters import _escape_attr, _fmt_num, _sign, display_ticker
 
@@ -170,11 +171,10 @@ _RATIOS = tuple(sorted({float(k) for k in range(2, 51)} | {1 / k for k in range(
                        | {1.5, 2.5, 2 / 3, 0.4}))
 
 
-def split_adjusted(pts: list[dict]) -> list[float]:
-    """Each point's price with every later share split taken out (earlier points scaled by the
-    split's ratio), so a percent change across the split is a change in value. ``pts`` are
-    ``series_until`` rows in date order; pass the whole history (``report_date=None``) and cut it
-    afterwards, so a report dated on a split day still sees the averages after it."""
+def _splits(pts: list[dict]) -> list[tuple[int, int, float]]:
+    """``(i, q, ratio)`` for each share split in ``pts``: the price jumps between reports ``i - 1``
+    and ``i``, the 50-day average is first stored at the new count on report ``q``, and every
+    earlier price times ``ratio`` is on the count after the split."""
     prices = [r["price"] for r in pts]
     known = [j for j, r in enumerate(pts) if (r.get("sma50") or 0) > 0]
     splits: list[tuple[int, float]] = []
@@ -206,17 +206,71 @@ def split_adjusted(pts: list[dict]) -> list[float]:
         # The jump is looked for after the last unchanged average first; the report of that average
         # itself (an average a report behind) only when nothing after it fits closely.
         best = nearest(range(p + 1, q + 1), factor)
-        if p >= 1 and (best is None or best[0] > _SPLIT_FIT):
+        # "Fits closely" shrinks with a small ratio: for a 3-for-2 a real 20% fall the report after
+        # fits within 0.25 and would hide an exact split on the report before (fourth outside review).
+        if p >= 1 and (best is None or best[0] > min(_SPLIT_FIT, abs(math.log(factor)) / 3)):
             alt = nearest((p,), factor)
             if alt is not None and (best is None or alt[0] < best[0]):
                 best = alt
         if best is not None:
             used.add(best[1])
-            splits.append((best[1], factor))
-    for i, factor in splits:
+            splits.append((best[1], q, factor))
+    return splits
+
+
+def split_adjusted(pts: list[dict]) -> list[float]:
+    """Each point's price with every later share split taken out (earlier points scaled by the
+    split's ratio), so a percent change across the split is a change in value. ``pts`` are
+    ``series_until`` rows in date order; pass the whole history (``report_date=None``) and cut it
+    afterwards, so a report dated on a split day still sees the averages after it."""
+    prices = [r["price"] for r in pts]
+    for i, _q, factor in _splits(pts):
         for j in range(i):
             prices[j] *= factor
     return prices
+
+
+def split_adjusted_rows(pts: list[dict], last: int | None = None) -> tuple[list[dict], list[tuple[str, float]]]:
+    """Copies of ``pts`` in after-split prices (owner, 2026-12-14: "treat the all time prices with
+    the after split prices"): for each split whose jump is on or before report ``last``, the prices
+    before the jump and the averages stored before the first one at the new count are scaled by the
+    split's ratio. A split after ``last`` is left alone, so a past report from before a split shows
+    the prices it recorded. Returns the rows and ``[(date of the split's report, ratio)]``."""
+    end = len(pts) - 1 if last is None else last
+    out = [dict(r) for r in pts]
+    done: list[tuple[str, float]] = []
+    for i, q, factor in _splits(pts):
+        if i > end:
+            continue
+        for j in range(i):
+            out[j]["price"] *= factor
+        for j in range(q):
+            for field in ("sma50", "sma200"):
+                if out[j][field] is not None:
+                    out[j][field] *= factor
+        done.append((pts[i]["date"], factor))
+    return out, done
+
+
+def _ratio_text(x: float) -> str:
+    return f"{round(x, 2):g}"
+
+
+def split_note(splits: list[tuple[str, float]]) -> str:
+    """One sentence on the splits taken out of the price chart, or ``""``."""
+    parts = []
+    for when, factor in sorted(splits):
+        if factor < 1:
+            r = Fraction(1 / factor).limit_denominator(10)
+            kind, how = f"{r.numerator}-for-{r.denominator} split", f"divided by {_ratio_text(1 / factor)}"
+        else:
+            r = Fraction(factor).limit_denominator(10)
+            kind, how = (f"{r.denominator}-for-{r.numerator} reverse split",
+                         f"multiplied by {_ratio_text(factor)}")
+        parts.append(f"Before the {kind} on {_day(when)}, prices and averages are {how}")
+    if len(parts) == 1:
+        return parts[0] + ", so the line is in after-split prices throughout."
+    return "".join(p + ". " for p in parts) + "The line is in after-split prices throughout." if parts else ""
 
 
 def adjusted_by_date(rows: list[dict] | None) -> dict:
@@ -301,12 +355,17 @@ def relative_chart_html(key: str, rows: list[dict] | None, bench_rows: list[dict
     step = all_ticks[1] - all_ticks[0] if len(all_ticks) > 1 else 1.0
     # 16%: a label sits above its line, and nearer the top it would stand out of a 100px phone plot
     ticks = [t for t in all_ticks if y_of(t) >= _H * 0.16 and abs(t) > step * 1e-6]
+    # With no other gridline left, the one the 16% rule cut stays, its label under its line, so the
+    # chart keeps a scale beside 0% (fourth outside review).
+    lifted = [] if ticks else [t for t in all_ticks if abs(t) > step * 1e-6 and 0 <= y_of(t) < _H * 0.16][:1]
     grid = "".join(f'<line class="pc-grid" x1="0" x2="{_W}" y1="{y_of(t)}" y2="{y_of(t)}" '
-                   'vector-effect="non-scaling-stroke"/>' for t in ticks)
+                   'vector-effect="non-scaling-stroke"/>' for t in ticks + lifted)
     grid += (f'<line class="rc-zero" x1="0" x2="{_W}" y1="{y_of(0)}" y2="{y_of(0)}" '
              'vector-effect="non-scaling-stroke"/>')
     labels = "".join(f'<span class="pc-ylab" style="top:{y_of(t) / _H * 100:.1f}%">{_tick_pct(t, step)}</span>'
                      for t in ticks)
+    labels += "".join(f'<span class="pc-ylab rc-below" style="top:{y_of(t) / _H * 100:.1f}%">'
+                      f'{_tick_pct(t, step)}</span>' for t in lifted)
     # The zero line's label sits above its line, like the others, unless the line is near the top
     # of the plot, where it would ride up into the facts line: then it sits below.
     below = " rc-below" if y_of(0) < _H * 0.18 else ""
@@ -323,9 +382,8 @@ def relative_chart_html(key: str, rows: list[dict] | None, bench_rows: list[dict
     legend = ('<div class="pc-key">'
               f'<span class="pc-key-item"><i class="pc-swatch rc-own"></i>{tick}</span>'
               f'<span class="pc-key-item"><i class="pc-swatch rc-fund"></i>{fund}</span></div>')
-    note = (f"Both start at 0% on {since}, the first report with both prices; one point per "
-            "morning report, as in the chart above. A share split is taken out of both lines; the "
-            "price chart above shows the prices as recorded.")
+    note = (f"Both start at 0% on {since}, the first report with both prices. As in the chart above, "
+            "each point is one morning report and a share split is taken out, here from both lines.")
     if last != n - 1:
         note += f" The last report with both prices is {until}, so both lines stop there."
     if currency and currency.upper() != "USD":
@@ -353,12 +411,17 @@ def price_chart_html(key: str, rows: list[dict] | None, report_date: str | None,
 
     ``rows`` are ``{date, price, sma50, sma200}`` dicts (any order); ``price_fn``
     is the drill-down's currency-aware formatter, so the stated numbers read like
-    the rest of the card. ``bench_rows`` are the same rows for the name's fund
+    the rest of the card. A share split on or before the report on screen is taken out
+    (``split_adjusted_rows``): earlier prices and averages are in after-split prices. ``bench_rows`` are the same rows for the name's fund
     (``benchmark_for``): when given, the block ends with ``relative_chart_html``.
     """
-    pts = series_until(rows, report_date)
-    if len(pts) < 2:
+    cut = len(series_until(rows, report_date))
+    if cut < 2:
         return ""
+    # Splits are found over the whole history (a report on a split day needs the averages after it),
+    # and only those up to the report on screen are taken out.
+    pts, splits = split_adjusted_rows(series_until(rows, None), cut - 1)
+    pts = pts[:cut]
 
     values = [r[f] for r in pts for f, _, _ in _SERIES if r[f] is not None]
     lo, hi = min(values), max(values)
@@ -443,7 +506,7 @@ def price_chart_html(key: str, rows: list[dict] | None, report_date: str | None,
         '</div>'
         f'<div class="pc-xaxis">{"".join(x_labels)}</div>'
         f'{legend}'
-        f'<div class="pc-note">{basis_note(key)}</div>'
+        f'<div class="pc-note">{" ".join(filter(None, (basis_note(key), split_note(splits))))}</div>'
         f'{relative_chart_html(key, rows, bench_rows, report_date, currency) if bench_rows else ""}'
         '</div>'
     )

@@ -209,7 +209,7 @@ SECTIONS = [
         "descriptor": "The line at the top of every drill-down",
         "kw": ("price chart line history close closes averages 50-day 200-day sma trend "
                "high low first last since march intraday singapore korea "
-               "fund benchmark against compare relative soxx qqq spy"),
+               "fund benchmark against compare relative soxx qqq spy split splits"),
         "answer": (
             "The name's price at each morning report since its first one, with its 50- and "
             "200-day averages. Numbers only: no zones, targets or marks of any kind."
@@ -219,9 +219,13 @@ SECTIONS = [
              "The price each morning report recorded. For US listings that is the last "
              "close. Singapore and Korea markets are usually open when the report runs, so "
              "their points are prices from inside that day's session, not closes — the "
-             "chart says so under those names."),
+             "chart says so under those names. After a share split the earlier prices are put in "
+             "after-split prices: an 8-for-1 split divides every earlier price by 8, so the line "
+             "shows no false drop. The note under the chart names the split. A past report from "
+             "before a split shows the prices it recorded."),
             ("50- / 200-day avg",
-             "The same averages as in Price Levels, drawn dashed and dotted."),
+             "The same averages as in Price Levels, drawn dashed and dotted; across a split they "
+             "are scaled like the price."),
             ("Window",
              "From the name's first report to the report on screen: a past report shows the "
              "chart as it stood that day. Names joined the watchlist between March and "
@@ -244,8 +248,7 @@ SECTIONS = [
              "is better. A share listed outside the US moves in its own currency, the fund in US "
              "dollars. A share split is taken out of both lines, so they show the change in value: "
              "it is found where the price and its 50-day average step by the same split ratio from "
-             "one report to the next. The chart above is not adjusted: it shows the prices the "
-             "reports recorded."),
+             "one report to the next. The chart above takes a split out the same way."),
         ], label_w="150px"),
         "drawers": [
             ("Why the last point can differ from the price in the row",

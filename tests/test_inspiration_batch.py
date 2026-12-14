@@ -19,6 +19,8 @@ from components.watchlist.price_chart import (
     price_chart_html,
     relative_chart_html,
     split_adjusted,
+    split_adjusted_rows,
+    split_note,
 )
 from tests.test_briefing_card import _v2
 
@@ -353,11 +355,13 @@ def test_a_report_dated_on_the_split_day_still_sees_it():
     assert "SITM −" not in out and "SITM -10.2%" in out      # a 10% day, not a 70% fall
 
 
-def test_the_price_chart_itself_still_shows_the_recorded_prices():
+def test_the_price_chart_shows_earlier_prices_in_after_split_prices():
+    # owner, 2026-12-14: "treat the all time prices with the after split prices"
     own = _pts([465.0, 450.41, 131.90, 136.53] + [136.0 + i for i in range(10)],
                [526.87, 525.6, 174.41, 173.64] + [173.0] * 10)
     block = price_chart_html("SOXX", own, None, lambda v: f"${v:.2f}")
-    assert "$465.00 → $145.00" in block              # the chart's own facts line is not adjusted
+    assert "$155.00 → $145.00" in block and "high $150.14" not in block
+    assert "Before the 3-for-1 split on 3 Nov, prices and averages are divided by 3, so the line" in block
 
 
 def test_a_real_fall_after_a_blank_average_split_is_not_taken_for_a_second_split():
@@ -481,5 +485,67 @@ def test_a_fund_chart_label_never_stands_out_of_the_plot():
            for i, d in enumerate(range(1, 13))]
     fund = [dict(r, price=100.0) for r in own]
     out = relative_chart_html("NVDA", own, fund, None)
-    tops = [float(x) for x in re.findall(r'class="pc-ylab[^"]*" style="top:([0-9.]+)%', out)]
-    assert tops and all(t >= 16.0 for t in tops if t > 0) and "+100%" not in out
+    tops = [float(x) for x in re.findall(r'class="pc-ylab" style="top:([0-9.]+)%"', out)]
+    assert tops and all(t >= 16.0 for t in tops) and "+100%" not in out
+
+
+# ── 9. The price chart in after-split prices (owner, 2026-12-14) ──────────────────────────────
+
+def test_averages_are_scaled_up_to_the_first_one_at_the_new_count():
+    # SiTime-style: the split day's averages are blank, the next report's are at the new count
+    pts = [{"date": f"2026-12-0{i + 1}", "price": p, "sma50": a, "sma200": b}
+           for i, (p, a, b) in enumerate([(472.5, 505.3, 552.13), (141.44, None, None), (130.09, 165.16, 184.06)])]
+    rows, done = split_adjusted_rows(pts)
+    assert [round(r["price"], 2) for r in rows] == [157.5, 141.44, 130.09]
+    assert round(rows[0]["sma50"], 2) == 168.43 and round(rows[0]["sma200"], 2) == 184.04
+    assert rows[1]["sma50"] is None and rows[2]["sma50"] == 165.16 and done == [("2026-12-02", 1 / 3)]
+    # an average a report behind: the split day's own average is still at the old count
+    lag = [{"date": f"2026-11-0{i + 1}", "price": p, "sma50": a, "sma200": None}
+           for i, (p, a) in enumerate([(300.0, 300.0), (100.0, 300.0), (60.0, 100.0)])]
+    rows, _ = split_adjusted_rows(lag)
+    assert [round(r["sma50"], 2) for r in rows] == [100.0, 100.0, 100.0]
+    assert pts[0]["price"] == 472.5                     # the stored rows are not changed
+
+
+def test_a_past_report_before_the_split_shows_the_prices_it_recorded():
+    own = _pts([800.0, 790.0, 776.0, 94.39, 79.24, 87.71], [1422.0, 1404.0, None, 170.69, 168.19, 166.06])
+    before = price_chart_html("SNDK", own, "2026-11-03", lambda v: f"${v:.2f}")
+    assert "$800.00 → $776.00" in before and "after-split" not in before and "split" not in before
+    on = price_chart_html("SNDK", own, "2026-11-04", lambda v: f"${v:.2f}")
+    assert "$100.00 → $94.39" in on and "Before the 8-for-1 split on 4 Nov, prices and averages are divided by 8" in on
+
+
+def test_the_split_sentence_reads_every_kind_of_split():
+    assert split_note([("2026-11-20", 0.125)]) == ("Before the 8-for-1 split on 20 Nov, prices and averages are "
+                                                   "divided by 8, so the line is in after-split prices throughout.")
+    assert "3-for-2 split on 1 Dec, prices and averages are divided by 1.5," in split_note([("2026-12-01", 2 / 3)])
+    assert "1-for-10 reverse split on 1 Dec, prices and averages are multiplied by 10," in split_note(
+        [("2026-12-01", 10.0)])
+    two = split_note([("2026-11-06", 1 / 3), ("2026-03-02", 0.5)])
+    assert two == ("Before the 2-for-1 split on 2 Mar, prices and averages are divided by 2. Before the 3-for-1 "
+                   "split on 6 Nov, prices and averages are divided by 3. The line is in after-split prices "
+                   "throughout.")
+    assert split_note([]) == ""
+
+
+def test_the_fund_chart_note_says_each_thing_once():
+    own = _pts([100.0 + i for i in range(12)], [None] * 12)
+    out = relative_chart_html("NVDA", own, [dict(r, price=50.0 + i) for i, r in enumerate(own)], None)
+    note = re.search(r'class="pc-note">(.*?)</div>', out).group(1)
+    assert note.count("as in the chart above") + note.count("As in the chart above") == 1
+    assert "a share split is taken out, here from both lines" in note
+
+
+# ── 10. After the fourth outside review (pack 2026-12-14-inspiration-build-r4) ────────────────
+
+def test_an_exact_split_on_the_report_before_wins_over_a_real_fall_after_it():
+    # a 3-for-2 with the average a report behind, then a real 20% fall
+    adj = split_adjusted(_pts([150.0, 100.0, 80.0], [150.0, 150.0, 100.0]))
+    assert [round(x, 2) for x in adj] == [100.0, 100.0, 80.0]
+
+
+def test_a_fund_chart_keeps_a_scale_when_the_only_other_gridline_is_near_the_top():
+    vals = [100.0, 96.0, 98.0, 102.0, 105.0, 108.0, 111.0, 114.0, 117.0, 120.0, 122.0, 123.0]
+    own = [{"date": f"2026-11-{i + 1:02d}", "price": v, "sma50": None, "sma200": None} for i, v in enumerate(vals)]
+    out = relative_chart_html("NVDA", own, [dict(r, price=100.0) for r in own], None)
+    assert re.search(r'class="pc-ylab rc-below" style="top:1[0-5]\.\d%">\+20%<', out)
