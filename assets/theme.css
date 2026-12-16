@@ -2092,6 +2092,17 @@ a.term-index-item:hover {
 .bf-head { font-size: 16.5px; font-weight: 600; line-height: 1.35; color: var(--ink); }
 .bf-det { grid-column: 2; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 
+/* Where a claim comes from (MarketReport spec 2026-12-16-briefing-news-sourcing.md, R4; daily_briefing_v2._basis):
+   a word before a top-block item's headline, the response under an unconfirmed one, and one key line under the
+   block. Neutral on purpose: no tone or direction colour (colour is a claim); Unconfirmed differs by a dashed
+   border, not by a hue. 12px is the size of the item's kind label beside it. */
+.bf .bf-basis { display: inline-block; margin-right: 7px; padding: 0 6px; border: 1px solid var(--rule-strong);
+  border-radius: 3px; font-family: var(--font-display); font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+  line-height: 1.5; text-transform: uppercase; color: var(--ink-2); vertical-align: 2px; white-space: nowrap; }
+.bf .bf-basis[data-tier="unconfirmed"] { border-style: dashed; }
+.bf .bf-resp { display: block; margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--ink-3); }
+.bf .bf-basis-key { margin: 12px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-3); }
+
 /* An item's sources: one quiet line under its text (daily_briefing_v2._chips), each outlet a
    link with its date. Until 2026-12-04 each was a boxed chip set in the paragraph's last
    line: 30 boxes on that day's card, five after one item. Neutral (a link, not a kind);

@@ -356,8 +356,32 @@ def _masthead(latest: dict, state: str, when: str) -> str:
             f'{asof}{nxt}</section>')
 
 
+#: Where a top-block item's headline claim comes from (MarketReport spec 2026-12-16-briefing-news-sourcing.md,
+#: R4; the writer's rules are its .claude/skills/briefing/sourcing.md). The word says where a claim comes from,
+#: never whether it is true, so it takes no colour (colour is a claim); a `data` item, which rests on the day's
+#: own figures, carries none. A record without `basis` (every briefing before the rule) draws as before.
+_BASIS_LABEL = {"official": "Official", "reported": "Reported", "unconfirmed": "Unconfirmed"}
+_BASIS_KEY = "Official, Reported and Unconfirmed say where a claim comes from, not whether it is true."
+
+
+def _basis(it: dict) -> tuple:
+    """(the word before the headline, the response line under an unconfirmed item), each "" when absent."""
+    b = it.get("basis") if isinstance(it.get("basis"), dict) else {}
+    tier = b.get("tier")
+    label = _BASIS_LABEL.get(tier)
+    if not label:
+        return "", ""
+    word = f'<span class="bf-basis" data-tier="{tier}">{label}</span>'
+    resp = str(b.get("response") or "").strip() if tier == "unconfirmed" else ""
+    return word, (f'<span class="bf-resp">Response: {_txt(resp)}</span>' if resp else "")
+
+
+def _basis_key(any_word: bool) -> str:
+    return f'<p class="bf-basis-key">{_BASIS_KEY}</p>' if any_word else ""
+
+
 def _what_matters(latest: dict, sources: list) -> str:
-    items = ""
+    items, any_word = "", False
     for it in latest.get("what_matters") or []:
         if isinstance(it, str):
             it = {"head": it}
@@ -368,22 +392,28 @@ def _what_matters(latest: dict, sources: list) -> str:
         note = f'<small>{_txt(it.get("tag_note"))}</small>' if it.get("tag_note") else ""
         det = it.get("detail") or ""
         chips = _chips(it.get("src"), sources)
-        det_html = f'<span class="bf-det">{_txt(det)} {chips}</span>' if det or chips else ""
+        word, resp = _basis(it)
+        any_word = any_word or bool(word)
+        det_html = (f'<span class="bf-det">{_txt(det)} {resp}{chips}</span>' if det or chips or resp else "")
         items += (f'<li data-kind="{_escape_attr(kind)}"><span class="bf-tag">{_txt(tag)}{note}</span>'
-                  f'<span class="bf-head">{_txt(it["head"])}</span>{det_html}</li>')
-    return _sec("What matters", f'<ul class="bf-wm">{items}</ul>' if items else "", anchor="today")
+                  f'<span class="bf-head">{word}{_txt(it["head"])}</span>{det_html}</li>')
+    body = f'<ul class="bf-wm">{items}</ul>{_basis_key(any_word)}' if items else ""
+    return _sec("What matters", body, anchor="today")
 
 
 def _after(latest: dict, sources: list) -> str:
-    rows = ""
+    rows, any_word = "", False
     for it in latest.get("after_data") or []:
         if not isinstance(it, dict) or not it.get("text"):
             continue
+        word, resp = _basis(it)
+        any_word = any_word or bool(word)
         lead = f'<b>{_txt(it["lead"])}</b> ' if it.get("lead") else ""
-        rows += f'<li>{lead}{_txt(it["text"])} {_chips(it.get("src"), sources)}</li>'
+        rows += f'<li>{word}{lead}{_txt(it["text"])} {resp}{_chips(it.get("src"), sources)}</li>'
     if not rows:
         return ""
-    return _sec("After the data", f'<div class="bf-box"><ul>{rows}</ul></div>', "since the US close",
+    return _sec("After the data", f'<div class="bf-box"><ul>{rows}</ul></div>{_basis_key(any_word)}',
+                "since the US close",
                 cls="bf-after", kind="after", prov="Not in the US prices below. Later sessions (SGX, KRX) may already include it.")
 
 
