@@ -2152,6 +2152,20 @@ a.term-index-item:hover {
 .bf-vix b { font-family: var(--font-display); font-size: 12px; font-weight: 600; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--ink-3); }
 .bf .bf-vix p { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); margin: 4px 0 0; }
+/* The markets note's reason lines (daily_briefing_v2._tape_note, 2026-12-17): the lines that say why
+   a Markets row moved, in a box under the tiles headed "Reported reasons", each row's name bold. Owner:
+   the lines "makes sense, but its not highlighted in a way that i knew that was the reasoning line".
+   The VIX box's frame and label exactly (one step stronger, as first built, read as a slip beside
+   it), ink only: a reason is a report's words, not a verdict, and the kind hues (indigo here) mark
+   price data. A sentence saying no cause was reported is set like the movers' "No reported cause". */
+.bf-rsn { border: 1px solid var(--rule); background: var(--paper-2); }
+/* inline, like the VIX label, so the space from the frame to the first line is the same in both */
+.bf-rsn-h { font-family: var(--font-display); font-size: 12px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+.bf .bf-rsn ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.bf .bf-rsn li { color: var(--ink-2); }
+.bf .bf-rsn li b { color: var(--ink); font-weight: 600; }
+.bf .bf-rsn .bf-rsn-none { color: var(--ink-3); font-style: italic; }
 
 /* movers */
 .bf-movers { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -2958,7 +2972,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .bf .bf-sh h3, .bf .bf-srcs summary h3 { font-size: 21px !important; }
 
 /* sentences */
-.bf .bf-det, .bf .bf-box li, .bf .bf-cap, .bf .bf-vix p, .bf .bf-movers .bf-why,
+.bf .bf-det, .bf .bf-box li, .bf .bf-cap, .bf .bf-vix p, .bf .bf-rsn li, .bf .bf-movers .bf-why,
 .bf .bf-facts, .bf .bf-out { font-size: 15px; line-height: 1.62; max-width: 60ch; }
 /* a mover's reason: the cap sits on the block inside the cell (a table cell ignores it) */
 .bf .bf-movers .bf-why { max-width: none; }
@@ -3002,6 +3016,8 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .bf .bf-cap { margin-top: 16px; }
 .bf .bf-vix { margin-top: 16px; padding: 14px 16px; }
 .bf .bf-vix p { margin: 7px 0 0; }
+.bf .bf-rsn { margin-top: 16px; padding: 14px 16px; }
+.bf .bf-rsn ul { margin-top: 7px; gap: 12px; }
 .bf .bf-prov { margin-top: 14px; }
 /* A card wider than 560px. The movers table's cells take padding only while it is a
    table (on a narrow card a row is a grid, the rule at 560px above). */
@@ -3021,7 +3037,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 @media (max-width: 719px) {
   @container (max-width: 560px) {
     .bf .bf-sh h3, .bf .bf-srcs summary h3 { font-size: 20px !important; }
-    .bf .bf-det, .bf .bf-box li, .bf .bf-cap, .bf .bf-vix p, .bf .bf-movers .bf-why,
+    .bf .bf-det, .bf .bf-box li, .bf .bf-cap, .bf .bf-vix p, .bf .bf-rsn li, .bf .bf-movers .bf-why,
     .bf .bf-facts, .bf .bf-out { line-height: 1.58; max-width: none; }
     .bf .bf-why-in { max-width: none; }
     .bf .bf-dntext, .bf .bf-br-facts { font-size: 14.5px; line-height: 1.55; max-width: none; }

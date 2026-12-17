@@ -283,6 +283,165 @@ def _points(text, cls: str) -> str:
     return f'<ul class="{cls} bf-pts">' + "".join(f"<li>{_txt(x)}</li>" for x in parts) + "</ul>"
 
 
+#: The Markets rows a line of the markets note can be about, by the names a record gives them, each
+#: with the tile it belongs to: the nine the `/briefing` skill fixes (step 5, "What the card's notes
+#: leave out", rule 1: a line "starts with the row's name and a colon"), "US crude" (used for oil in
+#: a 24 Nov record written under that rule), the tiles' codes and a few plain variants. Each name is
+#: read in lower case after ``_row_name`` tidies it ("The", "U.S.", "Nasdaq-100", a dash, a closing
+#: "funds", a code in brackets). A lead not listed here ("RSI", "High-yield spread", "Singapore
+#: inflation") is one of the note's other points, so a new row name the writer uses draws as an
+#: other point, as the whole note did before.
+_ROW_NAMES = {
+    "s&p 500 fund": "SPY", "s&p 500": "SPY", "spy": "SPY",
+    "nasdaq 100 fund": "QQQ", "nasdaq 100": "QQQ", "qqq": "QQQ",
+    "chip fund": "SOXX", "soxx": "SOXX",
+    "vix": "VIX",
+    "10-year yield": "US10Y", "us 10-year yield": "US10Y", "10-year treasury yield": "US10Y",
+    "us 10-year treasury yield": "US10Y", "us 10-year": "US10Y", "10-year": "US10Y", "us10y": "US10Y",
+    "dollar index": "DXY", "us dollar index": "DXY", "us dollar": "DXY", "dxy": "DXY",
+    "usd/sgd": "USDSGD", "usdsgd": "USDSGD",
+    "oil": "WTI", "us crude": "WTI", "crude oil": "WTI", "crude": "WTI", "wti crude": "WTI", "wti": "WTI",
+    "gold": "Gold",
+}
+#: The words before a point's first colon, followed by a space ("3:30 p.m." is not a lead). Long
+#: enough for a lead that names every row.
+_ROW_HEAD = re.compile(r"([^:]{1,160}):\s+(?=\S)")
+#: Names in one lead: "Nasdaq 100 fund and Chip fund", "S&P 500 fund, Nasdaq 100 fund(,) and Chip
+#: fund", "S&P 500 fund & Nasdaq 100 fund" (an "&" with a space each side: "S&P" has none).
+_NAME_SPLIT = re.compile(r"\s*,\s*(?:(?:and|&)\s+)?|\s+and\s+|\s+&\s+", re.IGNORECASE)
+#: A line that ends a sentence (its last mark, before any closing quote or bracket).
+_ENDS = re.compile(r"""[.!?]["'”’)\]]*$""")
+#: A line that opens with a short lead of its own ("RSI: ...", "High-yield spread: ...").
+_LEAD = re.compile(r"[^:]{1,40}:\s+\S")
+
+
+def _row_name(name: str, shared: bool = False) -> str:
+    """One name of a lead, tidied for ``_ROW_NAMES``. A code in closing brackets is dropped only
+    when it names the same row ("Dollar index (DXY)"), so "Oil (Brent)" or "10-year yield (Japan)"
+    stays a name no row has; "funds" reads as "fund" only in a lead that names several rows
+    ("Nasdaq 100 and chip funds"), so "Chip funds: investors pulled ..." is not the chip fund's row
+    (outside review of the fixes, 2026-12-17)."""
+    name = re.sub(r"[‐-―−]", "-", name.strip().lower())           # any dash is a hyphen
+    name = re.sub(r"^the\s+", "", name)
+    name = re.sub(r"\bu\.s\.(?=\s|$)", "us", name)                # "u.s. crude"
+    name = name.replace("nasdaq-100", "nasdaq 100")
+    if shared:
+        name = re.sub(r"\bfunds$", "fund", name)
+    m = re.match(r"(.+?)\s*\(([^()]+)\)$", name)
+    if m and _ROW_NAMES.get(m.group(1)) and _ROW_NAMES.get(m.group(1)) == _ROW_NAMES.get(m.group(2).strip()):
+        name = m.group(1)
+    return name
+
+
+def _row_lead(point: str):
+    """``(lead, rest, rows)`` when ``point`` opens with the names of Markets rows and a colon,
+    else ``None``. ``lead`` is the names as written, ``rest`` the text after the colon, ``rows``
+    the set of tiles the lead names. Markdown bold is dropped first, as ``_txt`` drops it from
+    everything it prints ("**Dollar index:** ...")."""
+    point = point.replace("**", "")
+    m = _ROW_HEAD.match(point)
+    if not m:
+        return None
+    parts = _NAME_SPLIT.split(m.group(1))
+    names = [_row_name(n, len(parts) > 1) for n in parts]
+    if not names or not all(n in _ROW_NAMES for n in names):
+        return None
+    return m.group(1).strip(), point[m.end():], {_ROW_NAMES[n] for n in names}
+
+
+def _ends_sentence(line: str) -> bool:
+    """Whether ``line`` ends a sentence: a full stop that closes an abbreviation ("U.S.", "p.m.")
+    does not (``_NOT_AN_END``)."""
+    return bool(_ENDS.search(line)) and not _NOT_AN_END.search(re.sub(r"""["'”’)\]]+$""", "", line))
+
+
+def _note_points(text) -> list:
+    """The markets note's points: one a line, as the writer is told to set them, so a note of one
+    line is one point however many sentences it has ("Dollar index: Reuters says ... It says ...").
+
+    Two repairs, both for a slip of the writer's (none in the records logged to 17 Dec 2026):
+    a line that opens with no lead of its own, after a line that ends no sentence, is the same
+    sentence broken by a stray line break and is joined back to it; and a later sentence of a line
+    that opens with a row's name and a colon starts a point of its own (two points left on one
+    line). A line that misses its full stop stays a point when the next line opens with a lead.
+    Reading such a note by its sentences instead (as ``_points`` does when a line ends no
+    sentence) put the next line's reason, or the note's other points, inside the row line before
+    it (two outside checks of the first build, 2026-12-17)."""
+    lines: list = []
+    for line in str(text or "").splitlines():
+        line = " ".join(line.split())
+        if not line:
+            continue
+        if lines and not _ends_sentence(lines[-1]) and not (_row_lead(line) or _LEAD.match(line)):
+            lines[-1] += " " + line
+        else:
+            lines.append(line)
+    out: list = []
+    for line in lines:
+        parts = _sentences(line) or [line]
+        out.append(parts[0])
+        for s in parts[1:]:
+            if _row_lead(s):
+                out.append(s)
+            else:
+                out[-1] += " " + s
+    return out
+
+
+def _tape_note(text) -> tuple:
+    """The markets note as two pieces: the lines that say why a Markets row moved, and the rest.
+
+    Owner, 2026-12-17, on the reason lines (MarketReport docs/evals/briefing-market-reasons-review.md,
+    section 5): "I think the lines definitely makes sense, but its not highlighted in a way that i
+    knew that was the reasoning line for me to read". They sat in one plain list with the note's
+    other points (the RSI count, the high-yield spread, a release). A line that opens with a row's
+    name and a colon (``_row_lead``) now goes in a box headed "Reported reasons", its lead in bold;
+    a sentence that says no cause was reported is set like the movers' "No reported cause found"
+    (``bf-rsn-none``). The other points follow the box as the list they were. The words and their
+    order within each piece are the writer's.
+
+    The heading is a fixed noun (outside review of the build, 2026-12-17): "Why it moved" was false
+    over a line that found no cause, and on a phone its "it" sat under the last tile (gold on
+    17 Dec) while the line below was about the dollar.
+
+    A note with no such line (every record before 25 Nov 2026, when the skill fixed the form) is set
+    by ``_points`` as before, and comes back as ``("", <that>)``; ``_tape`` keeps it where it was."""
+    points = _note_points(text)
+    leads = [_row_lead(p) for p in points]
+    if not any(leads):
+        return "", _points(text, "bf-cap")
+    why, other = "", ""
+    for p, lead in zip(points, leads, strict=True):
+        if not lead:
+            other += f"<li>{_txt(p)}</li>"
+            continue
+        names, rest, _tiles = lead
+        why += f"<li><b>{_txt(names)}:</b> {_no_cause(rest)}</li>"
+    return (f'<div class="bf-rsn"><b class="bf-rsn-h">Reported reasons</b><ul>{why}</ul></div>',
+            f'<ul class="bf-cap bf-pts">{other}</ul>' if other else "")
+
+
+#: A row line's first sentence that says, and only says, that no cause was reported or found: "no
+#: reported cause found.", "no reported cause of its own found.", "No cause reported.", "no clear
+#: reported reason found.", "no reported cause was found." A sentence that goes on to give a cause
+#: ("no single cause stood out; Reuters cites ...") does not match (outside review of the fixes).
+_NO_CAUSE = re.compile(r"no(?:\s+(?!(?:was|were|is|are)\b)[\w-]+){0,2}?\s+(?:cause|reason)s?(?:\s+of\s+its\s+own)?"
+                       r"(?:\s+(?:was|were|has\s+been|have\s+been))?\s+(?:reported|found|cited|given)\.?$",
+                       re.IGNORECASE)
+
+
+def _no_cause(rest: str) -> str:
+    """A row line's text, with its first sentence set as a "no reported cause" when it says so. Only
+    that sentence: what follows it ("Reuters' report on Monday's rally says only that the index
+    'plunged'.") is read at the line's own ink (outside review of the build: the whole line in grey
+    italics was three lines of it on a phone)."""
+    first, *more = _sentences(rest) or [rest]
+    if not _NO_CAUSE.match(first):
+        return _txt(rest)
+    tail = f" {_txt(' '.join(more))}" if more else ""
+    return f'<span class="bf-rsn-none">{_txt(first)}</span>{tail}'
+
+
 def _sec(title: str, body: str, aside: str = "", cls: str = "", prov="", kind: str = "",
          prov_title: str = "", anchor: str = "") -> str:
     """One card section. ``kind`` tags a section that holds one kind of item (its heading
@@ -504,7 +663,11 @@ def _tape(latest: dict, nums: dict, sources: list | None = None, history: dict |
                   f'{_mark(r.get("mark"))}{spark}</div>')
     if not tiles:
         return ""
-    note = _points(latest.get("tape_note"), "bf-cap")
+    # The reason lines first, then the VIX note (also about one row), then the note's other points.
+    # A note with no reason line keeps its place before the VIX note, as it was drawn until 2026-12-17.
+    note, rest = _tape_note(latest.get("tape_note"))
+    if not note:
+        note, rest = rest, ""
     vix = latest.get("vix_note")
     if isinstance(vix, dict) and str(vix.get("text") or "").strip():
         # The writer's short note, only on a day a report says something about the VIX itself (its own
@@ -512,6 +675,7 @@ def _tape(latest: dict, nums: dict, sources: list | None = None, history: dict |
         # S&P 500 fund moved 2 x usual, opened with what the VIX is and repeated the tile.
         note += (f'<div class="bf-vix"><b>The VIX</b><p>{_txt(vix["text"])} '
                  f'{_chips(vix.get("src"), sources or [])}</p></div>')
+    note += rest
     last = (nums.get("health") or {}).get("last_us_session")
     # "Markets", not "The tape" (owner 2026-09-29: trader shorthand a reader should not need).
     aside = "stocks, rates, dollar, oil, gold" + (f" · US close {_date(last)}" if last else "")

@@ -213,8 +213,11 @@ def test_sizes_step_down_in_one_order_on_a_phone():
 def test_sentences_are_fifteen_pixels_on_a_line_that_binds():
     names, body = next((n, b) for n, b in _rules(PC) if ".bf .bf-det" in n)
     assert "font-size: 15px" in body and "line-height: 1.62" in body and "max-width: 60ch" in body
-    assert {".bf .bf-det", ".bf .bf-box li", ".bf .bf-cap", ".bf .bf-vix p", ".bf .bf-movers .bf-why",
-            ".bf .bf-facts", ".bf .bf-out"} == set(names)
+    assert {".bf .bf-det", ".bf .bf-box li", ".bf .bf-cap", ".bf .bf-vix p", ".bf .bf-rsn li",
+            ".bf .bf-movers .bf-why", ".bf .bf-facts", ".bf .bf-out"} == set(names)
+    # On a phone the same group takes its line height and drops the cap (the reason rows since 2026-12-17).
+    phone = next(n for n, b in _rules(PHONE) if ".bf .bf-det" in n)
+    assert ".bf .bf-rsn li" in phone and set(phone) == set(names)
     # A list's items take the cap from their list; a rule for the items named a class that no list
     # has (`bf-facts` is a paragraph) and stayed capped where the list was not.
     assert "bf-pts > li { max-width" not in BLOCK and "bf-facts.bf-pts" not in BLOCK
