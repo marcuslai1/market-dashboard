@@ -361,9 +361,9 @@ def _note_points(text) -> list:
 
     Two repairs, both for a slip of the writer's (none in the records logged to 17 Dec 2026):
     a line that opens with no lead of its own, after a line that ends no sentence, is the same
-    sentence broken by a stray line break and is joined back to it; and a later sentence of a line
-    that opens with a row's name and a colon starts a point of its own (two points left on one
-    line). A line that misses its full stop stays a point when the next line opens with a lead.
+    sentence broken by a stray line break and is joined back to it; and a later sentence of any line
+    that itself opens with a row's name and a colon starts a point of its own (two points left on
+    one line). A line that misses its full stop stays a point when the next line opens with a lead.
     Reading such a note by its sentences instead (as ``_points`` does when a line ends no
     sentence) put the next line's reason, or the note's other points, inside the row line before
     it (two outside checks of the first build, 2026-12-17)."""
