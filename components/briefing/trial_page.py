@@ -24,10 +24,11 @@ is left out, a Markets section with no row and no "rest" text is left out, and a
 checks emptied ("No checked explanation yet.", no inner note) is a plain block: its title,
 then that sentence once (MarketReport's drawing is being changed the same way for that note).
 
-To remove the trial: delete this file, ``load_briefing_page`` in ``lib/data_loader.py``,
+To remove the trial: delete ``data/briefing_page.json`` if there is one, this file,
+``load_briefing_page`` in ``lib/data_loader.py`` (with its helpers and ``import datetime``),
 the control in ``dashboard.py``, the "Trial page" block at the end of ``assets/theme.css``,
 ``tests/test_trial_page.py``, and the split on that block's heading in
-``tests/test_logos.py``. Its classes start ``tp-`` and nothing else uses them.
+``tests/test_logos.py``, and its line in ``CLAUDE.md``. Its classes start ``tp-`` and nothing else uses them.
 """
 from __future__ import annotations
 
