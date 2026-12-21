@@ -89,7 +89,7 @@ def render_watchlist(watchlist: dict, report_date: str | None = None,
         # the layout review of 2026-11-24, P1).
         st.markdown(
             '<div class="tk-sortline">Grouped by cluster, largest first · names A–Z '
-            '· the same order every day · click a row for the detail</div>',
+            '· the same order every day · open a row for the detail</div>',
             unsafe_allow_html=True,
         )
 

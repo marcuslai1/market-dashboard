@@ -54,10 +54,11 @@ _BATCH2 = _CSS[_CSS.index("Layout review 2026-11-24, batch 2"):]
 
 
 # ── the page's width ─────────────────────────────────────────────────────────
-def test_page_content_is_capped_at_1200px():
+def test_page_content_is_capped_at_1480px_on_every_tab():
     rule = _block(_CSS, '[data-testid="stMainBlockContainer"] {')
-    # Streamlit counts its 5rem side padding inside the container's width.
-    assert "max-width: calc(1200px + 10rem) !important" in rule
+    # Streamlit counts its 5rem side padding inside the container's width. 1,200px until
+    # 2026-12-08; one width for the three tabs, so the masthead and tabs do not move.
+    assert "max-width: calc(1480px + 10rem) !important" in rule
     assert "margin-left: auto" in rule and "margin-right: auto" in rule
     # The old rule named a class the page no longer has; nothing may bring it back as the cap.
     assert not re.search(r"(?m)^\.main \.block-container \{[^}]*max-width", _CSS)
@@ -198,9 +199,9 @@ def test_two_columns_from_1220px_and_no_box_below():
 
 
 def test_the_right_hand_column_is_not_set_like_a_phone():
-    """At 381 to 560px a date keeps its place beside its text and Week ahead sets its days two
-    abreast; both were phone layouts, and made the column about 1,100px taller than the one
-    beside it (review finding 1)."""
+    """At 381 to 560px a date keeps its place beside its text; the phone layout made the column
+    about 1,100px taller than the one beside it (review finding 1). Week ahead was set two days
+    abreast there until the look pass of 2026-12-04, which sets one column of days."""
     marker = _CSS.index("narrow card (phone, or a narrow column): stack")
     tail = _CSS[marker:]
     assert "bf-far li" not in _block(tail, "@container (max-width: 560px)")
@@ -208,8 +209,7 @@ def test_the_right_hand_column_is_not_set_like_a_phone():
     phone = _block(tail, "@container (max-width: 380px)")
     assert ".bf .bf-far li { grid-template-columns: 1fr; gap: 2px; }" in phone
     assert ".bf .bf-rchk li { grid-template-columns: 1fr; gap: 2px; }" in phone
-    mid = _block(tail, "@container (min-width: 380.01px) and (max-width: 560px)")
-    assert ".bf-wk { grid-template-columns: repeat(2, minmax(0, 1fr)); }" in mid
+    assert "@container (min-width: 380.01px) and (max-width: 560px)" not in _CSS
 
 
 def test_a_narrow_earnings_chart_takes_the_small_labels_whatever_the_window():

@@ -19,6 +19,7 @@ sidebar's signal dots, legend and date-range filter went with the labels.
 """
 from __future__ import annotations
 
+import inspect
 from pathlib import Path
 
 import streamlit as st
@@ -34,15 +35,17 @@ from components.briefing.trial_page import TRIAL_LABEL, failed_view_html, trial_
 from components.masthead import render_masthead_and_nav
 from components.watchlist import render_watchlist, render_watchlist_toolbar
 from components.watchlist.grid import past_report_notice_html
+from lib import data_loader as _data_loader
 from lib.cards import data_health_banners_html
 from lib.data_loader import (
     list_report_dates,
-    load_briefing_page,
     load_briefings,
     load_earnings_map,
+    load_price_history,
     load_report,
     load_text_asset,
 )
+from lib.logos import logos_css
 from lib.pills import _render_live_caption
 from live_prices import fetch_live_quotes, overlay_live
 
@@ -59,12 +62,20 @@ st.set_page_config(page_title="MarketReport Dashboard", layout="wide")
 # instead of decoding the whole file each time, while edits still hot-reload.
 _THEME_CSS = load_text_asset(Path(__file__).parent / "assets" / "theme.css")
 st.markdown(f"<style>{_THEME_CSS}</style>", unsafe_allow_html=True)
+# Company marks (lib/logos.py): one rule a company, each file inlined, in a block of its own so
+# it is identical on every rerun whatever the stylesheet does.
+st.markdown(f"<style>{logos_css()}</style>", unsafe_allow_html=True)
 
 # Live Yahoo quotes on the latest report (benchmarks and the watchlist's Last / Δ;
 # RSI, 1-month and the averages stay at the report date; past reports are never
 # overlaid). Always on since the sidebar toggle went (2026-10-06) — it defaulted
 # to on, and a failed fetch already falls back to the snapshot with a caption.
 LIVE_PRICES = True
+
+# The trial page's loader, read off the module and not imported by name: Streamlit Cloud can keep
+# an older lib.data_loader in memory after a push (see the card's arguments below), and a name it
+# does not have would take every page down. Without it there is no second view until the reboot.
+load_briefing_page = getattr(_data_loader, "load_briefing_page", lambda: None)
 
 # The Briefing page's two views when a trial page is on file: the card (the default)
 # and the day's briefing in a new layout, on trial (components/briefing/trial_page.py).
@@ -125,7 +136,18 @@ def _page_briefing() -> None:
     # within the minute.
     _payload = load_briefings()
     _report_date = (_base_report.get("meta") or {}).get("report_date")
-    _briefing = briefing_card_html(_payload, _report_date, load_earnings_map())
+    # The strip of every name's day move reads the morning report the card was written
+    # from, as stored (never with live prices laid over it), so the dots agree with the
+    # card's own figures; a card for an older day reads that day's report.
+    _bday = str(((_payload or {}).get("latest") or {}).get("data_date") or "")[:10]
+    _day = _base_report if _bday == latest_date else (load_report(_bday) if _bday in _dates else {})
+    # Streamlit Cloud re-reads this script on a push but can keep the modules it imported in
+    # memory until the app is rebooted: on 2026-12-14 the card's module from before the strip,
+    # which takes neither argument, broke the Briefing. Pass only what the loaded card takes.
+    _extra = {"day_watchlist": (_day or {}).get("watchlist"), "history": load_price_history()}
+    _takes = inspect.signature(briefing_card_html).parameters
+    _briefing = briefing_card_html(_payload, _report_date, load_earnings_map(),
+                                   **{k: v for k, v in _extra.items() if k in _takes})
     if _briefing:
         # The day's briefing written again in a new layout, ON TRIAL (MarketReport
         # scripts/briefing_page.py). No file, no control: the page is as before.

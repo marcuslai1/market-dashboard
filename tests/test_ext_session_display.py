@@ -51,3 +51,4 @@ def test_live_caption_regular_session_unchanged(markdown_capture):
     html = "".join(markdown_capture)
     assert "38/39 quotes" in html
     assert "PRE-MARKET" not in html and "AFTER-HOURS" not in html
+    assert "NIGHT" not in html

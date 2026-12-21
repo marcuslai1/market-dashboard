@@ -27,22 +27,27 @@ import statistics
 from collections.abc import Callable
 from datetime import date
 
+from components.watchlist.price_chart import benchmark_for
 from lib.catalog import CLUSTER_MAP, RETIRED_TICKERS
 from lib.formatters import _escape_dollars, _fmt_num, _sign, display_ticker
 
 #: The group a name with no cluster lands in. Always last, whatever its size.
 OTHER_CLUSTER = "Other"
 
-#: (label, alignment). Order is the grid's own; the phone-width labels in
-#: theme.css (``nth-child`` 2–7) must follow it.
-_COLUMNS: list[tuple[str, str]] = [
-    ("Ticker", "left"),
-    ("Last · Δ", "right"),
-    ("5 d", "right"),
-    ("1 mo", "right"),
-    ("vs 50-day", "center"),
-    ("RSI", "right"),
-    ("Earnings", "right"),
+#: (label, alignment, the cell's own class or ""). Order is the grid's own; the
+#: phone-width labels in theme.css (``nth-child`` 2–7) must follow it. Three
+#: cells carry a class because their row cells hold two things on a PC row: the
+#: label is set over the figure, not over the cell (theme.css, "Column labels
+#: over their figures").
+_COLUMNS: list[tuple[str, str, str]] = [
+    ("Ticker", "left", ""),
+    ('<span class="tk-h-px">Last</span><span class="tk-h-sep"> · </span>'
+     '<span class="tk-h-chg">Δ</span>', "right", "tk-h-last"),
+    ("5 d", "right", ""),
+    ("1 mo", "right", ""),
+    ('<span class="tk-h-bar">vs 50-day</span>', "center", "tk-h-ext"),
+    ("RSI", "right", ""),
+    ("Earnings", "right", "tk-h-earn"),
 ]
 
 
@@ -91,8 +96,8 @@ def column_header_html() -> str:
     labels from rows.
     """
     cells = "".join(
-        f'<div role="columnheader" class="tk-h-{align}">{label}</div>'
-        for label, align in _COLUMNS
+        f'<div role="columnheader" class="tk-h-{align}{" " + cls if cls else ""}">{label}</div>'
+        for label, align, cls in _COLUMNS
     )
     return f'<div class="tk-row tk-head" role="row">{cells}</div>'
 
@@ -169,10 +174,11 @@ def build_grid_html(
                                      earnings_hist=(earnings_map or {}).get(tk),
                                      report_date=report_date,
                                      price_hist=(price_map or {}).get(tk),
+                                     bench_hist=(price_map or {}).get(benchmark_for(tk)),
                                      profile=(profile_map or {}).get(tk)))
     return (
         '<div class="tk-scroll" role="table" '
-        'aria-label="Watchlist — click a row to expand">'
+        'aria-label="Watchlist — open a row for its detail">'
         f'{"".join(parts)}</div>'
     )
 
@@ -220,8 +226,8 @@ def method_note_html() -> str:
     return (
         '<div class="tk-method">'
         '<b>vs 50-day</b> is the distance of the last price from its 50-day '
-        'average; the bar is centred on zero and clamps at ±20%, the figure '
-        'beneath is exact. <b>RSI</b> is the 14-session relative strength index. '
+        'average; the bar is centred on zero and clamps at ±20%, a bar past '
+        'that ends in a bright cap, and its printed figure is exact. <b>RSI</b> is the 14-session relative strength index. '
         '<b>Earnings</b> is the next report date and the calendar days to it.'
         '</div>'
     )

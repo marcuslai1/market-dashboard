@@ -44,16 +44,18 @@ def _prose(value) -> str:
     return f'<div class="mr-prose">{_txt(value)}</div>' if value else ""
 
 
-def briefing_card_html(payload: dict, report_date: str | None = None, earnings: dict | None = None) -> str:
+def briefing_card_html(payload: dict, report_date: str | None = None, earnings: dict | None = None,
+                       day_watchlist: dict | None = None, history: dict | None = None) -> str:
     """Return the card markup, or ``""`` when nothing has been published.
 
     ``report_date`` is the date of the report on screen; a briefing written for an
     older data date is marked stale rather than hidden (the reader still gets it, and
-    knows how old it is).
+    knows how old it is). ``day_watchlist`` and ``history`` feed two pictures on the
+    schema-2 card (``briefing_v2_html``).
     """
     latest = (payload or {}).get("latest") or {}
     if latest.get("schema") == 2:
-        return briefing_v2_html(latest, report_date, earnings)
+        return briefing_v2_html(latest, report_date, earnings, day_watchlist, history)
     matters =[m for m in (latest.get("what_matters") or []) if m]
     sections = latest.get("sections") if isinstance(latest.get("sections"), dict) else {}
     if not matters and not sections:

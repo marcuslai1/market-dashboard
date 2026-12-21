@@ -27,7 +27,7 @@ then that sentence once (MarketReport's drawing is being changed the same way fo
 To remove the trial: delete this file, ``load_briefing_page`` in ``lib/data_loader.py``,
 the control in ``dashboard.py``, the "Trial page" block at the end of ``assets/theme.css``,
 ``tests/test_trial_page.py``, and the split on that block's heading in
-``tests/test_briefing_type.py``. Its classes start ``tp-`` and nothing else uses them.
+``tests/test_logos.py``. Its classes start ``tp-`` and nothing else uses them.
 """
 from __future__ import annotations
 

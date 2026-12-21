@@ -15,10 +15,11 @@ from tests.test_briefing_card import _v2, _with_tape
 
 ROOT = Path(__file__).resolve().parents[1]
 CSS = (ROOT / "assets" / "theme.css").read_text(encoding="utf-8")
-# The block, from the end of its own heading comment, with every later comment taken out. It
-# ends where the trial page's block begins (2026-11-30: tests/test_trial_page.py reads that one).
+# The block, from the end of its own heading comment, with every later comment taken out.
+# It ends where the next block's heading begins (the look pass of 2026-12-04, pinned by
+# tests/test_look_pass.py).
 BLOCK = re.sub(r"/\*.*?\*/", "", CSS.split("Briefing card: text sizes, spacing and the direction of a move", 1)[1]
-               .split("*/", 1)[1].split("/* ── Trial page (new layout, on trial)", 1)[0], flags=re.S)
+               .split("*/", 1)[1].split("/* ── Look and reading pass 2026-12-04", 1)[0], flags=re.S)
 PHONE_OPEN = "@media (max-width: 719px) {"
 PC, PHONE = BLOCK.split(PHONE_OPEN, 1)[0], BLOCK.split(PHONE_OPEN, 1)[1].split("\n}\n", 1)[0]
 AFTER_PHONE = BLOCK.split(PHONE_OPEN, 1)[1].split("\n}\n", 1)[1]
@@ -84,7 +85,7 @@ def test_a_size_or_a_level_that_is_not_a_number_is_left_out():
     nums["also_moved"] = [{"key": "WRD", "name": "WeRide", "chg_pct": -4.49, "x_usual": nan, "vol_ratio": 1.27},
                           {"key": "NBIS", "name": "Nebius", "chg_pct": 5.2}]
     html = briefing_card_html(payload, "2026-09-28")
-    assert '<td class="bf-mv bf-up">+3.66%<small> · vol 1.60×</small>' in html
+    assert '<td class="bf-mv bf-up">+3.66%<small>vol 1.60×</small>' in html
     assert '<span class="bf-also-x">vol 1.27×</span>' in html and '<span class="bf-also-x"></span>' in html
     assert "nan×" not in html and "nan%" not in html and "> usual" not in html
     # and a row with both figures reads as it did
@@ -212,8 +213,11 @@ def test_sizes_step_down_in_one_order_on_a_phone():
 def test_sentences_are_fifteen_pixels_on_a_line_that_binds():
     names, body = next((n, b) for n, b in _rules(PC) if ".bf .bf-det" in n)
     assert "font-size: 15px" in body and "line-height: 1.62" in body and "max-width: 60ch" in body
-    assert {".bf .bf-det", ".bf .bf-box li", ".bf .bf-cap", ".bf .bf-vix p", ".bf .bf-movers .bf-why",
-            ".bf .bf-facts", ".bf .bf-out"} == set(names)
+    assert {".bf .bf-det", ".bf .bf-box li", ".bf .bf-cap", ".bf .bf-vix p", ".bf .bf-rsn li",
+            ".bf .bf-movers .bf-why", ".bf .bf-facts", ".bf .bf-out"} == set(names)
+    # On a phone the same group takes its line height and drops the cap (the reason rows since 2026-12-17).
+    phone = next(n for n, b in _rules(PHONE) if ".bf .bf-det" in n)
+    assert ".bf .bf-rsn li" in phone and set(phone) == set(names)
     # A list's items take the cap from their list; a rule for the items named a class that no list
     # has (`bf-facts` is a paragraph) and stayed capped where the list was not.
     assert "bf-pts > li { max-width" not in BLOCK and "bf-facts.bf-pts" not in BLOCK
@@ -254,18 +258,18 @@ def test_phone_sizes_need_a_phone_window_and_a_narrow_card():
 
 def test_the_wide_card_rules_apply_only_to_a_wide_card():
     """On a narrow card a movers row is a grid and its cells take no padding (an unscoped rule added
-    352px to the phone's Names that moved in a trial); Week ahead sets a day at 200px or more (at
-    112px a 1024px window drew seven columns two or three words wide)."""
+    352px to the phone's Names that moved in a trial). Week ahead's column rule left this block
+    with the look pass of 2026-12-04, which sets the days as rows."""
     wide = re.search(r"@container \(min-width: 560\.01px\) \{([^@]*?)\n\}", PC).group(1)
     assert ".bf .bf-movers td { padding: 16px 14px 16px 0; }" in wide
-    assert ".bf .bf-wk { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }" in wide
+    assert "bf-wk" not in PC
     outside = re.sub(r"@container[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}", "", PC)
     assert ".bf .bf-movers td" not in outside and ".bf .bf-wk" not in outside
 
 
-def test_the_cards_text_greys_are_the_warmer_ramp_on_the_card_only():
-    # Owner 2026-11-24, shown the two side by side: "warmer whites are nice. Go with that."
-    assert ".bf { --ink: #f5f4ee; --ink-2: #d8d7d0; --ink-3: #a6a59e; }" in AFTER_PHONE
-    # the site's own three values are as they were, so the other pages do not change
-    assert "--text-dark:#e9e8e2;" in CSS and "--text-2-dark:#d7d8db;" in CSS and "--text-3-dark:#a0a2a7;" in CSS
-    assert CSS.count("#f5f4ee") == 2 and CSS.count("#d8d7d0") == 2 and CSS.count("#a6a59e") == 2   # the rule and its comment
+def test_the_warmer_text_greys_are_the_sites_own_since_the_look_pass():
+    # Owner 2026-11-24, shown the two side by side on the card: "warmer whites are nice. Go with
+    # that." They were set on the card only until 2026-12-04; now every page has them, and the
+    # card sets no ink of its own.
+    assert "--text-dark:#f5f4ee;" in CSS and "--text-2-dark:#d8d7d0;" in CSS and "--text-3-dark:#a6a59e;" in CSS
+    assert not re.search(r"\.bf\s*\{[^}]*--ink(-\d)?\s*:", re.sub(r"/\*.*?\*/", "", CSS, flags=re.S))

@@ -87,8 +87,20 @@ def _caption(text) -> str:
     return f'<div class="cp-caption">{_escape_dollars(text)}</div>' if text else ""
 
 
-def _section(title: str) -> str:
-    return f'<div class="dd-section">{title}</div>'
+def _fold(title: str, body: str, opened: bool = False) -> str:
+    """One part of the profile as a drawer of its own, its heading the line that opens it.
+    Until 2026-12-04 the six parts ran open one after another (several phone screens for one
+    company); the revenue mix stays open and the rest open on a tap. The heading keeps the
+    panel's section style (``dd-section``)."""
+    return (f'<details class="cp-fold"{" open" if opened else ""}>'
+            f'<summary class="dd-section">{title}</summary>{body}</details>')
+
+
+def _plain(title: str, body: str) -> str:
+    """A part with nothing to open ("Not disclosed by the company."): its heading and its one
+    line, in view. Behind a closed drawer the reader tapped to find nothing (outside review
+    of the build, 2026-12-04)."""
+    return f'<div class="dd-section cp-plain-h">{title}</div>{body}'
 
 
 def _mix_html(mix: dict, sources: dict) -> str:
@@ -97,21 +109,20 @@ def _mix_html(mix: dict, sources: dict) -> str:
     head = "Revenue mix" + (f" — {_escape_dollars(mix['period'])}" if mix.get("period") else "")
     total = f"Total {mix['total']}." if mix.get("total") else ""
     caption = " ".join(t for t in (total, mix.get("basis") or "") if t)
-    return (_section(head) + _caption(caption)
-            + _share_rows(mix.get("segments"), "name", "plain", sources))
+    return _fold(head, _caption(caption) + _share_rows(mix.get("segments"), "name", "plain", sources), opened=True)
 
 
 def _geo_html(geo, sources: dict) -> str:
     if geo is None:
-        return _section("Revenue by region") + _caption("Not disclosed by the company.")
+        return _plain("Revenue by region", _caption("Not disclosed by the company."))
     if not isinstance(geo, dict):
         return ""
     head = "Revenue by region" + (f" — {_escape_dollars(geo['period'])}" if geo.get("period") else "")
     caption = (geo.get("basis") or "")
-    return (_section(head) + _caption(caption[:1].upper() + caption[1:])
-            + _share_rows(geo.get("regions"), "name", None, sources)
-            + (f'<div class="cp-caption">Source{_src_html(geo.get("src"), sources)}</div>'
-               if geo.get("src") else ""))
+    return _fold(head, _caption(caption[:1].upper() + caption[1:])
+                 + _share_rows(geo.get("regions"), "name", None, sources)
+                 + (f'<div class="cp-caption">Source{_src_html(geo.get("src"), sources)}</div>'
+                    if geo.get("src") else ""))
 
 
 def _customers_html(cust: dict, sources: dict) -> str:
@@ -128,10 +139,10 @@ def _customers_html(cust: dict, sources: dict) -> str:
             '</div>'
         )
     summary = cust.get("summary")
-    return (_section("Customers")
-            + (f'<div class="dd-line">{_escape_dollars(summary)}{_src_html(cust.get("src"), sources)}</div>'
-               if summary else "")
-            + "".join(items))
+    return _fold("Customers",
+                 (f'<div class="dd-line">{_escape_dollars(summary)}{_src_html(cust.get("src"), sources)}</div>'
+                  if summary else "")
+                 + "".join(items))
 
 
 def _competitors_html(comp: dict, sources: dict) -> str:
@@ -149,22 +160,22 @@ def _competitors_html(comp: dict, sources: dict) -> str:
         for where, names in groups.items()
     )
     basis = comp.get("basis") or ""
-    return (_section("Competitors")
-            + (f'<div class="cp-caption">{_escape_dollars(basis[:1].upper() + basis[1:])}'
-               f'{_src_html(comp.get("src"), sources)}</div>' if basis else "")
-            + lines)
+    return _fold("Competitors",
+                 (f'<div class="cp-caption">{_escape_dollars(basis[:1].upper() + basis[1:])}'
+                  f'{_src_html(comp.get("src"), sources)}</div>' if basis else "")
+                 + lines)
 
 
 def _changes_html(changes, last_checked, sources: dict) -> str:
     """Material changes to the business in the 12 months to the card's check, newest first."""
-    head = _section("Changes to the business — last 12 months")
+    head = "Changes to the business — last 12 months"
     if not changes:
-        return head + _caption(f"None found in the 12 months to {_day(last_checked)}.")
-    return head + "".join(
+        return _plain(head, _caption(f"None found in the 12 months to {_day(last_checked)}."))
+    return _fold(head, "".join(
         f'<div class="cp-item"><span class="cp-date">{_day(c.get("date"))}</span>'
         f'{_escape_dollars(c.get("what"))}{_src_html(c.get("src"), sources)}</div>'
         for c in changes if isinstance(c, dict)
-    )
+    ))
 
 
 def _sources_html(sources: list) -> str:
@@ -181,7 +192,7 @@ def _sources_html(sources: list) -> str:
             + (f' · {_escape_dollars(kind)}' if kind else "")
             + '</span></div>'
         )
-    return (_section("Sources") + "".join(rows)) if rows else ""
+    return _fold("Sources", "".join(rows)) if rows else ""
 
 
 def company_profile_html(card) -> str:

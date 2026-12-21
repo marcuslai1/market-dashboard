@@ -159,7 +159,12 @@ def test_v2_sources_are_chips_where_used_and_repo_paths_are_not_links():
 def test_v2_week_and_earnings_and_chart():
     html = briefing_card_html(_v2(), "2026-09-28")
     assert "Tonight" in html and "No scheduled US release." in html and "JOLTS (Aug)" in html
-    assert '<span data-kind="event">Conference</span>' in html                # legend names the new kind
+    # The key says what each kind holds: "event" is any company, court, conference or market date,
+    # "macro" a data release or a policy date (the key said "Conference" and "Macro release" until 2026-12-03).
+    assert '<span data-kind="event">Company &amp; other dates</span>' in html
+    assert '<span data-kind="macro">Economy &amp; policy</span>' in html
+    assert '<span data-kind="earnings">Earnings</span>' in html
+    assert ">Conference<" not in html and ">Macro release<" not in html
     assert "Catalyst rechecks due:</b> 1 item across 1 date" in html
     assert "~$51.2B" in html and "$50.0B ± 1.0" in html and "analysts 51.2" in html
     assert "Analysts expect" in html and "Company forecast" in html and "Analyst estimates" in html
@@ -187,15 +192,18 @@ def test_calendar_sections_share_the_rose_marker():
 def test_v2_further_out_groups_by_date_and_names_the_estimate_caveat():
     html = briefing_card_html(_v2(), "2026-09-28")
     far = html[html.index("<h3>Upcoming events</h3>"):html.index("<h3>Data notes</h3>")]
-    soon, later = far.split('<div class="bf-later">')
+    # The second month is on the card twice, and the stylesheet shows one: open in the two-column
+    # card, a closed drawer where the card is one column (look pass 2026-12-04).
+    soon, later = far.split('<div class="bf-later bf-later-wide">')
+    assert '<details class="bf-later bf-later-fold"><summary><b>Later · 31–60 days · less certain</b> ' in later
     assert soon.count("<li>") == 4 and "Wed 14 Oct" in soon and "Wed 28 Oct" in soon
     assert '<b data-kind="event">OCP Global Summit 2026<small>to Thu 15 Oct</small></b>' in soon
     assert "Oracle earnings<small>not held · moves Nvidia, CoreWeave</small>" in soon
     assert "Later · 31–60 days · less certain" in later and "often estimates" in later
     assert "Nvidia earnings" in later and "AMD" not in soon
-    # The dates are static, visible without a click; only the source note under them is a drawer
-    # (2026-11-24).
-    assert "<details" not in far.split('<details class="bf-about">', 1)[0] and far.count("<details") == 1
+    # The first month's dates are static, visible without a click. Two drawers follow: the second
+    # month's form for a one-column card (2026-12-04) and the source note (2026-11-24).
+    assert "<details" not in soon and far.count("<details") == 2
     assert '<b data-kind="earnings">ASML earnings</b>' in far and '<b data-kind="macro">FOMC Rate Decision</b>' in far
     assert "Yahoo itself calls an estimate" in far and "an unmarked one can still move" in far
     none = _v2()
@@ -236,6 +244,10 @@ def test_v2_card_css_never_puts_a_verdict_colour_on_this_surface():
     direction = {
         ".bf .bf-v.bf-up, .bf .bf-mv.bf-up, .bf .bf-also-m.bf-up": "color: var(--up);",
         ".bf .bf-v.bf-down, .bf .bf-mv.bf-down, .bf .bf-also-m.bf-down": "color: var(--down);",
+        # Since 2026-12-14 (owner, "go ahead with your recommendations"): the dots of the strip of
+        # every name's day move (components/briefing/day_strip.py), the direction of a price move too.
+        ".bf .ds-dot.ds-up": "color: var(--up);",
+        ".bf .ds-dot.ds-down": "color: var(--down);",
     }
     seen = set()
     for selector, body in rules:
@@ -419,7 +431,7 @@ def test_a_latched_day_renders_a_notice_with_no_price_sections():
     for gone in ("<h3>Markets</h3>", "<h3>Names that moved</h3>", "<h3>The watchlist through time</h3>"):
         assert gone not in html
     assert "<h3>Week ahead</h3>" in html and "<h3>Upcoming events</h3>" in html         # dates are not prices
-    assert 'bf-fault">Latch <b>ON</b>' in html
+    assert 'bf-fault">Price sanity check <b>TRIPPED</b>' in html
 
 
 

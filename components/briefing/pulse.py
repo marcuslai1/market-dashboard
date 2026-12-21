@@ -9,7 +9,14 @@ from __future__ import annotations
 import streamlit as st
 
 from lib.catalog import PULSE_ORDER
-from lib.formatters import _delta_class, _escape_attr, _fmt_num, _sign
+from lib.formatters import (
+    SESSION_WORDS,
+    _delta_class,
+    _escape_attr,
+    _fmt_num,
+    _sign,
+    ext_tag_html,
+)
 
 # Report key -> how the cell names it, and FX levels that need 4 decimals (1.2776).
 _DISPLAY = {"USDSGD": "USD/SGD"}
@@ -36,11 +43,11 @@ def render_pulse(benchmarks: dict) -> None:
         # Screen-reader label: the div-grid carries no table semantics, so give
         # each cell a self-describing name ("SPY S&P 500: 5,800, +0.50%").
         session = b.get("live_session")
-        ext_tag = f'<span class="ext-tag">{_escape_attr(session)}</span>' if session else ""
+        ext_tag = ext_tag_html(session)
         aria = _escape_attr(
             f"{name} {label}: {_fmt_num(price, decimals)}, "
             f"{_sign(chg)}{_fmt_num(chg, 2)}%"
-            + (f" ({session}-market)" if session else "")
+            + (f" ({SESSION_WORDS.get(session, session)})" if session else "")
         )
         cells += (
             f'<div class="pulse-cell" role="group" aria-label="{aria}">'

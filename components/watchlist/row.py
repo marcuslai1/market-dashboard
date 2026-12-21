@@ -16,16 +16,18 @@ from __future__ import annotations
 from components.watchlist.drilldown import render_drilldown_detail_html
 from components.watchlist.gauge import extension_gauge_html
 from components.watchlist.grid import cluster_of
+from lib.catalog import TICKER_NAMES
 from lib.formatters import (
     _ccy_decimals,
     _ccy_prefix,
     _delta_class,
-    _escape_attr,
     _escape_dollars,
     _fmt_num,
     _sign,
     display_ticker,
+    ext_tag_html,
 )
+from lib.logos import logo_html
 from lib.next_earnings import days_phrase, next_earnings, short_date
 
 
@@ -62,7 +64,7 @@ def earnings_cell_html(d: dict, report_date: str | None) -> str:
 def render_ticker_details_html(tk: str, d: dict, earnings_hist=None,
                                report_date: str | None = None,
                                price_hist=None, profile=None,
-                               growth_html: str = "") -> str:
+                               growth_html: str = "", bench_hist=None) -> str:
     """Build a complete <details> block: row as summary, drill-down as body.
 
     ``earnings_hist`` (optional) is passed straight through to the drill-down for
@@ -72,7 +74,8 @@ def render_ticker_details_html(tk: str, d: dict, earnings_hist=None,
     ``profile`` (optional) its Company profile drawer. ``growth_html`` (the
     experimental growth sort's line, ``components.watchlist.growth``) is an eighth
     child of the summary that spans the row under its seven cells; the default
-    order passes none.
+    order passes none. ``bench_hist`` (optional) is the history of the name's fund
+    (``price_chart.benchmark_for``), drawn under the price chart.
     """
     display_tk = _escape_dollars(display_ticker(tk))
     ccy = d.get("currency", "USD")
@@ -82,15 +85,20 @@ def render_ticker_details_html(tk: str, d: dict, earnings_hist=None,
     chg = d.get("chg_pct")
     d5 = d.get("5d_pct")
     m1 = d.get("1mo_pct")
-    # PRE/POST tag when the live overlay swapped in an extended-hours print
-    # (overlay_live sets live_session only in that case).
-    session = d.get("live_session")
-    ext_tag = f'<span class="ext-tag">{_escape_attr(session)}</span>' if session else ""
+    # PRE / POST / NIGHT tag when the live overlay swapped in a price from
+    # outside regular hours (overlay_live sets live_session only in that case).
+    ext_tag = ext_tag_html(d.get("live_session"))
 
+    # The company's short name beside the ticker (lib.catalog.TICKER_NAMES); a ticker with no
+    # name on file prints as before. The group's name stays in the markup after it: the
+    # stylesheet shows it where no group heading says it (a sales-growth order, an opened
+    # row on a phone).
+    name = TICKER_NAMES.get(tk)
+    name_html = f'<div class="tk-tick-name">{_escape_dollars(name)}</div>' if name else ""
     summary = (
         '<summary>'
         '<div class="tk-tick">'
-        f'<div class="tk-tick-id"><span class="tk-tick-tk">{display_tk}</span></div>'
+        f'<div class="tk-tick-id">{logo_html(tk, name)}<span class="tk-tick-tk">{display_tk}</span></div>{name_html}'
         f'<div class="tk-tick-cluster">{_escape_dollars(cluster_of(tk, d))}</div></div>'
         '<div class="tk-last">'
         '<div class="tk-last-px">'
@@ -107,7 +115,7 @@ def render_ticker_details_html(tk: str, d: dict, earnings_hist=None,
     )
     body = (
         '<div class="tk-drilldown">'
-        f'{render_drilldown_detail_html(tk, d, earnings_hist=earnings_hist, report_date=report_date, price_hist=price_hist, profile=profile)}'
+        f'{render_drilldown_detail_html(tk, d, earnings_hist=earnings_hist, report_date=report_date, price_hist=price_hist, profile=profile, bench_hist=bench_hist)}'
         '</div>'
     )
     # No shared ``name`` on the rows, on purpose. The layout review of 2026-11-24 (P3)

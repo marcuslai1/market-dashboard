@@ -761,7 +761,7 @@ def test_the_removal_note_names_every_file():
     """(review 5)"""
     doc = tp.__doc__
     for path in ("lib/data_loader.py", "dashboard.py", "assets/theme.css", "tests/test_trial_page.py",
-                 "tests/test_briefing_type.py"):
+                 "tests/test_logos.py"):
         assert path in doc.split("To remove the trial", 1)[1], path
 
 
@@ -770,6 +770,21 @@ def test_the_removal_note_names_every_file():
 @pytest.fixture
 def _offline(monkeypatch):
     monkeypatch.setattr(live_prices, "fetch_live_quotes", lambda: {})
+
+
+def test_an_older_loader_kept_in_memory_never_takes_the_pages_down(_offline, monkeypatch):
+    """Streamlit Cloud can re-read dashboard.py on a push and keep the old modules (2026-12-14). With a
+    lib.data_loader from before the trial page there is no second view, and the site still draws."""
+    from streamlit.testing.v1 import AppTest
+
+    import lib.data_loader as dl
+
+    monkeypatch.delattr(dl, "load_briefing_page")
+    at = AppTest.from_file(str(ROOT / "dashboard.py"), default_timeout=30)
+    at.run()
+    assert not at.exception
+    assert not [r for r in at.radio if r.key == "bf_view_choice"]
+    assert any('class="bf' in m.value for m in at.markdown)
 
 
 def _card_latest() -> dict:

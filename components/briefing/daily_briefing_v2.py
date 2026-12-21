@@ -42,6 +42,7 @@ import datetime as _dt
 import math
 import re
 
+from components.briefing.day_strip import day_strip_html
 from components.briefing.sections import _txt
 from components.earnings_chart import (
     block_html,
@@ -51,8 +52,10 @@ from components.earnings_chart import (
     revenue_chart_html,
     revenue_currency,
 )
+from components.watchlist.price_chart import adjusted_by_date, series_until
 from lib.cards import card_container
 from lib.formatters import _escape_attr
+from lib.logos import logo_html
 
 _MARKET_ORDER = ("US", "SGX", "KRX", "Europe")
 _MARKET_LABEL = {"US": "US", "SGX": "Singapore", "KRX": "Korea", "Europe": "Europe"}
@@ -146,6 +149,10 @@ def _outlet(src: dict) -> str:
 
 
 def _chips(idx, sources: list) -> str:
+    """An item's sources as one quiet line under its text: "Sources  AP 3 Dec · Yahoo 2 Dec",
+    each outlet a link. They were boxed chips set in the last line of the paragraph (30 on
+    the card of 4 Dec 2026, five after one item), which broke up the text and read as the
+    last sentence's own (look pass 2026-12-04). Every source is still one tap away."""
     out = ""
     for i in idx or []:
         if not isinstance(i, int) or not 0 <= i < len(sources):
@@ -157,7 +164,49 @@ def _chips(idx, sources: list) -> str:
         date = f' <sup>{_txt(_date(s["date"], "%-d %b"))}</sup>' if s.get("date") else ""
         out += (f'<a class="bf-src" href="{_escape_attr(url)}" target="_blank" rel="noopener noreferrer">'
                 f'{_txt(_outlet(s))}{date}</a>')
-    return out
+    if not out:
+        return ""
+    label = "Sources" if out.count("<a ") > 1 else "Source"
+    return f'<span class="bf-srcl"><span class="bf-srcl-l">{label}</span>{out}</span>'
+
+
+#: A first sentence up to this many characters is set as the paragraph's lead (about three
+#: lines of a phone, two of a PC column).
+_LEAD_MAX = 200
+
+
+def _lead(text) -> str:
+    """A paragraph with its first sentence marked (``bf-lead``, set in the brighter ink).
+    Used for the Tonight paragraph only, which has no headline of its own. It was tried on
+    the text under each What-matters headline and taken out the same day (outside review of
+    the build, 2026-12-04): on that day's card one item's first sentence was a note on how
+    the names are counted, set brighter than the news in the sentence after it, and
+    another's was too long to mark, so the three items looked unlike each other. Those
+    paragraphs are not written lead-first, and their headline already is the lead.
+    Nothing is cut, moved or folded. A paragraph of one sentence carries no mark, and neither does one
+    whose first sentence is longer than ``_LEAD_MAX`` characters: on the 4 Dec 2026 card one
+    opened with a sentence of about 330, six bright lines of a PC column, which is not a lead."""
+    parts = _sentences(text)
+    if len(parts) < 2 or len(parts[0]) > _LEAD_MAX:
+        return _txt(" ".join(parts))
+    return f'<span class="bf-lead">{_txt(parts[0])}</span> {_txt(" ".join(parts[1:]))}'
+
+
+#: The pinned strip of section links (phone and tablet): the label, and the section it jumps to.
+#: Each label is a word of its section's own heading ("What matters", "Names that moved",
+#: "Upcoming events"): "Today" stood beside the masthead's "Today" chip and "Later" is the
+#: name of a block inside Upcoming events (outside review of the build).
+_JUMP = (("Matters", "today"), ("Markets", "markets"), ("Movers", "movers"), ("Week", "week"),
+         ("Earnings", "earnings"), ("Upcoming", "later"))
+
+
+def _jump(body: str) -> str:
+    """Links to the card's sections that are on it today, as one row that stays pinned at
+    the top of the window while the card scrolls (the stylesheet shows it below 1220px,
+    where the card is one column: 20 phone screens on 4 Dec 2026, with the coming dates
+    starting almost ten screens down). Plain links to anchors, no script."""
+    links = "".join(f'<a href="#sec-{a}">{_txt(label)}</a>' for label, a in _JUMP if f'id="sec-{a}"' in body)
+    return f'<nav class="bf-jump" aria-label="Sections of the briefing">{links}</nav>' if links.count("<a ") > 2 else ""
 
 
 #: Words that end in a full stop without ending a sentence ("3:30 p.m. Central", "Sec. 232",
@@ -234,8 +283,167 @@ def _points(text, cls: str) -> str:
     return f'<ul class="{cls} bf-pts">' + "".join(f"<li>{_txt(x)}</li>" for x in parts) + "</ul>"
 
 
+#: The Markets rows a line of the markets note can be about, by the names a record gives them, each
+#: with the tile it belongs to: the nine the `/briefing` skill fixes (step 5, "What the card's notes
+#: leave out", rule 1: a line "starts with the row's name and a colon"), "US crude" (used for oil in
+#: a 24 Nov record written under that rule), the tiles' codes and a few plain variants. Each name is
+#: read in lower case after ``_row_name`` tidies it ("The", "U.S.", "Nasdaq-100", a dash, a closing
+#: "funds", a code in brackets). A lead not listed here ("RSI", "High-yield spread", "Singapore
+#: inflation") is one of the note's other points, so a new row name the writer uses draws as an
+#: other point, as the whole note did before.
+_ROW_NAMES = {
+    "s&p 500 fund": "SPY", "s&p 500": "SPY", "spy": "SPY",
+    "nasdaq 100 fund": "QQQ", "nasdaq 100": "QQQ", "qqq": "QQQ",
+    "chip fund": "SOXX", "soxx": "SOXX",
+    "vix": "VIX",
+    "10-year yield": "US10Y", "us 10-year yield": "US10Y", "10-year treasury yield": "US10Y",
+    "us 10-year treasury yield": "US10Y", "us 10-year": "US10Y", "10-year": "US10Y", "us10y": "US10Y",
+    "dollar index": "DXY", "us dollar index": "DXY", "us dollar": "DXY", "dxy": "DXY",
+    "usd/sgd": "USDSGD", "usdsgd": "USDSGD",
+    "oil": "WTI", "us crude": "WTI", "crude oil": "WTI", "crude": "WTI", "wti crude": "WTI", "wti": "WTI",
+    "gold": "Gold",
+}
+#: The words before a point's first colon, followed by a space ("3:30 p.m." is not a lead). Long
+#: enough for a lead that names every row.
+_ROW_HEAD = re.compile(r"([^:]{1,160}):\s+(?=\S)")
+#: Names in one lead: "Nasdaq 100 fund and Chip fund", "S&P 500 fund, Nasdaq 100 fund(,) and Chip
+#: fund", "S&P 500 fund & Nasdaq 100 fund" (an "&" with a space each side: "S&P" has none).
+_NAME_SPLIT = re.compile(r"\s*,\s*(?:(?:and|&)\s+)?|\s+and\s+|\s+&\s+", re.IGNORECASE)
+#: A line that ends a sentence (its last mark, before any closing quote or bracket).
+_ENDS = re.compile(r"""[.!?]["'”’)\]]*$""")
+#: A line that opens with a short lead of its own ("RSI: ...", "High-yield spread: ...").
+_LEAD = re.compile(r"[^:]{1,40}:\s+\S")
+
+
+def _row_name(name: str, shared: bool = False) -> str:
+    """One name of a lead, tidied for ``_ROW_NAMES``. A code in closing brackets is dropped only
+    when it names the same row ("Dollar index (DXY)"), so "Oil (Brent)" or "10-year yield (Japan)"
+    stays a name no row has; "funds" reads as "fund" only in a lead that names several rows
+    ("Nasdaq 100 and chip funds"), so "Chip funds: investors pulled ..." is not the chip fund's row
+    (outside review of the fixes, 2026-12-17)."""
+    name = re.sub(r"[‐-―−]", "-", name.strip().lower())           # any dash is a hyphen
+    name = re.sub(r"^the\s+", "", name)
+    name = re.sub(r"\bu\.s\.(?=\s|$)", "us", name)                # "u.s. crude"
+    name = name.replace("nasdaq-100", "nasdaq 100")
+    if shared:
+        name = re.sub(r"\bfunds$", "fund", name)
+    m = re.match(r"(.+?)\s*\(([^()]+)\)$", name)
+    if m and _ROW_NAMES.get(m.group(1)) and _ROW_NAMES.get(m.group(1)) == _ROW_NAMES.get(m.group(2).strip()):
+        name = m.group(1)
+    return name
+
+
+def _row_lead(point: str):
+    """``(lead, rest, rows)`` when ``point`` opens with the names of Markets rows and a colon,
+    else ``None``. ``lead`` is the names as written, ``rest`` the text after the colon, ``rows``
+    the set of tiles the lead names. Markdown bold is dropped first, as ``_txt`` drops it from
+    everything it prints ("**Dollar index:** ...")."""
+    point = point.replace("**", "")
+    m = _ROW_HEAD.match(point)
+    if not m:
+        return None
+    parts = _NAME_SPLIT.split(m.group(1))
+    names = [_row_name(n, len(parts) > 1) for n in parts]
+    if not names or not all(n in _ROW_NAMES for n in names):
+        return None
+    return m.group(1).strip(), point[m.end():], {_ROW_NAMES[n] for n in names}
+
+
+def _ends_sentence(line: str) -> bool:
+    """Whether ``line`` ends a sentence: a full stop that closes an abbreviation ("U.S.", "p.m.")
+    does not (``_NOT_AN_END``)."""
+    return bool(_ENDS.search(line)) and not _NOT_AN_END.search(re.sub(r"""["'”’)\]]+$""", "", line))
+
+
+def _note_points(text) -> list:
+    """The markets note's points: one a line, as the writer is told to set them, so a note of one
+    line is one point however many sentences it has ("Dollar index: Reuters says ... It says ...").
+
+    Two repairs, both for a slip of the writer's (none in the records logged to 17 Dec 2026):
+    a line that opens with no lead of its own, after a line that ends no sentence, is the same
+    sentence broken by a stray line break and is joined back to it; and a later sentence of any line
+    that itself opens with a row's name and a colon starts a point of its own (two points left on
+    one line). A line that misses its full stop stays a point when the next line opens with a lead.
+    Reading such a note by its sentences instead (as ``_points`` does when a line ends no
+    sentence) put the next line's reason, or the note's other points, inside the row line before
+    it (two outside checks of the first build, 2026-12-17)."""
+    lines: list = []
+    for line in str(text or "").splitlines():
+        line = " ".join(line.split())
+        if not line:
+            continue
+        if lines and not _ends_sentence(lines[-1]) and not (_row_lead(line) or _LEAD.match(line)):
+            lines[-1] += " " + line
+        else:
+            lines.append(line)
+    out: list = []
+    for line in lines:
+        parts = _sentences(line) or [line]
+        out.append(parts[0])
+        for s in parts[1:]:
+            if _row_lead(s):
+                out.append(s)
+            else:
+                out[-1] += " " + s
+    return out
+
+
+def _tape_note(text) -> tuple:
+    """The markets note as two pieces: the lines that say why a Markets row moved, and the rest.
+
+    Owner, 2026-12-17, on the reason lines (MarketReport docs/evals/briefing-market-reasons-review.md,
+    section 5): "I think the lines definitely makes sense, but its not highlighted in a way that i
+    knew that was the reasoning line for me to read". They sat in one plain list with the note's
+    other points (the RSI count, the high-yield spread, a release). A line that opens with a row's
+    name and a colon (``_row_lead``) now goes in a box headed "Reported reasons", its lead in bold;
+    a sentence that says no cause was reported is set like the movers' "No reported cause found"
+    (``bf-rsn-none``). The other points follow the box as the list they were. The words and their
+    order within each piece are the writer's.
+
+    The heading is a fixed noun (outside review of the build, 2026-12-17): "Why it moved" was false
+    over a line that found no cause, and on a phone its "it" sat under the last tile (gold on
+    17 Dec) while the line below was about the dollar.
+
+    A note with no such line (every record before 25 Nov 2026, when the skill fixed the form) is set
+    by ``_points`` as before, and comes back as ``("", <that>)``; ``_tape`` keeps it where it was."""
+    points = _note_points(text)
+    leads = [_row_lead(p) for p in points]
+    if not any(leads):
+        return "", _points(text, "bf-cap")
+    why, other = "", ""
+    for p, lead in zip(points, leads, strict=True):
+        if not lead:
+            other += f"<li>{_txt(p)}</li>"
+            continue
+        names, rest, _tiles = lead
+        why += f"<li><b>{_txt(names)}:</b> {_no_cause(rest)}</li>"
+    return (f'<div class="bf-rsn"><b class="bf-rsn-h">Reported reasons</b><ul>{why}</ul></div>',
+            f'<ul class="bf-cap bf-pts">{other}</ul>' if other else "")
+
+
+#: A row line's first sentence that says, and only says, that no cause was reported or found: "no
+#: reported cause found.", "no reported cause of its own found.", "No cause reported.", "no clear
+#: reported reason found.", "no reported cause was found." A sentence that goes on to give a cause
+#: ("no single cause stood out; Reuters cites ...") does not match (outside review of the fixes).
+_NO_CAUSE = re.compile(r"no(?:\s+(?!(?:was|were|is|are)\b)[\w-]+){0,2}?\s+(?:cause|reason)s?(?:\s+of\s+its\s+own)?"
+                       r"(?:\s+(?:was|were|has\s+been|have\s+been))?\s+(?:reported|found|cited|given)\.?$",
+                       re.IGNORECASE)
+
+
+def _no_cause(rest: str) -> str:
+    """A row line's text, with its first sentence set as a "no reported cause" when it says so. Only
+    that sentence: what follows it ("Reuters' report on Monday's rally says only that the index
+    'plunged'.") is read at the line's own ink (outside review of the build: the whole line in grey
+    italics was three lines of it on a phone)."""
+    first, *more = _sentences(rest) or [rest]
+    if not _NO_CAUSE.match(first):
+        return _txt(rest)
+    tail = f" {_txt(' '.join(more))}" if more else ""
+    return f'<span class="bf-rsn-none">{_txt(first)}</span>{tail}'
+
+
 def _sec(title: str, body: str, aside: str = "", cls: str = "", prov="", kind: str = "",
-         prov_title: str = "") -> str:
+         prov_title: str = "", anchor: str = "") -> str:
     """One card section. ``kind`` tags a section that holds one kind of item (its heading
     marker takes that kind's hue); mixed sections leave it empty and stay ink. ``prov`` (the
     small source note under the section) is a sentence, or a list of ``(lead, text)`` rows
@@ -255,6 +463,8 @@ def _sec(title: str, body: str, aside: str = "", cls: str = "", prov="", kind: s
     else:
         prov_html = f'<p class="bf-prov">{_txt(prov)}</p>' if prov else ""
     kind_attr = f' data-kind="{_escape_attr(kind)}"' if kind else ""
+    if anchor:
+        kind_attr += f' id="sec-{_escape_attr(anchor)}"'
     return (f'<section class="bf-sec {cls}"{kind_attr}><div class="bf-sh"><h3>{_txt(title)}</h3>{aside_html}</div>'
             f'{body}{prov_html}</section>')
 
@@ -305,8 +515,32 @@ def _masthead(latest: dict, state: str, when: str) -> str:
             f'{asof}{nxt}</section>')
 
 
+#: Where a top-block item's headline claim comes from (MarketReport spec 2026-12-16-briefing-news-sourcing.md,
+#: R4; the writer's rules are its .claude/skills/briefing/sourcing.md). The word says where a claim comes from,
+#: never whether it is true, so it takes no colour (colour is a claim); a `data` item, which rests on the day's
+#: own figures, carries none. A record without `basis` (every briefing before the rule) draws as before.
+_BASIS_LABEL = {"official": "Official", "reported": "Reported", "unconfirmed": "Unconfirmed"}
+_BASIS_KEY = "Official, Reported and Unconfirmed say where a claim comes from, not whether it is true."
+
+
+def _basis(it: dict) -> tuple:
+    """(the word before the headline, the response line under an unconfirmed item), each "" when absent."""
+    b = it.get("basis") if isinstance(it.get("basis"), dict) else {}
+    tier = b.get("tier")
+    label = _BASIS_LABEL.get(tier)
+    if not label:
+        return "", ""
+    word = f'<span class="bf-basis" data-tier="{tier}">{label}</span>'
+    resp = str(b.get("response") or "").strip() if tier == "unconfirmed" else ""
+    return word, (f'<span class="bf-resp">Response: {_txt(resp)}</span>' if resp else "")
+
+
+def _basis_key(any_word: bool) -> str:
+    return f'<p class="bf-basis-key">{_BASIS_KEY}</p>' if any_word else ""
+
+
 def _what_matters(latest: dict, sources: list) -> str:
-    items = ""
+    items, any_word = "", False
     for it in latest.get("what_matters") or []:
         if isinstance(it, str):
             it = {"head": it}
@@ -317,22 +551,28 @@ def _what_matters(latest: dict, sources: list) -> str:
         note = f'<small>{_txt(it.get("tag_note"))}</small>' if it.get("tag_note") else ""
         det = it.get("detail") or ""
         chips = _chips(it.get("src"), sources)
-        det_html = f'<span class="bf-det">{_txt(det)} {chips}</span>' if det or chips else ""
+        word, resp = _basis(it)
+        any_word = any_word or bool(word)
+        det_html = (f'<span class="bf-det">{_txt(det)} {resp}{chips}</span>' if det or chips or resp else "")
         items += (f'<li data-kind="{_escape_attr(kind)}"><span class="bf-tag">{_txt(tag)}{note}</span>'
-                  f'<span class="bf-head">{_txt(it["head"])}</span>{det_html}</li>')
-    return _sec("What matters", f'<ul class="bf-wm">{items}</ul>' if items else "")
+                  f'<span class="bf-head">{word}{_txt(it["head"])}</span>{det_html}</li>')
+    body = f'<ul class="bf-wm">{items}</ul>{_basis_key(any_word)}' if items else ""
+    return _sec("What matters", body, anchor="today")
 
 
 def _after(latest: dict, sources: list) -> str:
-    rows = ""
+    rows, any_word = "", False
     for it in latest.get("after_data") or []:
         if not isinstance(it, dict) or not it.get("text"):
             continue
+        word, resp = _basis(it)
+        any_word = any_word or bool(word)
         lead = f'<b>{_txt(it["lead"])}</b> ' if it.get("lead") else ""
-        rows += f'<li>{lead}{_txt(it["text"])} {_chips(it.get("src"), sources)}</li>'
+        rows += f'<li>{word}{lead}{_txt(it["text"])} {resp}{_chips(it.get("src"), sources)}</li>'
     if not rows:
         return ""
-    return _sec("After the data", f'<div class="bf-box"><ul>{rows}</ul></div>', "since the US close",
+    return _sec("After the data", f'<div class="bf-box"><ul>{rows}</ul></div>{_basis_key(any_word)}',
+                "since the US close",
                 cls="bf-after", kind="after", prov="Not in the US prices below. Later sessions (SGX, KRX) may already include it.")
 
 
@@ -350,8 +590,50 @@ def _mark(m) -> str:
     return f'<span class="bf-s bf-mark">{_txt(text[:1].upper() + text[1:])}</span>'
 
 
-def _tape(latest: dict, nums: dict, sources: list | None = None) -> str:
+#: Markets tiles that get a small line, and the key of their history in ``load_price_history``.
+#: Only where the stored history is the same price the tile states: on 2026-12-14 these five
+#: matched on every stored report (188 to 197 each). For oil, gold and the dollar index the stored
+#: price differs from the tile's on many reports (oil 45 of 199, 13 of the last 15; gold 40 and 10;
+#: the dollar 25 and 5; 77.99 against 77.20 for oil that day: the tile uses the settled daily
+#: price), so a line could end away from the tile's figure. USD/SGD matches but is stored to two
+#: decimals from 30 Sep only, so its line would be steps. Those four get none.
+_SPARK = {"SPY": "SPY", "QQQ": "QQQ", "SOXX": "SOXX", "VIX": "_VIX", "US10Y": "_TNX"}
+_SPARK_N = 60          # reports, about three months
+_SPARK_FLOOR = 0.02    # the line's height spans at least 2% of the level, so a quiet series stays flat
+
+
+def _spark(rows, data_date: str, figure=None, index: bool = False) -> str:
+    """A tile's small line: its last ``_SPARK_N`` stored prices up to the card's day, or ``""``
+    when the history does not reach that day, holds fewer than ``_SPARK_N`` reports, or ends more
+    than 0.5% away from the tile's own ``figure`` (a line must end where the tile does). A fund's
+    share split (SOXX's, 6 Nov 2026) is taken out over the whole history first; an index
+    (``index``: the VIX, the 10-year yield) cannot split and is drawn as stored."""
+    pts = series_until(rows, data_date)
+    if len(pts) < _SPARK_N or pts[-1]["date"] != data_date:
+        return ""
+    last = pts[-1]["price"]
+    want = _num(figure)
+    if want is None or not want or abs(last / want - 1) > 0.005:
+        return ""
+    if index:
+        vals = [r["price"] for r in pts][-_SPARK_N:]
+    else:
+        adj = adjusted_by_date(rows)
+        vals = [adj[r["date"]] for r in pts][-_SPARK_N:]
+    lo, hi = min(vals), max(vals)
+    span = max(hi - lo, abs(sum(vals) / len(vals)) * _SPARK_FLOOR) or 1.0
+    mid = (hi + lo) / 2
+    lo = mid - span / 2
+    n = len(vals)
+    line = " ".join(f"{i / (n - 1) * 100:.1f},{(1 - (v - lo) / span) * 26 + 2:.1f}" for i, v in enumerate(vals))
+    return (f'<svg class="bf-spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">'
+            f'<polyline points="{line}" vector-effect="non-scaling-stroke"/></svg>')
+
+
+def _tape(latest: dict, nums: dict, sources: list | None = None, history: dict | None = None) -> str:
     tiles = ""
+    data_date = str(latest.get("data_date") or "")[:10]
+    drawn = 0
     for r in nums.get("tape") or []:
         name = r.get("name", "")
         price = _num(r.get("price"))
@@ -372,12 +654,20 @@ def _tape(latest: dict, nums: dict, sources: list | None = None) -> str:
             f'5d {_signed(r.get("5d_pct"), 1)}'] + (
             [f'1mo {_signed(r.get("mo_pct"), 1)}'] if _num(r.get("mo_pct")) is not None else [])
         sub = " · ".join(f'<span class="bf-nw">{p}</span>' for p in parts)
+        figure = level if level is not None else price
+        spark = (_spark((history or {}).get(_SPARK[name]), data_date, figure, _SPARK[name].startswith("_"))
+                 if name in _SPARK and data_date else "")
+        drawn += bool(spark)
         tiles += (f'<div class="bf-tile"><span class="bf-n">{_txt(_BENCH_LABEL.get(name, name))}</span>'
                   f'<span class="bf-v{moved}">{val}</span><span class="bf-s">{sub}</span>'
-                  f'{_mark(r.get("mark"))}</div>')
+                  f'{_mark(r.get("mark"))}{spark}</div>')
     if not tiles:
         return ""
-    note = _points(latest.get("tape_note"), "bf-cap")
+    # The reason lines first, then the VIX note (also about one row), then the note's other points.
+    # A note with no reason line keeps its place before the VIX note, as it was drawn until 2026-12-17.
+    note, rest = _tape_note(latest.get("tape_note"))
+    if not note:
+        note, rest = rest, ""
     vix = latest.get("vix_note")
     if isinstance(vix, dict) and str(vix.get("text") or "").strip():
         # The writer's short note, only on a day a report says something about the VIX itself (its own
@@ -385,6 +675,7 @@ def _tape(latest: dict, nums: dict, sources: list | None = None) -> str:
         # S&P 500 fund moved 2 x usual, opened with what the VIX is and repeated the tile.
         note += (f'<div class="bf-vix"><b>The VIX</b><p>{_txt(vix["text"])} '
                  f'{_chips(vix.get("src"), sources or [])}</p></div>')
+    note += rest
     last = (nums.get("health") or {}).get("last_us_session")
     # "Markets", not "The tape" (owner 2026-09-29: trader shorthand a reader should not need).
     aside = "stocks, rates, dollar, oil, gold" + (f" · US close {_date(last)}" if last else "")
@@ -393,8 +684,13 @@ def _tape(latest: dict, nums: dict, sources: list | None = None) -> str:
     marked = any(isinstance(r.get("mark"), dict) for r in nums.get("tape") or [])
     prov = "Numbers: morning report" + (
         ". “Highest” / “lowest” compares the level with this site’s own earlier daily reports, not with all "
-        "history." if marked else "")
-    return _sec("Markets", f'<div class="bf-tape">{tiles}</div>{note}', aside, prov=prov, kind="price")
+        "history." if marked else "") + (
+        f"{'' if marked else '.'} The small line in a tile: its price or level over the last {_SPARK_N} morning "
+        "reports. Oil, gold, the dollar index and USD/SGD never carry one (Terminology, “Briefing: Strip and "
+        "Tile Lines”, says why)."
+        if drawn else "")
+    return _sec("Markets", f'<div class="bf-tape">{tiles}</div>{note}', aside, prov=prov, kind="price",
+                anchor="markets")
 
 
 def _why_key(text) -> str:
@@ -429,7 +725,9 @@ def _shared(items: list) -> list:
     return out
 
 
-def _movers(latest: dict, nums: dict, sources: list) -> str:
+def _movers(latest: dict, nums: dict, sources: list, watchlist: dict | None = None) -> str:
+    # Every name's day move on one scale, above the few the table names (day_strip.py).
+    strip = day_strip_html(watchlist) if watchlist else ""
     mv = nums.get("movers") or {}
     groups: dict = {}
     for it in latest.get("movers") or []:
@@ -456,11 +754,12 @@ def _movers(latest: dict, nums: dict, sources: list) -> str:
                 n = mv.get(it["key"]) or {}
                 size = _txt(it["size_note"]) if it.get("size_note") else (
                     f'{_x(n.get("x_usual"))} usual' if _num(n.get("x_usual")) is not None else "")
-                vol = f' · vol {_vol(n)}' if _num(n.get("vol_ratio")) is not None else ""
-                cells = (f'<td class="bf-nm"><b>{_txt(n.get("name") or it["key"])}</b>'
+                vol = f'vol {_vol(n)}' if _num(n.get("vol_ratio")) is not None else ""
+                cells = (f'<td class="bf-nm"><b>{logo_html(it["key"], n.get("name"))}{_txt(n.get("name") or it["key"])}</b>'
                          f'<span>{_txt(it["key"].split("_")[0])}</span></td>'
                          f'<td class="bf-mv{_dir(n.get("chg_pct"))}">{_signed(n.get("chg_pct"))}'
-                         f'<small>{size}{vol}</small></td>')
+                         # joined, not run together: with no size the line began " · vol"
+                         f'<small>{" · ".join(x for x in (size, vol) if x)}</small></td>')
                 if len(items) == 1:
                     rows += f'<tr>{cells}<td class="{cls}">{inner}</td></tr>'
                     continue
@@ -473,10 +772,10 @@ def _movers(latest: dict, nums: dict, sources: list) -> str:
                 rows += f'<tr class="bf-sh-row{place}">{cells}{span}</tr>'
             if len(items) > 1:
                 rows += f'<tr class="bf-sh-why"><td class="{cls}" colspan="3">{inner}</td></tr>'
-    if not rows:
+    if not rows and not strip:
         return ""
-    table = (f'<table class="bf-movers"><thead><tr><th scope="col">Name</th><th scope="col">Move</th>'
-             f'<th scope="col">Why</th></tr></thead><tbody>{rows}</tbody></table>')
+    table = strip + (f'<table class="bf-movers"><thead><tr><th scope="col">Name</th><th scope="col">Move</th>'
+                     f'<th scope="col">Why</th></tr></thead><tbody>{rows}</tbody></table>' if rows else "")
     also = [a for a in nums.get("also_moved") or [] if isinstance(a, dict)]
     if also:
         # One row a name (name, move, size against its usual day, volume). It was one
@@ -491,9 +790,9 @@ def _movers(latest: dict, nums: dict, sources: list) -> str:
             name = str(a.get("name") or a.get("key") or "")
             tick = str(a.get("key") or "").split("_")[0]
             twice = name and shown.count(name) > 1 and tick and tick != name
-            return _txt(name) + (f' <small>{_txt(tick)}</small>' if twice else "")
+            return logo_html(a.get("key"), name) + _txt(name) + (f' <small>{_txt(tick)}</small>' if twice else "")
 
-        rows = "".join(
+        also_rows = "".join(
             f'<li><span class="bf-also-n">{also_name(a)}</span>'
             f'<span class="bf-also-m{_dir(a.get("chg_pct"))}">{_signed(a.get("chg_pct"))}</span>'
             f'<span class="bf-also-x">' + " · ".join(
@@ -502,16 +801,17 @@ def _movers(latest: dict, nums: dict, sources: list) -> str:
             for a in also)
         if len(also) > _ALSO_OPEN:
             table += (f'<details class="bf-also"><summary><b>Also moved, not looked up:</b> {len(also)} names'
-                      f'</summary><ul>{rows}</ul></details>')
+                      f'</summary><ul>{also_rows}</ul></details>')
         else:
-            table += f'<div class="bf-also"><b>Also moved, not looked up:</b><ul>{rows}</ul></div>'
-    return _sec("Names that moved", table, "grouped by when the price was taken", kind="price",
+            table += f'<div class="bf-also"><b>Also moved, not looked up:</b><ul>{also_rows}</ul></div>'
+    aside = ("table grouped by when the price was taken" if strip else "grouped by when the price was taken") if rows else ""
+    return _sec("Names that moved", table, aside, kind="price", anchor="movers",
                 # "Moves of 2x or more are always looked up" stood here until 2026-11-25, under fifteen
                 # names at 2.2x to 4.0x that nobody had looked up (outside review of the build).
-                prov="× usual = the move divided by the name's typical daily swing (one standard deviation "
-                     "over recent reports). The largest moves are looked up, a few each day; other names "
-                     "that moved 2× usual or more, or 5% or more, are listed without a reason. Prices: "
-                     "morning report.")
+                prov=("× usual = the move divided by the name's typical daily swing (one standard deviation "
+                      "over recent reports). The largest moves are looked up, a few each day; other names "
+                      "that moved 2× usual or more, or 5% or more, are listed without a reason. Prices: "
+                      "morning report.") if rows or also else "Prices: morning report.")
 
 
 def _week(latest: dict) -> str:
@@ -523,13 +823,23 @@ def _week(latest: dict) -> str:
     cols = ""
     if latest.get("tonight") or today in days:
         evs = "".join(_event(c) for c in days.pop(today, []))
-        quiet = f'<div class="bf-quiet">{_txt(latest["tonight"])}</div>' if latest.get("tonight") else ""
+        quiet = f'<div class="bf-quiet">{_lead(latest["tonight"])}</div>' if latest.get("tonight") else ""
         cols += (f'<div class="bf-day bf-today"><div class="bf-dh">Tonight<b>{_txt(_date(today))}</b></div>'
                  f'{quiet}{evs}</div>')
     for day, evs in days.items():
         cols += (f'<div class="bf-day"><div class="bf-dh">{_txt(_date(day, "%a"))}'
                  f'<b>{_txt(_date(day, "%-d %b"))}</b></div>{"".join(_event(c) for c in evs)}</div>')
-    body = f'<div class="bf-wk">{cols}</div>' if cols else ""
+    # The key names what each kind holds on the card, not what the kind was first made for
+    # (owner 2026-12-03: "make it clearer whats an event and whats a news"). On that day's
+    # card 15 of 23 rows were kind "event" and 4 of them named a conference or a keynote;
+    # the rest were a Senate hearing and company, court and filing dates. Three of the 7
+    # "macro" rows were policy dates (a tariff's start, a comment deadline, the Fed's rate
+    # decision), not data releases. It sits above the rows it explains since 2026-12-04
+    # (it was under the last of them, up to four phone screens below the first coloured mark).
+    key = ('<div class="bf-key"><span data-kind="macro">Economy &amp; policy</span>'
+           '<span data-kind="earnings">Earnings</span>'
+           '<span data-kind="event">Company &amp; other dates</span></div>')
+    body = f'{key}<div class="bf-wk">{cols}</div>' if cols else ""
     rchk = [r for r in latest.get("rechecks") or [] if isinstance(r, dict) and r.get("items")]
     if rchk:
         n = sum(len(r["items"]) for r in rchk)
@@ -540,18 +850,26 @@ def _week(latest: dict) -> str:
             + '</span></li>' for r in rchk)
         body += (f'<details class="bf-rchk"><summary><b>Catalyst rechecks due:</b> {n} item{"s" if n != 1 else ""} '
                  f'across {len(rchk)} date{"s" if len(rchk) != 1 else ""}</summary><ul>{li}</ul></details>')
-    if body:
-        body += ('<div class="bf-key"><span data-kind="macro">Macro release</span>'
-                 '<span data-kind="earnings">Earnings</span><span data-kind="event">Conference</span></div>')
-    return _sec("Week ahead", body, "all times SGT", cls="bf-cal",
+    if body and not cols:
+        body = key + body
+    return _sec("Week ahead", body, "all times SGT", cls="bf-cal", anchor="week",
                 prov="Calendar: morning report · Rechecks: catalysts.json")
 
 
 def _event(c: dict) -> str:
     hi = " bf-hi" if c.get("impact") == "high" else ""
+    # A row whose text says its time is not announced carries a stand-in clock in the data
+    # (the usual release time, or the hour it is due by). "Next" has shown a dash for such a
+    # row on a phone since 2026-11-24 while this block printed "00:00", "05:00" or "23:00"
+    # beside the words "time not announced" (outside review, 2026-12-04). The row keeps its
+    # place in the day's order; only the clock is not printed.
+    if _NO_TIME.search(str(c.get("what") or "")):
+        when = f'<time datetime="{_escape_attr(c["sgt"][:10])}" aria-label="time not announced">—</time>'
+        hi += " bf-notime"
+    else:
+        when = f'<time datetime="{_escape_attr(c["sgt"])}+08:00">{_txt(_hm(c["sgt"]))}</time>'
     return (f'<div class="bf-ev{hi}" data-kind="{_escape_attr(c.get("kind"))}">'
-            f'<time datetime="{_escape_attr(c["sgt"])}+08:00">{_txt(_hm(c["sgt"]))}</time>'
-            f'<span>{_txt(c.get("what"))}</span></div>')
+            f'{when}<span>{_txt(c.get("what"))}</span></div>')
 
 
 def _range_bar(fig: dict, label: str, unit: str, nd: int) -> str:
@@ -628,9 +946,16 @@ def _detail_charts(key: str, rev: dict, eps: dict, earnings: dict) -> str:
     company = _b(rev, "guide_low", "guide_high") if revenue_currency(key) == "US$" else None
     whisker = _b(rev, "range_low", "range_high") if revenue_currency(key) == "US$" else None
     eps_co = (_num(eps.get("guide_low")), _num(eps.get("guide_high")))
-    charts = (revenue_chart_html(s, revenue_currency(key), company=company, whisker=whisker)
-              + eps_chart_html(s, eps_currency(key), company=eps_co if None not in eps_co else None))
-    return block_html(charts, company=bool(company))
+    rev_chart = revenue_chart_html(s, revenue_currency(key), company=company, whisker=whisker)
+    eps_chart = eps_chart_html(s, eps_currency(key), company=eps_co if None not in eps_co else None)
+    if rev_chart and eps_chart:
+        # Revenue open, earnings per share behind a tap: the two charts with their small
+        # tables made one company's card about 1,200px on a phone (look pass 2026-12-04).
+        return (block_html(rev_chart, company=bool(company))
+                + '<details class="bf-more"><summary>Earnings per share by quarter</summary>'
+                # no second key: the one over the revenue chart is a few lines above it
+                + f'<div class="ec-block">{eps_chart}</div></details>')
+    return block_html(rev_chart + eps_chart, company=bool(company))
 
 
 def _week_grid(latest: dict, nums: dict, earnings: dict, skip: set) -> str:
@@ -660,7 +985,7 @@ def _week_grid(latest: dict, nums: dict, earnings: dict, skip: set) -> str:
     cells = ""
     for when, key in sorted(rows):
         chart = revenue_chart_html(quarter_series(earnings[key]), revenue_currency(key), mini=True)
-        cells += (f'<div class="bf-eg"><div class="bf-eg-h"><b>{_txt(names.get(key, key))}</b>'
+        cells += (f'<div class="bf-eg"><div class="bf-eg-h"><b>{logo_html(key, names.get(key))}{_txt(names.get(key, key))}</b>'
                   f'<time datetime="{when.isoformat()}">{_txt(_date(when.isoformat()))}</time></div>'
                   f'{chart or "<p class=ec-note>Not enough reported quarters on file.</p>"}</div>')
     if not cells:
@@ -689,7 +1014,7 @@ def _earnings(latest: dict, nums: dict, sources: list, earnings: dict | None = N
         bars = charts or (_range_bar(rev, "Revenue", "US$ billions", 1)
                           + _range_bar(eps, "Earnings per share", "US$", 2))
         body += (f'<div class="bf-ec"><div class="bf-ec-top"><div class="bf-ec-name">'
-                 f'{_txt(names.get(e["key"], e["key"]))}{period}</div>'
+                 f'{logo_html(e["key"], names.get(e["key"]))}{_txt(names.get(e["key"], e["key"]))}{period}</div>'
                  f'<div class="bf-ec-when"><b><time datetime="{_escape_attr(sgt)}+08:00">'
                  f'{_txt(_date(sgt))} · {_txt(_hm(sgt))} SGT</time></b>{when_note}</div></div>'
                  f'{_figures(rev)}{bars}{facts}</div>')
@@ -697,14 +1022,14 @@ def _earnings(latest: dict, nums: dict, sources: list, earnings: dict | None = N
     out = [e for e in earn.get("out") or [] if isinstance(e, dict) and e.get("text")]
     if out:
         body += '<ul class="bf-out">' + "".join(
-            f'<li><b>{_txt(names.get(e.get("key"), e.get("key")))}</b> {_txt(e["text"])} '
+            f'<li><b>{logo_html(e.get("key"), names.get(e.get("key")))}{_txt(names.get(e.get("key"), e.get("key")))}</b> {_txt(e["text"])} '
             f'{_chips(e.get("src"), sources)}</li>' for e in out) + "</ul>"
     elif body:
         body += '<p class="bf-cap">Reported since the last run: none.</p>'
     if not body and not earn.get("note"):
         return ""
     return _sec("Earnings", body or '<p class="bf-cap">None reported and none due.</p>', "next 14 days",
-                prov=earn.get("note") or "", kind="earnings")
+                prov=earn.get("note") or "", kind="earnings", anchor="earnings")
 
 
 def _far_item(r: dict) -> str:
@@ -746,13 +1071,27 @@ def _further(nums: dict) -> str:
     later = [r for r in rows if r.get("later")]
     body = _far_list(soon) if soon else ""
     if later:
-        body += ('<div class="bf-later"><p class="bf-later-h"><b>Later · 31–60 days · less certain</b> '
-                 'Earnings dates this far out are often estimates and may move. A policy date can be moved or renewed.</p>'
-                 f'{_far_list(later)}</div>')
+        # Two forms of the same rows, and the stylesheet shows one (a <details> cannot be
+        # opened by a stylesheet; the "As of" boxes do the same). Where the card is one
+        # column (below 1220px) the second month is a closed drawer whose line says how
+        # many dates it holds and their span: on the 4 Dec 2026 card it was the last
+        # 1,100px of a 17,000px phone page. In the two-column card it stays open under its
+        # "less certain" label, as the owner asked on 2026-09-29: closed there, the
+        # right-hand column ended 670px above the left one at a 1440px window.
+        days = sorted(str(r["date"])[:10] for r in later)
+        span = _date(days[0], "%-d %b") + (f' to {_date(days[-1], "%-d %b")}' if days[-1] != days[0] else "")
+        note = 'Earnings dates this far out are often estimates and may move. A policy date can be moved or renewed.'
+        rows_html = _far_list(later)
+        body += (f'<div class="bf-later bf-later-wide"><p class="bf-later-h"><b>Later · 31–60 days · less certain</b> '
+                 f'{note}</p>{rows_html}</div>'
+                 f'<details class="bf-later bf-later-fold"><summary><b>Later · 31–60 days · less certain</b> '
+                 f'<span class="bf-nw">{len(later)} date{"s" if len(later) != 1 else ""}, {_txt(span)}</span></summary>'
+                 f'<p class="bf-later-h">{note}</p>{rows_html}</details>')
     # The aside says the one thing the closed note holds that changes how a row is read:
     # the blocks above are in Singapore time and these dates are not (outside review of the
     # build, 2026-11-25: with the note closed nothing said so).
     return _sec("Upcoming events", body, "to two months · dates only, not converted to SGT", cls="bf-cal",
+                anchor="later",
                 # The same words as before 2026-11-24, one row for each kind of date instead of
                 # one 700-character paragraph; the leads are the note's own. In a closed drawer
                 # since the same day (owner, on an outside review: five rows that read the same
@@ -945,19 +1284,22 @@ def _health(latest: dict, nums: dict) -> str:
     h = nums.get("health") or {}
     chips = []
     if h.get("expected"):
-        chips.append(("Coverage", f'{h.get("fetched")}/{h.get("expected")}', h.get("fetched") != h.get("expected")))
+        chips.append(("Names fetched", f'{h.get("fetched")}/{h.get("expected")}', h.get("fetched") != h.get("expected")))
     stale = h.get("stale_tickers") or []
-    chips.append(("Stale bars", str(len(stale)), bool(stale)))
-    chips.append(("Latch", "ON" if h.get("latch_active") else "off", bool(h.get("latch_active"))))
+    # Plain labels since 2026-12-04: "Stale bars", "Latch off" and "History holes" were the
+    # pipeline's own words (outside review). The latch is the run's check on its own prices:
+    # when it trips, the report withholds figures it cannot stand behind.
+    chips.append(("Prices not updated", str(len(stale)), bool(stale)))
+    chips.append(("Price sanity check", "TRIPPED" if h.get("latch_active") else "passed", bool(h.get("latch_active"))))
     if h.get("no_new_us_session"):
         chips.append(("US session", "no new session", True))
     if h.get("holes"):
-        chips.append(("History holes", str(len(h["holes"])), True))
+        chips.append(("Gaps in price history", str(len(h["holes"])), True))
     faults = sum(f for _, _, f in chips)
     html = '<div class="bf-dn">' + "".join(
         f'<span class="bf-ok{" bf-fault" if f else ""}">{_txt(k)} <b>{_txt(v)}</b></span>' for k, v, f in chips) + "</div>"
     html += _points(latest.get("data_notes"), "bf-dntext")
-    return _sec("Data notes", html, "all clear" if not faults else f"{faults} to check")
+    return _sec("Data notes", html, "all clear" if not faults else f"{faults} to check", anchor="notes")
 
 
 def _sources(sources: list) -> str:
@@ -978,7 +1320,12 @@ def _sources(sources: list) -> str:
             f'<ol>{li}</ol></details></section>')
 
 
-def briefing_v2_html(latest: dict, report_date: str | None = None, earnings: dict | None = None) -> str:
+def briefing_v2_html(latest: dict, report_date: str | None = None, earnings: dict | None = None,
+                     day_watchlist: dict | None = None, history: dict | None = None) -> str:
+    """``day_watchlist`` is the watchlist of the morning report the card was written from (its
+    ``data_date``), as stored, never with live prices laid over it: it feeds the strip of every
+    name's day move. ``history`` is ``load_price_history()``: the small lines in the Markets tiles.
+    Either may be absent; the card then draws without that piece."""
     sources = latest.get("sources") if isinstance(latest.get("sources"), list) else []
     nums = latest.get("numbers") if isinstance(latest.get("numbers"), dict) else {}
     data_date = str(latest.get("data_date") or "")
@@ -1008,8 +1355,12 @@ def briefing_v2_html(latest: dict, report_date: str | None = None, earnings: dic
     # the 50-day count the markets note used to give). Below 1220px the wrappers take no
     # box, so the card reads today, chart, coming; from 1220px the stylesheet puts the
     # chart in the grid's second row, across both columns. One copy of the chart.
+    # A day the pipeline's price check tripped withholds every price on the card (owner 2026-11-20):
+    # the strip would bring the report's prices back, so it is left out (outside review of the build).
+    held = bool(nums.get("hold") or (nums.get("health") or {}).get("latch_active"))
     today = (_what_matters(latest, sources) + _after(latest, sources)
-             + _tape(latest, nums, sources) + _movers(latest, nums, sources))
+             + _tape(latest, nums, sources, history)
+             + _movers(latest, nums, sources, None if held else day_watchlist))
     coming = _week(latest) + _earnings(latest, nums, sources, earnings or {}) + _further(nums)
     chart = _breadth(nums)
     if today and coming:
@@ -1019,6 +1370,7 @@ def briefing_v2_html(latest: dict, report_date: str | None = None, earnings: dic
         middle = today + coming + chart
     body = (
         _masthead(latest, state, when)
+        + _jump(middle)
         + middle
         + _health(latest, nums)
         + _sources(sources)

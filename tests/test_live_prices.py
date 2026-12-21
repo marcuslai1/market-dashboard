@@ -80,8 +80,10 @@ def test_us_session_now_windows():
     assert _us_session_now(datetime(2026, 7, mon, 16, 0, tzinfo=_ET)) == "POST"
     assert _us_session_now(datetime(2026, 7, mon, 19, 59, tzinfo=_ET)) == "POST"
     assert _us_session_now(datetime(2026, 7, mon, 20, 0, tzinfo=_ET)) is None
-    assert _us_session_now(datetime(2026, 7, mon, 3, 59, tzinfo=_ET)) is None
-    # Sunday: never an extended session
+    # Before 04:00 on a weekday is the night session since 2026-12-06
+    # (tests/test_night_session.py has its windows).
+    assert _us_session_now(datetime(2026, 7, mon, 3, 59, tzinfo=_ET)) == "NIGHT"
+    # Sunday morning: no session of any kind
     assert _us_session_now(datetime(2026, 7, 12, 5, 0, tzinfo=_ET)) is None
 
 
