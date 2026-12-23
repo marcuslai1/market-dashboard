@@ -23,6 +23,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 
 from components.briefing.daily_briefing_v2 import briefing_v2_html
+from components.briefing.one_briefing import one_briefing_html
 from components.briefing.sections import _bullets, _drawer, _section, _source_links, _txt
 from lib.cards import card_container
 from lib.formatters import _escape_attr, _escape_dollars
@@ -56,6 +57,8 @@ def briefing_card_html(payload: dict, report_date: str | None = None, earnings: 
     latest = (payload or {}).get("latest") or {}
     if latest.get("schema") == 2:
         return briefing_v2_html(latest, report_date, earnings, day_watchlist, history)
+    if latest.get("schema") == 3:
+        return one_briefing_html(latest, report_date, day_watchlist, history)
     matters =[m for m in (latest.get("what_matters") or []) if m]
     sections = latest.get("sections") if isinstance(latest.get("sections"), dict) else {}
     if not matters and not sections:

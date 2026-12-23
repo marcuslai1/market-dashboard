@@ -3667,3 +3667,16 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
    A Markets row's heading is never given the class. */
 .tp .tp-names .tp-mv.tp-up { color: var(--up); }
 .tp .tp-names .tp-mv.tp-down { color: var(--down); }
+
+/* ── The one briefing (components/briefing/one_briefing.py) ───────────────────────────────────
+   One text in the trial page's styles, inside the briefing card. Only what those lack. */
+.ob .tp-sec { gap: 14px; }
+.ob .tp-sec > .tp-headline:not(:nth-child(2)) { margin-top: 14px; }
+.ob .ob-asof { display: grid; gap: 4px; padding: 4px 0 20px; }
+.ob .ob-asof .tp-text { font-size: 14px; color: var(--ink-3); }
+.ob strong { color: var(--ink); font-weight: 600; }
+.ob .ob-link { color: inherit !important; text-decoration: underline; text-decoration-color: var(--accent);
+  text-underline-offset: 3px; }
+.ob .ob-link:hover { color: var(--ink) !important; }
+/* a label column drops the colon, so the words after it start the line */
+.ob .tp-line > .tp-text::first-letter { text-transform: uppercase; }
