@@ -370,6 +370,14 @@ def _fetch_one(yahoo_sym: str, night: bool = False) -> dict | None:
         # versions.
         last = getattr(fi, "last_price", None)
         prev = getattr(fi, "previous_close", None)
+        # yfinance's previous_close is the last hourly bar of the day before, after-hours
+        # trading included, so a US move was counted from the last late trade and not from
+        # the close (24 Dec 2026: SPY +0.66% here, +0.79% by the closes; most US names were
+        # off). The daily bars' close is the regular one. Other markets, futures and indexes
+        # keep the figure they had. previous_close is still read first: its chart request
+        # is the one the night figure below is read from.
+        if _us_symbols({yahoo_sym: yahoo_sym}):
+            prev = _pos_float(getattr(fi, "regular_market_previous_close", None)) or prev
         if last is None:
             return None
         last_f = float(last)

@@ -153,6 +153,26 @@ def test_fetch_one_missing_prev_close_falls_back_to_price_only(monkeypatch):
     assert live_prices._fetch_one("SKHYV") == {"price": 168.01, "chg_pct": None}
 
 
+def test_a_us_move_is_counted_from_the_regular_close(monkeypatch):
+    """previous_close holds the last after-hours trade of the day before (yfinance), so a US
+    symbol takes the daily bars' close; without a usable one the old figure stays."""
+    import sys
+    import types
+
+    import live_prices
+
+    class _FI:
+        last_price, previous_close, regular_market_previous_close = 740.23, 735.36, 734.44
+
+    monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(Ticker=lambda sym: types.SimpleNamespace(fast_info=_FI())))
+    assert round(live_prices._fetch_one("SPY")["chg_pct"], 2) == 0.79
+    for other in ("GC=F", "^VIX", "D05.SI"):
+        assert round(live_prices._fetch_one(other)["chg_pct"], 2) == 0.66
+    for missing in (None, float("nan"), 0.0):
+        monkeypatch.setattr(_FI, "regular_market_previous_close", missing)
+        assert round(live_prices._fetch_one("SPY")["chg_pct"], 2) == 0.66
+
+
 def test_fetch_live_quotes_merges_ext_quotes(monkeypatch):
     import live_prices as lp
 
