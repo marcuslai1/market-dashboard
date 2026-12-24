@@ -23,7 +23,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 
 from components.briefing.daily_briefing_v2 import briefing_v2_html
-from components.briefing.one_briefing import one_briefing_html
+from components.briefing.day_page import one_briefing_html
 from components.briefing.sections import _bullets, _drawer, _section, _source_links, _txt
 from lib.cards import card_container
 from lib.formatters import _escape_attr, _escape_dollars

@@ -1,0 +1,142 @@
+"""Briefing · the day in one picture: every followed company at the exact height of its move.
+
+Owner 2026-12-25, on a sketch of it: "Wow that looks kinda impressive, can you go all out". The waterline is no
+change; a company above it rose and one below it fell, and how far it stands from the line is the size of its move, on
+one scale. Only the place across the page is free: it is chosen so that no two companies cover each other. The five or
+so largest moves carry their name and figure, every other company says both when it is tapped, with the briefing's own
+words on it.
+
+It takes the place of the dot strip (``day_strip.py``) on the one briefing, with the same rules: the moves of the
+morning report the text was written from, never live ones; no ranking, no threshold, no reading of the picture.
+
+Tried and left out: the groups of the list side by side on a wide window. Over the 70 reports to 24 Dec 2026 they fitted
+at a logo of 40px or more on about half the days, so the picture would have changed its form from day to day.
+
+HTML and CSS only (Streamlit drops scripts). The places are worked out here for the narrowest width of each of five
+views and given in percent across and pixels down, so a wider window only pulls the companies further apart.
+"""
+from __future__ import annotations
+
+from components.briefing.day_strip import _num, _part_day, _pct
+from components.briefing.sections import _txt
+from lib.catalog import TICKER_NAMES
+from lib.formatters import _escape_attr, display_ticker
+from lib.logos import logo_html
+
+#: view, its narrowest width, the picture's height, the logo sizes tried, how many moves are named, the right margin
+#: (over the 70 reports to 24 Dec 2026 a phone's logos are 28px or more on 56 days, and one day's go down to 16)
+_VIEWS = (("s", 288, 560, tuple(range(32, 14, -2)), 3, 36), ("p", 326, 560, tuple(range(36, 14, -2)), 3, 36),
+          ("m", 560, 480, tuple(range(40, 18, -2)), 5, 44), ("l", 900, 480, tuple(range(50, 22, -2)), 6, 52),
+          ("w", 1180, 480, tuple(range(52, 22, -2)), 7, 52))
+_GAP = 4
+#: The scale always reaches this far on each side, so a quiet day does not look like a wild one.
+_LEAST_UP, _LEAST_DOWN = 3.0, -1.5
+_TICKS = (20, 15, 10, 5, -5, -10, -15, -20)
+#: Fewer companies with a move than this make no picture.
+_LEAST = 5
+#: Names too long to stand beside a logo.
+_SHORT = {"AMD": "AMD", "005930_KS": "Samsung", "TSEM": "Tower", "META": "Meta", "SKHY": "SK Hynix US",
+          "SKHYV": "SK Hynix US", "ASML": "ASML"}
+
+
+def full_name(key: str) -> str:
+    return str(TICKER_NAMES.get(key) or display_ticker(key))
+
+
+def short_name(key: str) -> str:
+    return _SHORT.get(key) or full_name(key)
+
+
+def moves(watchlist: dict | None) -> list:
+    """``[(key, move, part-day)]`` for every company of the report that has a day's move."""
+    return [(k, v, _part_day(d)) for k, d in (watchlist or {}).items()
+            if isinstance(d, dict) and (v := _num(d.get("chg_pct"))) is not None]
+
+
+def _hit(a: tuple, b: tuple) -> bool:
+    return (a[0] < b[0] + b[2] + _GAP and b[0] < a[0] + a[2] + _GAP
+            and a[1] < b[1] + b[3] + _GAP and b[1] < a[1] + a[3] + _GAP)
+
+
+def _tag_width(key: str) -> float:
+    return max(len(short_name(key)) * 8.2, 52) + 8
+
+
+def place(names: list, width: int, height: int, sizes: tuple, named: int, right: int) -> dict:
+    """Where each company stands in one view: ``{"size", "zero", "ticks", "at": {key: (x %, y px, named)}}``.
+
+    ``y`` is the top of the logo; its middle is the move, exactly. The largest moves choose first. A name is dropped
+    before a logo is made smaller for it, and the logos of one picture share one size."""
+    hi = max([_LEAST_UP] + [v for _, v, _ in names])
+    lo = min([_LEAST_DOWN] + [v for _, v, _ in names])
+    order = sorted(names, key=lambda n: (-abs(n[1]), n[0]))
+    for size in sizes:
+        top, low = 8 + size / 2, height - 8 - size / 2
+
+        def y(v: float, top=top, low=low) -> float:
+            return top + (hi - v) / (hi - lo) * (low - top)
+
+        taken, at = [], {}
+        for rank, (key, move, _) in enumerate(order):
+            spot = None
+            for tag in ((1, 0) if rank < named else (0,)):
+                w, h = size + (_tag_width(key) if tag else 0), max(size, 38) if tag else size
+                middle = (width - right - w) / 2
+                for step in range(0, int(width / 2) + 2, 2):
+                    for x in ((middle,) if not step else (middle + step, middle - step)):
+                        box = (x, y(move) - h / 2, w, h)
+                        if 0 <= x <= width - right - w and not any(_hit(box, t) for t in taken):
+                            spot = (box, bool(tag))
+                            break
+                    if spot:
+                        break
+                if spot:
+                    break
+            if not spot:
+                break
+            taken.append(spot[0])
+            at[key] = (spot[0][0] / width * 100, y(move) - size / 2, spot[1])
+        if len(at) == len(order):
+            break
+    else:                                       # so crowded that even the smallest logos meet: they may overlap
+        for key, move, _ in order:
+            at.setdefault(key, ((width - right - size) / 2 / width * 100, y(move) - size / 2, False))
+    return {"size": size, "zero": y(0.0), "at": at, "ticks": [(t, y(t)) for t in _TICKS if lo < t < hi]}
+
+
+def picture_html(watchlist: dict | None, said: dict | None = None, usual: dict | None = None, note: str = "") -> str:
+    """The picture for one report's watchlist, or ``""`` with too few moves. ``said`` is ``{key: html}``: what the
+    briefing itself says about a company; ``usual`` its move against its usual day, in the text's own form; ``note`` stands
+    under the caption."""
+    names = moves(watchlist)
+    if len(names) < _LEAST:
+        return ""
+    views = {v[0]: place(names, *v[1:]) for v in _VIEWS}
+    ticks = "".join(
+        f'<span class="dp-tick dp-in-{v}" style="top:{y:.1f}px">{"+" if t > 0 else "−"}{abs(t)}%</span>'
+        for v, p in views.items() for t, y in p["ticks"])
+    out = ""
+    for key, move, part in sorted(names, key=lambda n: (-n[1], n[0])):
+        where = "".join(f"--{v}x:{p['at'][key][0]:.2f}%;--{v}y:{p['at'][key][1]:.1f}px;" for v, p in views.items())
+        shown = "".join(f" dp-tag-{v}" for v, p in views.items() if p["at"][key][2])
+        # What the briefing says opens beside the logo: under it in the upper half of the picture, over it in the lower,
+        # so that on a phone it is on the screen and never on the company that was tapped.
+        above = "".join(f" dp-up-{v[0]}" for v in _VIEWS if views[v[0]]["at"][key][1] > v[2] / 2)
+        name, figure = full_name(key), _pct(move)
+        tag = f'<span class="dp-tag{shown}"><b>{_txt(short_name(key))}</b>{figure}</span>' if shown else ""
+        words = (said or {}).get(key) or "<p>This briefing gives no reason for the move.</p>"
+        size = (usual or {}).get(key)
+        facts = " · ".join(x for x in (f"{_txt(size)} its usual day" if size else "",
+                                       "market still open when the price was taken" if part else "") if x)
+        way = "rose" if round(move, 2) > 0 else "fell" if round(move, 2) < 0 else "did not move"
+        out += (f'<details class="dp-co{above}" name="dp-day" style="{where}">'
+                f'<summary title="{_escape_attr(name)} {figure}" aria-label="{_escape_attr(name)} {way}, {figure}">'
+                f'{logo_html(key, name)}{tag}</summary>'
+                f'<div class="dp-sheet"><p class="dp-sheet-h"><b>{_txt(name)}</b> {figure}{f"<small>{facts}</small>" if facts else ""}</p>'
+                f'{words}</div></details>')
+    up, down = sum(round(v, 2) > 0 for _, v, _ in names), sum(round(v, 2) < 0 for _, v, _ in names)
+    flat = len(names) - up - down
+    size = "".join(f"--{v}s:{p['size']}px;--{v}z:{p['zero']:.1f}px;" for v, p in views.items())
+    return (f'<div class="dp-pic" style="{size}"><div class="dp-sea"></div><div class="dp-plot">{ticks}{out}</div>'
+            f'<p class="dp-cap"><b>{up} rose, {down} fell{f", {flat} did not move" if flat else ""}.</b> Above the line rose, '
+            f'below it fell; the further from the line, the bigger the move. Tap or click a company.</p>{note}</div>')

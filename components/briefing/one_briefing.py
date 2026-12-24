@@ -2,8 +2,8 @@
 
 MarketReport ``scripts/one_briefing.py`` writes it: ``sections.briefing`` is the text as the writer logged it
 (headings, bold, bullets, one table, links), and ``numbers`` holds what nobody typed (Markets tiles, the other movers,
-the count above the 50-day average, the dates). This module draws the text word for word and the numbers under it, with
-the card's own drawers. Nothing in it reads a schema 1 or 2 record.
+the count above the 50-day average, the dates). This module turns the text into markup word for word and draws the
+Markets table; ``day_page.py`` lays the page out. Nothing in it reads a schema 1 or 2 record.
 
 The text takes the ``tp-`` styles made for the layout trial and the rest the card's ``bf-`` ones. Anything outside the
 few marks above is printed as plain text; only http and https links are made links.
@@ -19,13 +19,9 @@ from components.briefing.daily_briefing_v2 import (
     _SPARK,
     _SPARK_N,
     _SUB_LEVEL,
-    _breadth,
     _date,
     _dir,
-    _further,
-    _health,
     _mark,
-    _movers,
     _num,
     _sec,
     _signed,
@@ -33,7 +29,6 @@ from components.briefing.daily_briefing_v2 import (
     _x,
 )
 from components.briefing.sections import _txt
-from lib.cards import card_container
 from lib.formatters import _escape_attr, _escape_dollars, _safe_href, ext_tag_html
 
 _LINK = r"\[[^\]]+\]\([^)\s]+\)"
@@ -87,8 +82,8 @@ def _inline(text: str) -> str:
     return out + _plain(text[at:])
 
 
-def _news(text: str) -> str:
-    """The line that holds the news, its first sentence marked; a sentence too long to stand out stays as it is."""
+def first_sentence(text: str) -> tuple:
+    """The sentence that holds the news, and the rest; ``("", text)`` when it is too long to stand out."""
     for m in _END.finditer(text):
         first = text[:m.start()]
         if first.count("[") == first.count("]") and first.count("(") == first.count(")") and first.count("*") % 2 == 0:
@@ -96,8 +91,14 @@ def _news(text: str) -> str:
     else:
         first = text
     if len(re.sub(rf"{_CITE}|\]\([^)\s]+\)|[\[*]", "", first)) > _NEWS_MAX:
-        return _inline(text)
-    return f'<span class="ob-first">{_inline(first)}</span>{_inline(text[len(first):])}'
+        return "", text
+    return first, text[len(first):]
+
+
+def _news(text: str) -> str:
+    """The line that holds the news, its first sentence marked."""
+    first, rest = first_sentence(text)
+    return (f'<span class="ob-first">{_inline(first)}</span>' if first else "") + _inline(rest)
 
 
 def _bullets(items: list) -> str:
@@ -159,42 +160,27 @@ def _blocks(body: str) -> str:
     return out
 
 
-def _summary(title: str, body: str) -> str:
-    """The short summary, the first thing on the page: its opening sentence large, the other points beside it."""
-    points = [p.strip().removeprefix("- ") for p in body.strip().split("\n") if p.strip()]
-    if not points:
-        return ""
-    cut = _STOP.split(points[0], maxsplit=1)
-    opening, rest = (cut[0], cut[1:]) if len(cut[0]) <= _OPENING_MAX else ("", points[:1])
-    lead = (f'<p class="ob-opening">{_inline(opening)}</p>' if opening else "") + "".join(
-        f'<p class="ob-point">{_inline(r)}</p>' for r in rest)
-    more = "".join(f'<li class="ob-point">{_inline(p)}</li>' for p in points[1:])
-    return (f'<section class="ob-minute"><h2 class="ob-minute-h">{_plain(title)}</h2><div class="ob-minute-in">'
-            f'<div class="ob-minute-lead">{lead}</div>{f"<ul>{more}</ul>" if more else ""}</div></section>')
-
-
-def _top_and_parts(text: str) -> tuple:
-    """What stands above the first heading, and the headings with their bodies."""
+def split_text(text: str) -> tuple:
+    """The text in its parts: what each price is as of, the points of the summary, the headings with their bodies."""
     parts = re.split(r"(?m)^## +(.+?) *$", _TITLE.sub("", str(text or "").replace("\r\n", "\n"), count=1))
     above = _MINUTE.split(parts[0], maxsplit=1)
-    asof = f'<div class="ob-asof">{_blocks(above[0])}</div>' if above[0].strip() else ""
-    return asof + (_summary(above[1], above[2]) if len(above) == 3 else ""), list(zip(parts[1::2], parts[2::2], strict=True))
+    points = [p.strip().removeprefix("- ") for p in above[2].strip().split("\n") if p.strip()] if len(above) == 3 else []
+    return above[0].strip(), points, list(zip(parts[1::2], parts[2::2], strict=True))
 
 
-def top_html(text: str) -> str:
-    """The lines above the first heading: what each price is as of, then the summary (the page shows it first)."""
-    return _top_and_parts(text)[0]
-
-
-def sections_html(text: str) -> str:
-    """The text from its first heading on."""
-    return "".join(f'<section class="tp-sec"><h2 class="tp-h">{_plain(h)}</h2>{_blocks(body)}</section>'
-                   for h, body in _top_and_parts(text)[1])
+def opening_of(points: list) -> tuple:
+    """The summary's first sentence, and the points without it; a first sentence too long to be a headline stays."""
+    if not points:
+        return "", []
+    cut = _STOP.split(points[0], maxsplit=1)
+    return (cut[0], cut[1:] + points[1:]) if len(cut[0]) <= _OPENING_MAX else ("", points)
 
 
 def text_html(text: str) -> str:
-    """The whole text, every word in its order."""
-    return top_html(text) + sections_html(text)
+    """The whole text in one column, every word in its order: the page's own check, and what it falls back on."""
+    asof, points, parts = split_text(text)
+    top = (_blocks(asof) if asof else "") + (f'<h2 class="tp-h">In one minute</h2>{_bullets(points)}' if points else "")
+    return top + "".join(f'<section class="tp-sec"><h2 class="tp-h">{_plain(h)}</h2>{_blocks(body)}</section>' for h, body in parts)
 
 
 def _figure(name: str, value, move, bp) -> str:
@@ -256,50 +242,3 @@ def markets_html(nums: dict, data_date: str, history: dict | None = None, live: 
     line = f'<p class="bf-prov ob-mk-prov">The line is the last {_SPARK_N} morning reports.</p>' if drawn else ""      # not on a phone
     return _sec("Markets", f'<div class="ob-mk" role="table" aria-label="Markets">{head}{rows}</div>{live_note}{line}',
                 prov=prov, cls="ob-markets", anchor="markets")
-
-
-def _dates(rows) -> str:
-    """The dated rows of the next days, one line a day; an hour is Singapore time."""
-    days: dict = {}
-    for r in rows if isinstance(rows, list) else []:
-        if isinstance(r, dict) and r.get("date") and r.get("what"):
-            days.setdefault(str(r["date"])[:10], []).append(r)
-    items = "".join(
-        f'<li><time datetime="{_escape_attr(d)}">{_txt(_date(d))}</time><span>'
-        + "".join(f'<b data-kind="{_escape_attr(r.get("kind"))}">{_txt(r["what"])}'
-                  + (f'<small>{_txt(r["time"])}</small>' if r.get("time") else "") + "</b>" for r in rs)
-        + "</span></li>" for d, rs in sorted(days.items()))
-    return _sec("Dates ahead", f'<ul class="bf-far">{items}</ul>' if items else "",
-                "hours in SGT; a row without one has only its local date", cls="bf-cal", anchor="week",
-                prov="From the calendar, not typed: results due within 14 days, everything else within 7.")
-
-
-def one_briefing_html(latest: dict, report_date: str | None = None, day_watchlist: dict | None = None,
-                      history: dict | None = None, live: dict | None = None, live_note: str = "") -> str:
-    """The card for a schema 3 record. ``day_watchlist`` and ``history`` are what ``briefing_v2_html`` takes; ``live``
-    and ``live_note`` are the Markets block's (``markets_html``)."""
-    text = (latest.get("sections") or {}).get("briefing") if isinstance(latest.get("sections"), dict) else ""
-    nums = latest.get("numbers") if isinstance(latest.get("numbers"), dict) else {}
-    day = str(latest.get("data_date") or "")
-    stale = bool(report_date and day and day < str(report_date))
-    chips = (f'<span class="bf-chip bf-state" data-stale="1">Stale · older than the report on screen ({_txt(report_date)})</span>'
-             if stale else '<span class="bf-chip bf-state bf-live">Today</span>')
-    chips += '<span class="bf-chip">Revised</span>' if latest.get("revises") else ""
-    written = str(latest.get("ts_sgt") or "")[11:16]
-    chips += f'<span class="bf-chip">Written {_txt(written)} SGT</span>' if written else ""
-    held = bool(nums.get("hold") or (nums.get("health") or {}).get("latch_active"))
-    record = {k: v for k, v in latest.items() if k in ("data_date", "ts_sgt")}      # the drawers get no typed text
-    beside = (markets_html(nums, day[:10], history, live, live_note) + _movers(record, nums, [], None if held else day_watchlist)
-              + _dates(nums.get("calendar")) + _further(nums))
-    # The summary runs across the page. Under it the card's own two columns: the text left and the numbers right on a
-    # wide window, one under the other below that.
-    top, rest = top_html(text), sections_html(text)
-    top = f'<div class="tp ob ob-top">{top}</div>' if top else ""
-    words = f'<div class="tp ob">{rest}</div>'
-    middle = (f'<div class="bf-cols"><div class="bf-col bf-col-today">{words}</div>'
-              f'<div class="bf-col bf-col-coming">{beside}</div></div>' if beside else words)
-    body = (f'<section class="bf-sec bf-mast"><div class="bf-mast-top"><h2 class="bf-date">{_txt(_date(day, "%A %-d %B"))}</h2>'
-            f'<div class="bf-chips">{chips}</div></div></section>'
-            f'{top}{middle}{_breadth(nums)}{_health(record, nums)}<div class="bf-foot">{_txt(FOOT)}</div>')
-    return card_container(eyebrow="DAILY BRIEFING", headline="", lane="lede",
-                          body_html=f'<div class="bf"{" data-stale=" + chr(34) + "1" + chr(34) if stale else ""}>{body}</div>')
