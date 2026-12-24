@@ -394,8 +394,8 @@ def _keys_html(d: dict, tk: str, report_date: str | None) -> str:
                      "next financial year" + (f"; {_pct(last, 0)} in the last quarter reported" if last is not None else "")))
     month, group = _figure(d.get("vs_cluster_1mo_pct")), _escape_dollars(plain_group(cluster_of(tk, d)))
     if month is not None:
-        keys.append(("One month, beside its group", f"{_sign(month)}{_fmt_num(month, 1)} points",
-                     f"{'better' if month > 0 else 'worse'} than the middle company in {group}" if month
+        keys.append(("One month, beside its group", f"{_fmt_num(abs(month), 1)} points",
+                     f"{'ahead of' if month > 0 else 'behind'} the middle company in {group}" if month
                      else f"the same as the middle company in {group}"))
     usual = _figure(d.get("usual_move_pct"))
     if usual and usual > 0:

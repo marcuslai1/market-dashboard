@@ -47,7 +47,7 @@ def _latest(text=TEXT, **over):
                         "calendar": [{"date": "2026-12-23", "time": "21:30", "kind": "macro", "impact": "high", "what": "US GDP"},
                                      {"date": "2026-12-25", "time": None, "kind": "event", "impact": "medium", "what": "US closed"}],
                         "also_moved": [{"key": "BE", "name": "Bloom", "chg_pct": 9.0, "x_usual": 1.2}],
-                        "health": {"expected": 28, "fetched": 28}}, **over}
+                        "health": {"expected": 28, "fetched": 28, "last_us_session": "2026-12-17"}}, **over}
 
 
 def _words(markup):
@@ -80,9 +80,10 @@ def test_the_card_carries_the_text_then_what_nobody_typed():
     out = briefing_card_html({"latest": _latest()}, "2026-12-18", day_watchlist={
         k: {"chg_pct": v, "price": 1.0} for k, v in (("BE", 9.0), ("AMD", 11.6), ("MU", 7.2), ("NVDA", 11.8), ("INTC", 5.0))})
     order = [out.index(x) for x in ("Friday 18 December", "dp-pic", "<h3>Markets</h3>", "The big picture", "What matters</h2>",
-                                    "The hope, and what is on record</h2>", "Names</h2>", "Also moved", "What happened, and what comes next",
+                                    "The hope, and what is on record</h2>", "Names</h2>", "Next by size against the usual day", "What happened, and what comes next",
                                     "Data notes")]
     assert order == sorted(order)
+    assert "Friday 18 December <span>US prices: Thursday’s close</span>" in out      # the page's day is not the prices'
     assert "<b>21:30</b> US GDP</p>" in out and "<p>US closed</p>" in out
     assert "Written 14:10 SGT" in out and 'data-stale="1"' not in out
     assert 'data-stale="1"' in briefing_card_html({"latest": _latest()}, "2026-12-21")
@@ -142,11 +143,11 @@ def test_now_is_counted_from_the_close_beside_it():
             "US10Y": {"price": 5.032, "session": None}}
     out = markets_html(nums, "2026-12-24", live=live)
     spy, vix, ten, sgd = re.split(r'(?=<div class="ob-mk-row" role="row">)', out)[1:]
-    assert spy.count('bf-v bf-up ob-mv">+0.79%') == 2 and ">overnight price</span>" in spy          # 740.23 / 734.44, not the quote's own change
+    assert spy.count('bf-v bf-up ob-mv">+0.79%') == 2 and ">incl. overnight</span>" in spy and "S&amp;P 500 fund <small>SPY</small>" in spy          # 740.23 / 734.44, not the quote's own change
     assert "14.77" in vix and "−5.80%" in vix and "bf-down" not in vix       # a gauge takes no colour
-    assert "5d +13bp" in ten and "5d +5.8%" in spy                          # a yield's longer moves are points too
-    assert "5.03%" in ten and ">0bp<" in ten and "ob-none" in sgd
-    assert "At the close<small>Wed 23 Dec</small>" in out and "Now<small>since Wed’s close</small>" in out
+    assert "5d +0.13 points" in ten and "+0.02 points" in ten and "5d +5.8%" in spy                          # a yield's longer moves are points too
+    assert "5.03%" in ten and ">0.00 points<" in ten and "ob-none" in sgd
+    assert "At the close<small>Wed 23 Dec</small>" in out and "Now<small>since Wednesday</small>" in out
     assert markets_html({}, "2026-12-24") == "" and "ob-none" in markets_html(nums, "2026-12-24")
 
 

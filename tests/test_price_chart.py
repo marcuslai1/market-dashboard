@@ -68,7 +68,7 @@ def test_an_absent_series_is_left_out_of_the_legend():
 def test_basis_note_names_intraday_points_for_singapore_and_korea():
     assert "inside that day's session" in basis_note("D05_SI")
     assert "inside that day's session" in basis_note("000660_KS")
-    assert basis_note("NVDA").endswith("the last close.")
+    assert basis_note("NVDA").endswith("the last close, usually of the day before.")
 
 
 def test_nice_ticks_are_round_and_inside_the_range():

@@ -104,9 +104,9 @@ def test_an_opened_company_starts_with_what_it_does_and_five_figures():
     keys = html.split('<dl class="dd-keys">')[1].split("</dl>")[0]
     assert re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", keys) == [
         ("Price against profit", "14.4 times"), ("Sales growth expected", "+112%"),
-        ("One month, beside its group", "-5.5 points"), ("An ordinary day", "±9.0%"), ("Results", "18 Feb")]
+        ("One month, beside its group", "5.5 points"), ("An ordinary day", "±9.0%"), ("Results", "18 Feb")]
     assert "profit expected for the year to Dec 2027; 13.7 times in the middle of its group" in keys
-    assert "worse than the middle company in Chips" in keys and "in 56 days, Yahoo's estimate" in keys
+    assert "behind the middle company in Chips" in keys and "in 56 days, Yahoo's estimate" in keys
     assert "style=" not in keys and " up" not in keys and " down" not in keys      # figures, no verdicts
 
 

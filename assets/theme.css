@@ -3719,7 +3719,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
   .ob-mk .ob-gauge .ob-mv { flex: 0 0 auto; order: 1; min-width: 0; font-size: 13px; }
   .ob-mk .ob-gauge .ob-none { flex: 0 0 100%; font-size: 17px; }
   .ob-mk-fig > .ob-sub { order: 2; }
-  .ob-mk .ob-dot { display: none; } .ob-mk-name .bf-nw { display: block; }
+  .ob-mk-name small { display: none; } .ob-mk .ob-dot { display: none; } .ob-mk-name .bf-nw { display: block; }
 }
 /* What the reader reads is white; grey is for labels, times and notes about the data (owner 2026-12-25: "using
    grey text for content ... makes it hard to read through"). Until then the stories were a step greyer than the
@@ -3817,7 +3817,9 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
    the window (a border image paints outside its box and adds nothing to the page's width). */
 .dp-hero { position: relative; padding-top: 18px; border-image: linear-gradient(var(--sky-top), var(--sky) 60%) fill 0 / 0 / 0 100vmax; }
 .dp-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
-.dp .dp-date { font-size: 15px; font-weight: 600; color: var(--on-sky); }
+.dp .dp-date { font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--on-sky); }
+.dp .dp-date span { display: block; color: #fff; }
+.dp .dp-how { max-width: 78ch; margin-bottom: 16px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
 .dp .dp-top .bf-chip { border: 0; padding: 0; background: none; font-size: 13.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--on-sky); }
 .dp .dp-top .bf-chip[data-stale="1"] { padding: 3px 9px; background: var(--sheet); color: var(--on-sheet); font-weight: 700; }
 .dp .dp-title { font-family: var(--font-body) !important; font-size: 36px !important; font-weight: 800 !important; line-height: 1.04 !important;
@@ -3948,7 +3950,12 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .dr-box > i { display: block; border-right: 2px solid #fff; }
 .dr-box.dr-time { height: 60px; gap: 3px; border: 0; overflow: visible; }
 .dr-time > i { border: 2px solid #fff; border-radius: 5px; }
-.dp .dr-ends { margin-top: 6px; font-size: 14px; }
+.dr-time > i:last-child { display: grid; place-items: center; overflow: hidden; font-size: 15px; font-weight: 700; font-style: normal; color: var(--on-sheet); }
+.dr-time > .dr-expected:last-child { color: var(--ink); }
+.dr-at { padding: 0 0 6px 8px; border-left: 2px solid #fff; }
+.dr-at-r { padding: 0 8px 6px 0; border: 0; border-right: 2px solid #fff; text-align: right; }
+.dr-at + .dr-box { margin-top: 0; }
+.dr-ends { display: flex; justify-content: space-between; gap: 20px; margin-top: 8px; font-size: 15px; }
 .dr-row + .dr-row { margin-top: 16px; }
 .dr-row .dr-fig { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
 .dr-row .dr-fig b { font-size: 23px; }
@@ -4009,7 +4016,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .dp .bf-also { margin-top: 32px; }
 .dp .dp-names + .tp { margin-top: 26px; }
 .dp .dp-top .bf-chips { align-items: center; margin: 0; }
-@container (max-width: 899.98px) { .dp-time > div + div { margin-top: 30px; } }
+.dp-time > div + div { margin-top: 30px; }
 .dp .dp-closing { margin-top: 32px; }
 .dp .dp-closing .tp-text { font-size: 14.5px; line-height: 1.5; max-width: 100ch; }
 .dp .bf-foot { margin-top: 28px; font-size: 14px; }
@@ -4024,6 +4031,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
   .dp .dp-title { font-size: 48px !important; } .dp .dp-title.dp-long { font-size: 40px !important; }
   .dp .dp-st-h { font-size: 32px !important; }
   .dp .dp-jump a { padding: 0 14px; font-size: 15.5px; }
+  .dp .dp-date span { display: inline; margin-left: 14px; }
   .dp-sides { grid-template-columns: 1fr 1fr; } .dp-sides > div { padding: 26px 28px 30px; }
   .dp .dp-names, .dp-rest, .dp .dp-short .tp-lines { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
@@ -4050,6 +4058,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
   .dp-brief, .dp-st-r > .dp-more { display: none; } .dp-full { display: block; }
   .dr-box { height: 116px; } .dr-fig b { font-size: 34px; }
   .dp-time { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 72px; }
+  .dp-time > div + div { margin-top: 0; }
   .dp-time > div:last-child > .bf-prov { margin-left: 138px; }
   .dp-later > summary { margin-left: 138px; }
   .dp-sides > div { padding: 32px 36px 36px; }
@@ -4101,6 +4110,8 @@ details.tk-details > summary { font-size: 14px; }
 .tk-last-px { white-space: nowrap; }
 :is(.tk-group-move, .tk-group-count, .tk-growth, .pc-note, .tk-drilldown .pc-facts, .tk-drilldown .pc-facts span, .bf .bf-br-h span) { font-variant-numeric: normal; }
 .tk-growth { font-size: 13px; }
+.ob-mk-name small { font-size: 12.5px; font-weight: 400; color: var(--ink-3); }
+@media (max-width: 719px) { .tk-method .tk-wide { display: none; } }
 .tk-method, .tk-foot { font-family: var(--font-body); font-size: 14px; line-height: 1.55; letter-spacing: 0; text-transform: none; opacity: 1; color: var(--ink-3); }
 @media (min-width: 1160px) {
   .tk-row.tk-head { font-size: 13px; letter-spacing: 0; }
@@ -4109,6 +4120,7 @@ details.tk-details > summary { font-size: 14px; }
   details.tk-details > summary .tk-last-px, details.tk-details > summary .tk-last-chg { font-size: 15px; }
 }
 @media (min-width: 1160px) and (max-width: 1320px) { .tk-row.tk-head { font-size: 12px; letter-spacing: 0; } }
+@media (min-width: 1160px) and (max-width: 1219.98px) { details.tk-details > summary > .tk-tick .tk-tick-id::before { width: 7px; margin-right: 3px; } }
 @media (min-width: 719.01px) and (max-width: 1159.98px) {
   .tk-last > :is(.tk-last-chg, .tk-after) { display: inline-block; }
   .tk-after { margin-left: 5px; font-size: 12px; }

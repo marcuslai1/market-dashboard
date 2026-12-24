@@ -99,7 +99,7 @@ def render_watchlist(watchlist: dict, report_date: str | None = None,
         # the "click a row" hint the page heading used to (the heading went with
         # the layout review of 2026-11-24, P1).
         st.markdown(
-            '<div class="tk-sortline">Grouped by business, the largest group first · the same order every day '
+            '<div class="tk-sortline">Grouped by business, the same order every day '
             '· open a company for the detail</div>',
             unsafe_allow_html=True,
         )

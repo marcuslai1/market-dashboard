@@ -246,10 +246,10 @@ def method_note_html() -> str:
         '<div class="tk-method">'
         '<b>Day</b> is the last regular session\'s move. A price from outside that session (pre-market, after hours, '
         'overnight) stands beside it, counted from its close. '
-        '<b>vs 50-day</b> is the distance of the last price from its 50-day '
+        '<span class="tk-wide"><b>vs 50-day</b> is the distance of the last price from its 50-day '
         'average; the bar is centred on zero and clamps at ±20%, a bar past '
-        'that ends in a bright cap, and its printed figure is exact. <b>RSI</b> is the 14-session relative strength index. '
-        '<b>Earnings</b> is the next report date and the calendar days to it.'
+        'that ends in a bright cap, and its printed figure is exact. </span><b>RSI</b> is the 14-session relative strength index. '
+        '<span class="tk-wide"><b>Earnings</b> is the next report date and the calendar days to it; “–” means Yahoo gives none.</span>'
         '</div>'
     )
 

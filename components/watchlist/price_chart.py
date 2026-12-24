@@ -134,7 +134,8 @@ def basis_note(key: str) -> str:
         return ("Each point is the price the morning report recorded: this market is "
                 "usually open when the report runs, so it is a price from inside that "
                 "day's session, not its close.")
-    return "Each point is the price the morning report recorded: the last close."
+    return ("Each point is the price a morning report recorded, dated by the report: the last close, usually of the "
+            "day before.")
 
 
 #: The fund each name is set against: MarketReport ``pipeline/calibration._BENCHMARK_MAP`` as of

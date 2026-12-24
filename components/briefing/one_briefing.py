@@ -13,7 +13,6 @@ from __future__ import annotations
 import re
 
 from components.briefing.daily_briefing_v2 import (
-    _BENCH_LABEL,
     _LEVEL_TILES,
     _PRICE_TILES,
     _SPARK,
@@ -188,14 +187,20 @@ def text_html(text: str) -> str:
     return top + "".join(f'<section class="tp-sec"><h2 class="tp-h">{_plain(h)}</h2>{_blocks(body)}</section>' for h, body in parts)
 
 
+#: the markets by the names the text gives them: "SPY" beside "the S&P 500 fund" left a reader to join the two
+_NAMES = {"SPY": "S&P 500 fund", "QQQ": "Nasdaq 100 fund", "SOXX": "Chip fund", "US10Y": "US 10-year yield", "DXY": "Dollar index",
+          "USDSGD": "US dollar in S$", "WTI": "Oil (WTI)"}
+_FUNDS = {"SPY", "QQQ", "SOXX"}
+
+
 def _figure(name: str, value, move, bp) -> str:
-    """One market's level (where it has one worth reading) and its move. The rate moves in basis points; only the
+    """One market's level (where it has one worth reading) and its move. The rate moves in points, as the text says it (0.02 points, never "2bp"); only the
     price of something a reader can hold takes a colour (the tiles' own class and rule: ``bf-v``)."""
     v, unit = _num(value), _SUB_LEVEL.get(name)
     bp = round(bp) or 0 if _num(bp) is not None else bp         # no "−0bp"
     move = round(move, 2) or 0 if _num(move) is not None else move
     if name == "US10Y":
-        level, change = (f"{v:.2f}%" if v is not None else ""), _signed(bp, 0, "bp")
+        level, change = (f"{v:.2f}%" if v is not None else ""), _signed(bp / 100 if _num(bp) is not None else None, 2, " points")
     else:
         level = ("" if v is None else f"{v:.{_LEVEL_TILES[name]}f}" if name in _LEVEL_TILES
                  else f"{unit[0]}{v:,.{unit[1]}f}" if unit else "")
@@ -219,9 +224,9 @@ def markets_html(nums: dict, data_date: str, history: dict | None = None, live: 
         if now is None or not close:
             after = '<span class="ob-mv ob-none">—</span>'
         else:
-            after = _figure(name, now, (now / close - 1) * 100, (now - close) * 100) + ext_tag_html(q.get("session"), " price")
+            after = _figure(name, now, (now / close - 1) * 100, (now - close) * 100) + ext_tag_html(q.get("session"), "incl. ")
         # The yield's longer moves in points like its day's: a percentage of a percentage is read as points.
-        far = [f"{label} " + (_signed((close - close / (1 + p / 100)) * 100, 0, "bp") if name == "US10Y" and close else _signed(p, 1))
+        far = [f"{label} " + (_signed(close - close / (1 + p / 100), 2, " points") if name == "US10Y" and close else _signed(p, 1))
                for label, key in (("5d", "5d_pct"), ("1mo", "mo_pct")) if (p := _num(r.get(key))) is not None]
         spark = (_spark((history or {}).get(_SPARK[name]), data_date, close, _SPARK[name].startswith("_"))
                  if name in _SPARK and data_date else "")
@@ -229,7 +234,7 @@ def markets_html(nums: dict, data_date: str, history: dict | None = None, live: 
         marked = marked or bool(_mark(r.get("mark")))
         usual = f'<span class="ob-sub">{_x(r.get("x_usual"))} usual</span>' if _num(r.get("x_usual")) is not None else ""
         gauge = " ob-gauge" if name in _LEVEL_TILES or name == "US10Y" else ""      # its level is the figure to read first
-        rows += (f'<div class="ob-mk-row" role="row"><div class="ob-mk-name" role="rowheader">{_txt(_BENCH_LABEL.get(name, name))}'
+        rows += (f'<div class="ob-mk-row" role="row"><div class="ob-mk-name" role="rowheader">{_txt(_NAMES.get(name, name))}{f" <small>{name}</small>" if name in _FUNDS else ""}'
                  f'<span class="ob-sub">' + '<span class="ob-dot"> · </span>'.join(f'<span class="bf-nw">{f}</span>' for f in far) + "</span>"
                  f'{_mark(r.get("mark"))}</div>'
                  f'<div class="ob-mk-fig{gauge}" role="cell">{_figure(name, close, r.get("chg_pct"), r.get("bp"))}{usual}</div>'
@@ -240,7 +245,7 @@ def markets_html(nums: dict, data_date: str, history: dict | None = None, live: 
     last = (nums.get("health") or {}).get("last_us_session")
     head = ('<div class="ob-mk-row ob-mk-head" role="row"><div role="columnheader">Market</div>'
             f'<div role="columnheader">At the close<small>{_txt(_date(last)) if last else "last session"}</small></div>'
-            f'<div role="columnheader">Now<small>since {_txt(_date(last, "%a")) + "’s close" if last else "that close"}</small></div>'
+            f'<div role="columnheader">Now<small>since {_txt(_date(last, "%A")) if last else "that close"}</small></div>'
             f'<div class="ob-mk-line" role="columnheader">{"3 months" if drawn else ""}</div></div>')
     prov = ("“At the close” is from the morning report. “Now” is a live quote, counted from that close; “—” means there "
             "is none." + (" “Highest” / “lowest” compares with this site’s own earlier daily reports." if marked else "")

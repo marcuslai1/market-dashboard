@@ -194,7 +194,7 @@ def test_the_line_of_time_tells_a_date_once():
     assert "Made up" not in page                                                      # its quote is not in the text
     near, far = line.split('<details class="dp-more dp-later">')
     assert "Jobless Claims" not in near                                               # the text's own event stands in for it
-    assert "Jobless Claims" in far and "2 more dates, to 14 February" in far          # the same words a week later are another date
+    assert "Jobless Claims" in far and "2 more dates from our calendar, 7 January to 14 February" in far          # the same words a week later are another date
 
 
 def test_the_section_links_lead_to_sections_on_the_page():
@@ -248,6 +248,6 @@ def test_a_story_says_what_its_answer_answers_and_keeps_a_multiple_out_of_the_he
             "**2. The truce runs to July**\n- **What changed:** It was signed.\n")
     page = one_briefing_html({"data_date": "2026-12-24", "sections": {"briefing": text}, "numbers": {}})
     assert "Nvidia +4.4%: a report of a large order</h3>" in page and '<span class="dp-st-x">a move of 0.8 × its usual day</span>' in page
-    assert page.count("Business or mood?") == 1 and ">The business</span>" in page and "A driver: orders." in page
+    assert page.count("<span>Business or mood?</span>") == 1 and page.count('class="dp-how"') == 1 and ">The business</span>" in page and "A driver: orders." in page
     # With no "In one minute" the page opens with the big picture's own headline, once.
     assert '<h2 class="dp-title">Chips led a broad rise.</h2>' in page and page.count("Chips led a broad rise.") == 1

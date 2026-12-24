@@ -177,9 +177,13 @@ def _span(d: dict) -> str:
     first = (min(was, now) - start).days / (end - start).days * 100
     kinds = ("dr-expected", "dr-agreed") if now > was else ("dr-agreed", "dr-expected")
     a, b = (d["was"], d["now"]) if now > was else (d["now"], d["was"])
-    return (f'<div class="dr-two">{_figure(a)}{_figure(b, cls=" dr-r")}</div>'
-            f'<div class="dr-box dr-time"><i class="{kinds[0]}" style="width:{first:.1f}%"></i><i class="{kinds[1]}" style="width:{100 - first:.1f}%"></i></div>'
-            f'<p class="dr-ends"><span>{_txt(d["start"].get("text") or "Today")}</span></p>')
+    # Each date stands at its own end of the bar, the one inside it above and the later one below: side by side above it, the
+    # first date was read as the bar's beginning.
+    side = f"margin-left:{first:.1f}%" if first <= 55 else f"margin-right:{100 - first:.1f}%"
+    word = "added" if now > was else "cut"
+    return (f'<div class="dr-at{"" if first <= 55 else " dr-at-r"}" style="{side}">{_figure(a)}</div>'
+            f'<div class="dr-box dr-time"><i class="{kinds[0]}" style="width:{first:.1f}%"></i><i class="{kinds[1]}" style="width:{100 - first:.1f}%">{word if first <= 75 else ""}</i></div>'
+            f'<div class="dr-ends"><span>{_txt(d["start"].get("text") or "Today")}</span>{_figure(b, cls=" dr-r")}</div>')
 
 
 _DRAW = {"share": _share, "bars": _bars, "scale": _scale, "span": _span}

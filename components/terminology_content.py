@@ -727,8 +727,9 @@ SECTIONS = [
              "was before. Lengths are to scale within one drawing. A story without figures "
              "that can be set side by side has no drawing."),
             ("The answer beside a headline",
-             "What the evidence says so far about the story, in the briefing's own words, such "
-             "as “Can't tell yet”. The reasons are in the story under it."),
+             "<b>The business</b>: the news touches what a company earns its money with. <b>Only the "
+             "mood</b>: it moved buyers and sellers, not the business. <b>Can't tell yet</b>: the "
+             "pages read do not settle it. The reasons are in the story under it."),
             ("The line of time",
              "What has happened, now, and what is dated ahead, in Singapore time. An estimate or "
              "a report that is not confirmed says so in its line."),

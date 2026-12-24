@@ -56,6 +56,8 @@ _SOON = 8
 _SIZE = re.compile(r"([^:]{2,40}? [+−-]\d[\d.]*%), (\d[\d.]* ×)(?: usual)?(?=[:.,;\s]|$)")
 #: the briefing's three answers in words that stand alone beside a headline; the line below keeps the writer's
 _ANSWER = {"driver": "The business", "mood": "Only the mood"}
+_HOW = ("Business or mood? “The business”: the news touches what a company earns its money with. “Only the mood”: it moved "
+        "buyers and sellers, not the business.")
 
 
 def _words(body: str) -> str:
@@ -124,11 +126,14 @@ def _said(names: list, stories: list, watchlist: dict | None) -> dict:
 
 # ── the parts of the page ────────────────────────────────────────────────────
 
-def _hero(day: str, chips: str, opening: str, picture: str) -> str:
+def _hero(day: str, chips: str, opening: str, picture: str, last: str = "") -> str:
     size = "" if len(opening) <= 62 else " dp-long"
+    # The day of the page is Singapore's, the prices are of New York's last session: "Thursday ... most rose" was read as
+    # Thursday's result (a reader who had never seen the page, 25 Dec 2026).
+    asof = f' <span>US prices: {_txt(_date(last, "%A"))}’s close</span>' if last else ""
     title = (f'<h2 class="dp-title{size}">{_inline(opening)}</h2>' if opening
              else f'<h2 class="dp-title">{_txt(_date(day, "%A %-d %B"))}</h2>')
-    return (f'<section class="dp-hero" id="sec-day"><div class="dp-top"><p class="dp-date">{_txt(_date(day, "%A %-d %B"))}</p>'
+    return (f'<section class="dp-hero" id="sec-day"><div class="dp-top"><p class="dp-date">{_txt(_date(day, "%A %-d %B"))}{asof}</p>'
             f'<div class="bf-chips">{chips}</div></div>{title}{picture}</section>')
 
 
@@ -168,6 +173,8 @@ def _what_matters(title: str, body: str, drawn: list) -> str:
     draws = {str(s.get("story")): s.get("draw") for s in drawn if isinstance(s, dict)}
     shown = [d for (n, _, _), w in zip(stories, wholes, strict=True) if (d := draws.get(n)) and not dr.problems(d, w)]
     key = dr.key_html(set().union(*(dr.states(d) for d in shown))) if shown else ""
+    if any(_verdict([ln for ln in b.split("\n") if ln.strip()]) for _, _, b in stories):
+        key = f'<p class="dp-how">{_HOW}</p>' + key
     return _section(title, key + _words(before) + "".join(
         _story(n, h, b, draws.get(n), w) for (n, h, b), w in zip(stories, wholes, strict=True)), "dp-stories", "today")
 
@@ -252,8 +259,9 @@ def _time_line(title: str, body: str, latest: dict, nums: dict, line: list, text
             f'<div><p>You are here: this briefing was written</p></div></li>') if written else ""
     ahead = f'<ol class="dp-tl">{items(rows, "dp-next")}</ol>' if rows else ""
     if later:
-        ahead += (f'<details class="dp-more dp-later"><summary>{len(later)} more date{"s" if len(later) != 1 else ""}, to '
-                  f'{_txt(_date(max(r[0] for r in later), "%-d %B"))}</summary><ol class="dp-tl">{items(later, "dp-next")}</ol></details>')
+        ends = [_date(f(r[0] for r in later), "%-d %B") for f in (min, max)]
+        ahead += (f'<details class="dp-more dp-later"><summary>{len(later)} more date{"s" if len(later) != 1 else ""} from our calendar, '
+                  f'{_txt(" to ".join(dict.fromkeys(ends)))}</summary><ol class="dp-tl">{items(later, "dp-next")}</ol></details>')
     note = ('<p class="bf-prov">Brighter lines are from the text; the others are the calendar’s. Hours are Singapore time; a line without '
             "one has only its local date. Dates far out are often estimates and may move.</p>")
     return _section("What happened, and what comes next",
@@ -324,13 +332,14 @@ def one_briefing_html(latest: dict, report_date: str | None = None, day_watchlis
             + (_what_matters(matters[0], matters[1], drawn.get("stories") or []) if matters[1].strip() else "")
             + (_hope(hope[0], hope[1]) if hope[1].strip() else "")
             + _names(named[0] or "Names", rows, rest, also_moved_html(
-                [r for r in nums.get("also_moved") or [] if isinstance(r, dict)], [r[1] for r in rows]))
+                [r for r in nums.get("also_moved") or [] if isinstance(r, dict)], [r[1] for r in rows]).replace(
+                "Also moved, not looked up:", "Next by size against the usual day, not looked up:"))
             + "".join(_section(h, _words(b)) for h, b in body.values())
             + _time_line(since[0], since[1], latest, nums, drawn.get("line") or [], text)
             + _section(short[0], _words(short[1]), "dp-short")
             + _breadth(nums) + _health(record, nums)
             + (f'<div class="tp ob dp-closing">{_blocks(closing)}</div>' if closing else "")
             + f'<div class="bf-foot">{_txt(FOOT)}</div>')
-    hero = _hero(day, chips, opening, picture)
+    hero = _hero(day, chips, opening, picture, str((nums.get("health") or {}).get("last_us_session") or ""))
     return card_container(eyebrow="DAILY BRIEFING", headline="", lane="lede",
                           body_html=f'<div class="bf dp"{" data-stale=" + chr(34) + "1" + chr(34) if stale else ""}>{hero}{_jump(hero + page)}{page}</div>')
