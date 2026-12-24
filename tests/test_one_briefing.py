@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 from components.briefing.daily_briefing import briefing_card_html
-from components.briefing.one_briefing import markets_html, text_html, top_html
+from components.briefing.one_briefing import markets_html, text_html
 
 TEXT = """**Briefing for Friday 18 December 2026**
 US prices: the close of Thursday 17 Dec.
@@ -79,10 +79,11 @@ def test_markup_and_odd_links_in_the_text_stay_text():
 def test_the_card_carries_the_text_then_what_nobody_typed():
     out = briefing_card_html({"latest": _latest()}, "2026-12-18", day_watchlist={
         k: {"chg_pct": v, "price": 1.0} for k, v in (("BE", 9.0), ("AMD", 11.6), ("MU", 7.2), ("NVDA", 11.8), ("INTC", 5.0))})
-    order = [out.index(x) for x in ("Friday 18 December", "The big picture", "Names</h2>", "Markets", "Also moved", "Dates ahead",
+    order = [out.index(x) for x in ("Friday 18 December", "dp-pic", "<h3>Markets</h3>", "The big picture", "What matters</h2>",
+                                    "The hope, and what is on record</h2>", "Names</h2>", "Also moved", "What happened, and what comes next",
                                     "Data notes")]
     assert order == sorted(order)
-    assert "US GDP<small>21:30</small>" in out and "US closed</b>" in out
+    assert "<b>21:30</b> US GDP</p>" in out and "<p>US closed</p>" in out
     assert "Written 14:10 SGT" in out and 'data-stale="1"' not in out
     assert 'data-stale="1"' in briefing_card_html({"latest": _latest()}, "2026-12-21")
 
@@ -94,15 +95,32 @@ MINUTE = TEXT.replace("## The big picture", """**In one minute**
 ## The big picture""", 1).replace("- **What changed:** $63.61B.", "- **What changed:** $63.61B.\n- **Driver or mood:** A driver: prices.")
 
 
-def test_the_summary_opens_the_page_with_its_first_sentence_large():
-    out = top_html(MINUTE)
-    assert '<p class="ob-opening">Most of our names rose, 27 of 28.</p><p class="ob-point">The fund gained 3.3%.</p>' in out
-    assert out.count('<li class="ob-point">') == 1 and "ob-asof" in out
-    card = briefing_card_html({"latest": _latest(MINUTE)}, "2026-12-18")
-    assert card.index("ob-minute") < card.index("bf-cols") < card.index("The big picture")
-    long = top_html("**In one minute**\n" + "A very long opening sentence " * 6 + "ends here. Then more.\n\n## A\n")
-    assert "ob-opening" not in long and "ends here. Then more." in long
-    assert "ob-minute" not in top_html(TEXT)                                 # a text without one draws as before
+def _page(text=TEXT, **over):
+    return briefing_card_html({"latest": _latest(text, **over)}, "2026-12-18")
+
+
+def test_every_sentence_of_the_text_is_on_the_page():
+    """The page sets the parts in another order and other forms; nothing the writer said may be lost on the way."""
+    extra = MINUTE.replace("## Names", "## A part nobody planned\n\nIt has a line of its own.\n\n- And a bullet.\n\n## Names")
+    for text in (TEXT, MINUTE, extra):
+        seen = re.sub(r"[\s:]", "", html.unescape(re.sub(r"<[^>]+>", "", _page(text))))
+        for line in text.split("\n")[1:]:
+            line = re.sub(r"\]\([^)\s]+\)|[\[*]|^- |^#+ |^\*\*\d+\. ", "", re.sub(r"^\*\*\d+\. ", "", line)).replace("]", "")
+            for cell in line.split("|"):
+                for sentence in re.split(r"(?<=[.!?])\s+", cell):
+                    said = re.sub(r"[\s:]", "", sentence)
+                    if not re.fullmatch(r"-*", said) and sentence != "AMD +11.6%, 1.9 ×.":      # drawn as a figure: below
+                        assert said in seen, sentence
+    assert '<b>AMD</b> <span class="bf-up">+11.6%</span><small>1.9 ×</small>' in _page()
+
+
+def test_the_page_opens_with_the_summarys_first_sentence():
+    card = _page(MINUTE)
+    assert re.search(r'<h2 class="dp-title">Most of our names rose, 27 of 28\.</h2>', card)
+    assert card.count("Most of our names rose, 27 of 28") == 1 and card.index("dp-title") < card.index("The fund gained 3.3%.")
+    long = _page("**In one minute**\n" + "A very long opening sentence " * 6 + "ends here. Then more.\n\n## A\n\nx")
+    assert '<h2 class="dp-title">Friday 18 December</h2>' in long and "ends here. Then more." in long
+    assert "In one minute" not in _page(TEXT)                                 # a text without one draws without it
 
 
 def test_an_answer_stands_beside_its_own_headline_only():
@@ -155,22 +173,23 @@ def test_the_first_sentence_of_an_items_news_is_marked_and_nothing_else_is():
 
 
 def test_the_texts_sizes_follow_its_importance():
-    """A section, a story's headline, the summary, a sentence, where it comes from: each a clear step, on a
-    computer and on a phone. The headings beside the text are smaller than a story's headline, and so is a
-    market's move."""
+    """The day, a section, a story's headline, its news, a sentence, where it comes from: each a clear step, on a
+    phone and on a computer. What is read is never dimmed."""
     css = (Path(__file__).resolve().parent.parent / "assets" / "theme.css").read_text(encoding="utf-8")
-    wide, phone = css.split("/* ── Text by importance")[1].split("@media (max-width: 719px)", 1)
+    page = css.split("/* ── The day's page (2026-12-25)")[1]
+    phone, wide = page.split("@container", 1)[0], page.split("@container (min-width: 900px) {\n  .dp .dp-title")[1]
 
     def size(part, rule):
         return float(re.search(re.escape(rule) + r"[^{]*\{[^}]*font-size: ([\d.]+)px", part).group(1))
 
-    text, beside = size(wide, ".ob .tp-text"), ".bf:has(> .ob-top) .bf-sh h3"
-    for part in (wide, phone):
-        section, headline = size(part, ".ob .tp-h"), size(part, ".ob .tp-headline")
-        assert section >= headline + 3 and headline >= text + 2 and size(part, beside) <= headline
-    assert size(wide, ".ob-mk .ob-mk-fig:not(.ob-gauge) .ob-mv") < size(wide, ".ob .tp-headline")
-    assert text >= 16 > size(wide, ".ob .ob-cite") >= 14 and size(wide, ".ob .ob-point") > text
-    assert "color" not in re.search(r"\.ob \.tp-text, \.ob \.tp-fear td \{([^}]*)\}", wide).group(1)    # never dimmed
+    text = size(phone, ".dp .ob .tp-text")
+    assert (size(phone, ".dp .dp-title.dp-long") > size(phone, ".dp .dp-h ") > size(phone, ".dp .dp-st-h ") > size(phone, ".dp .dp-h3 ")
+            > size(phone, ".dp .dp-brief p") > text >= 17 > size(phone, ".dp .ob .ob-cite") >= 14)
+    assert size(phone, ".dp .bf-sh h3") == size(phone, ".dp .dp-h ")            # a section is a section, whoever drew it
+    assert size(wide, ".dp .dp-st-h") > size(wide, ".dp .dp-h,") > size(phone, ".dp .dp-h ")
+    assert "color: var(--ink)" in re.search(r"\.dp \.ob \.tp-text, [^{]*\{([^}]*)\}", phone).group(1)
+    body = re.sub(r"/\*.*?\*/", "", page, flags=re.S)
+    assert min(map(float, re.findall(r"font-size: ([\d.]+)px", body))) >= 12.5
 
 
 def test_what_is_read_on_the_other_pages_is_no_smaller_than_it_should_be():

@@ -20,7 +20,14 @@ import datetime as _dt
 import re
 
 from components.briefing import drawings as dr
-from components.briefing.daily_briefing_v2 import _breadth, _date, _health, _movers, _num, _x
+from components.briefing.daily_briefing_v2 import (
+    _breadth,
+    _date,
+    _health,
+    _num,
+    _x,
+    also_moved_html,
+)
 from components.briefing.day_picture import full_name, picture_html, short_name
 from components.briefing.one_briefing import (
     FOOT,
@@ -281,7 +288,7 @@ def one_briefing_html(latest: dict, report_date: str | None = None, day_watchlis
         key = next((k for k in body if k.startswith(start)), None)
         return body.pop(key) if key else ("", "")
 
-    big, matters, hope, named, markets, since, also = (take(s) for s in (
+    big, matters, hope, named, markets, since, short = (take(s) for s in (
         "the big picture", "what matters", "the hope", "names", "markets", "since the close", "also in the news"))
     rows, rest = _named(named[1])
     stories, _ = _stories(matters[1])
@@ -298,10 +305,11 @@ def one_briefing_html(latest: dict, report_date: str | None = None, day_watchlis
     page = (first
             + (_what_matters(matters[0], matters[1], drawn.get("stories") or []) if matters[1].strip() else "")
             + (_hope(hope[0], hope[1]) if hope[1].strip() else "")
-            + _names(named[0] or "Names", rows, rest, _movers(record, nums, [], None))
+            + _names(named[0] or "Names", rows, rest, also_moved_html(
+                [r for r in nums.get("also_moved") or [] if isinstance(r, dict)], [r[1] for r in rows]))
             + "".join(_section(h, _words(b)) for h, b in body.values())
             + _time_line(since[0], since[1], latest, nums, drawn.get("line") or [], text)
-            + _section(also[0], _words(also[1]), "dp-short")
+            + _section(short[0], _words(short[1]), "dp-short")
             + _breadth(nums) + _health(record, nums)
             + (f'<div class="tp ob dp-closing">{_blocks(closing)}</div>' if closing else "")
             + f'<div class="bf-foot">{_txt(FOOT)}</div>')

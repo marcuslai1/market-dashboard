@@ -725,6 +725,36 @@ def _shared(items: list) -> list:
     return out
 
 
+def also_moved_html(also: list, shown: list) -> str:
+    """The other names that moved, one row a name; ``shown`` are the names the card already prints above it."""
+    if not also:
+        return ""
+    # One row a name (name, move, size against its usual day, volume). It was one
+    # sentence of names joined by middots: fourteen of them ran 14 lines on a phone.
+    # A size or a volume that is not a figure is left out: "usual" alone said nothing.
+    # Two listings of one company read as one name ("SK Hynix" in Korea and its US listing):
+    # a name the card shows more than once carries its ticker here.
+    shown = shown + [str(a.get("name") or "") for a in also]
+
+    def also_name(a: dict) -> str:
+        name = str(a.get("name") or a.get("key") or "")
+        tick = str(a.get("key") or "").split("_")[0]
+        twice = name and shown.count(name) > 1 and tick and tick != name
+        return logo_html(a.get("key"), name) + _txt(name) + (f' <small>{_txt(tick)}</small>' if twice else "")
+
+    also_rows = "".join(
+        f'<li><span class="bf-also-n">{also_name(a)}</span>'
+        f'<span class="bf-also-m{_dir(a.get("chg_pct"))}">{_signed(a.get("chg_pct"))}</span>'
+        f'<span class="bf-also-x">' + " · ".join(
+            ([f'{_x(a.get("x_usual"))} usual'] if _num(a.get("x_usual")) is not None else [])
+            + ([f'vol {_vol(a)}'] if _num(a.get("vol_ratio")) is not None else [])) + '</span></li>'
+        for a in also)
+    if len(also) > _ALSO_OPEN:
+        return (f'<details class="bf-also"><summary><b>Also moved, not looked up:</b> {len(also)} names'
+                f'</summary><ul>{also_rows}</ul></details>')
+    return f'<div class="bf-also"><b>Also moved, not looked up:</b><ul>{also_rows}</ul></div>'
+
+
 def _movers(latest: dict, nums: dict, sources: list, watchlist: dict | None = None) -> str:
     # Every name's day move on one scale, above the few the table names (day_strip.py).
     strip = day_strip_html(watchlist) if watchlist else ""
@@ -777,33 +807,7 @@ def _movers(latest: dict, nums: dict, sources: list, watchlist: dict | None = No
     table = strip + (f'<table class="bf-movers"><thead><tr><th scope="col">Name</th><th scope="col">Move</th>'
                      f'<th scope="col">Why</th></tr></thead><tbody>{rows}</tbody></table>' if rows else "")
     also = [a for a in nums.get("also_moved") or [] if isinstance(a, dict)]
-    if also:
-        # One row a name (name, move, size against its usual day, volume). It was one
-        # sentence of names joined by middots: fourteen of them ran 14 lines on a phone.
-        # A size or a volume that is not a figure is left out: "usual" alone said nothing.
-        # Two listings of one company read as one name ("SK Hynix" in Korea and its US listing):
-        # a name the card shows more than once carries its ticker here.
-        shown = [str((mv.get(it["key"]) or {}).get("name") or "") for g in groups.values() for it in g]
-        shown += [str(a.get("name") or "") for a in also]
-
-        def also_name(a: dict) -> str:
-            name = str(a.get("name") or a.get("key") or "")
-            tick = str(a.get("key") or "").split("_")[0]
-            twice = name and shown.count(name) > 1 and tick and tick != name
-            return logo_html(a.get("key"), name) + _txt(name) + (f' <small>{_txt(tick)}</small>' if twice else "")
-
-        also_rows = "".join(
-            f'<li><span class="bf-also-n">{also_name(a)}</span>'
-            f'<span class="bf-also-m{_dir(a.get("chg_pct"))}">{_signed(a.get("chg_pct"))}</span>'
-            f'<span class="bf-also-x">' + " · ".join(
-                ([f'{_x(a.get("x_usual"))} usual'] if _num(a.get("x_usual")) is not None else [])
-                + ([f'vol {_vol(a)}'] if _num(a.get("vol_ratio")) is not None else [])) + '</span></li>'
-            for a in also)
-        if len(also) > _ALSO_OPEN:
-            table += (f'<details class="bf-also"><summary><b>Also moved, not looked up:</b> {len(also)} names'
-                      f'</summary><ul>{also_rows}</ul></details>')
-        else:
-            table += f'<div class="bf-also"><b>Also moved, not looked up:</b><ul>{also_rows}</ul></div>'
+    table += also_moved_html(also, [str((mv.get(it["key"]) or {}).get("name") or "") for g in groups.values() for it in g])
     aside = ("table grouped by when the price was taken" if strip else "grouped by when the price was taken") if rows else ""
     return _sec("Names that moved", table, aside, kind="price", anchor="movers",
                 # "Moves of 2x or more are always looked up" stood here until 2026-11-25, under fifteen

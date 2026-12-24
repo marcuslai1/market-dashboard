@@ -31,6 +31,9 @@ _VIEWS = (("s", 288, 560, tuple(range(32, 14, -2)), 3, 36), ("p", 326, 560, tupl
 _GAP = 4
 #: The scale always reaches this far on each side, so a quiet day does not look like a wild one.
 _LEAST_UP, _LEAST_DOWN = 3.0, -1.5
+#: A move beyond this many times the third largest (and beyond ``_FAR`` percent) would press all the others into a few
+#: pixels: SiTime's −70% of 7 Dec 2026. It stands at the edge with an arrow and its true figure; 10 days of 211 have one.
+_BEYOND, _FAR = 2.5, 8.0
 _TICKS = (20, 15, 10, 5, -5, -10, -15, -20)
 #: Fewer companies with a move than this make no picture.
 _LEAST = 5
@@ -58,29 +61,33 @@ def _hit(a: tuple, b: tuple) -> bool:
             and a[1] < b[1] + b[3] + _GAP and b[1] < a[1] + a[3] + _GAP)
 
 
-def _tag_width(key: str) -> float:
-    return max(len(short_name(key)) * 8.2, 52) + 8
+def _tag_width(key: str, width: int) -> float:
+    """The room a name takes beside its logo: the widest letters of its size (14px, 15.5px on a wide window) and the gap."""
+    return max(len(short_name(key)) * (9.9 if width >= 900 else 8.9), 54) + 8
 
 
 def place(names: list, width: int, height: int, sizes: tuple, named: int, right: int) -> dict:
-    """Where each company stands in one view: ``{"size", "zero", "ticks", "at": {key: (x %, y px, named)}}``.
+    """Where each company stands in one view: ``{"size", "zero", "ticks", "off", "at": {key: (x %, y px, named)}}``;
+    ``off`` are the moves too large for the scale.
 
     ``y`` is the top of the logo; its middle is the move, exactly. The largest moves choose first. A name is dropped
     before a logo is made smaller for it, and the logos of one picture share one size."""
-    hi = max([_LEAST_UP] + [v for _, v, _ in names])
-    lo = min([_LEAST_DOWN] + [v for _, v, _ in names])
+    sizes_of = sorted((abs(v) for _, v, _ in names), reverse=True)
+    limit = max(_FAR, _BEYOND * sizes_of[2]) if len(sizes_of) > 2 else float("inf")
+    hi = min(limit, max([_LEAST_UP] + [v for _, v, _ in names]))
+    lo = max(-limit, min([_LEAST_DOWN] + [v for _, v, _ in names]))
     order = sorted(names, key=lambda n: (-abs(n[1]), n[0]))
     for size in sizes:
         top, low = 8 + size / 2, height - 8 - size / 2
 
         def y(v: float, top=top, low=low) -> float:
-            return top + (hi - v) / (hi - lo) * (low - top)
+            return top + (hi - min(max(v, lo), hi)) / (hi - lo) * (low - top)
 
         taken, at = [], {}
         for rank, (key, move, _) in enumerate(order):
             spot = None
             for tag in ((1, 0) if rank < named else (0,)):
-                w, h = size + (_tag_width(key) if tag else 0), max(size, 38) if tag else size
+                w, h = size + (_tag_width(key, width) if tag else 0), max(size, 38) if tag else size
                 middle = (width - right - w) / 2
                 for step in range(0, int(width / 2) + 2, 2):
                     for x in ((middle,) if not step else (middle + step, middle - step)):
@@ -101,7 +108,7 @@ def place(names: list, width: int, height: int, sizes: tuple, named: int, right:
     else:                                       # so crowded that even the smallest logos meet: they may overlap
         for key, move, _ in order:
             at.setdefault(key, ((width - right - size) / 2 / width * 100, y(move) - size / 2, False))
-    return {"size": size, "zero": y(0.0), "at": at, "ticks": [(t, y(t)) for t in _TICKS if lo < t < hi]}
+    return {"size": size, "zero": y(0.0), "off": {k for k, v, _ in names if not lo <= v <= hi}, "at": at, "ticks": [(t, y(t)) for t in _TICKS if lo < t < hi]}
 
 
 def picture_html(watchlist: dict | None, said: dict | None = None, usual: dict | None = None, note: str = "") -> str:
@@ -115,7 +122,7 @@ def picture_html(watchlist: dict | None, said: dict | None = None, usual: dict |
     ticks = "".join(
         f'<span class="dp-tick dp-in-{v}" style="top:{y:.1f}px">{"+" if t > 0 else "−"}{abs(t)}%</span>'
         for v, p in views.items() for t, y in p["ticks"])
-    out = ""
+    out, off = "", next(iter(views.values()))["off"]            # the scale's ends are the same in every view
     for key, move, part in sorted(names, key=lambda n: (-n[1], n[0])):
         where = "".join(f"--{v}x:{p['at'][key][0]:.2f}%;--{v}y:{p['at'][key][1]:.1f}px;" for v, p in views.items())
         shown = "".join(f" dp-tag-{v}" for v, p in views.items() if p["at"][key][2])
@@ -123,7 +130,7 @@ def picture_html(watchlist: dict | None, said: dict | None = None, usual: dict |
         # so that on a phone it is on the screen and never on the company that was tapped.
         above = "".join(f" dp-up-{v[0]}" for v in _VIEWS if views[v[0]]["at"][key][1] > v[2] / 2)
         name, figure = full_name(key), _pct(move)
-        tag = f'<span class="dp-tag{shown}"><b>{_txt(short_name(key))}</b>{figure}</span>' if shown else ""
+        tag = f'<span class="dp-tag{shown}"><b>{_txt(short_name(key))}</b>{figure}{(" ↑" if move > 0 else " ↓") if key in off else ""}</span>' if shown else ""
         words = (said or {}).get(key) or "<p>This briefing gives no reason for the move.</p>"
         size = (usual or {}).get(key)
         facts = " · ".join(x for x in (f"{_txt(size)} its usual day" if size else "",
@@ -136,7 +143,8 @@ def picture_html(watchlist: dict | None, said: dict | None = None, usual: dict |
                 f'{words}</div></details>')
     up, down = sum(round(v, 2) > 0 for _, v, _ in names), sum(round(v, 2) < 0 for _, v, _ in names)
     flat = len(names) - up - down
+    far = "An arrow marks a move too large for this scale. " if off else ""
     size = "".join(f"--{v}s:{p['size']}px;--{v}z:{p['zero']:.1f}px;" for v, p in views.items())
     return (f'<div class="dp-pic" style="{size}"><div class="dp-sea"></div><div class="dp-plot">{ticks}{out}</div>'
             f'<p class="dp-cap"><b>{up} rose, {down} fell{f", {flat} did not move" if flat else ""}.</b> Above the line rose, '
-            f'below it fell; the further from the line, the bigger the move. Tap or click a company.</p>{note}</div>')
+            f'below it fell; the further from the line, the bigger the move. {far}Tap or click a company.</p>{note}</div>')

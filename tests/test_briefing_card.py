@@ -248,6 +248,9 @@ def test_v2_card_css_never_puts_a_verdict_colour_on_this_surface():
         # every name's day move (components/briefing/day_strip.py), the direction of a price move too.
         ".bf .ds-dot.ds-up": "color: var(--up);",
         ".bf .ds-dot.ds-down": "color: var(--down);",
+        # Since 2026-12-25: a company's day move beside its name in the day's page (components/briefing/day_page.py).
+        ".dp-nm .bf-up": "color: var(--up);",
+        ".dp-nm .bf-down": "color: var(--down);",
     }
     seen = set()
     for selector, body in rules:

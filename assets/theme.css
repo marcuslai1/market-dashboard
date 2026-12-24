@@ -3879,6 +3879,8 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .dp-co > summary::-webkit-details-marker { display: none; }
 .dp-co > summary::before { content: ""; position: absolute; inset: -5px; }
 .dp-co .lg { position: relative; flex: none; width: var(--s); height: var(--s); margin: 0; border-radius: 22%; background-size: cover; }
+.dp-co .lg-none::before { font-size: calc(var(--s) * 0.5); line-height: var(--s); }
+.dp-names .lg-none::before { font-size: 22px; line-height: 44px; }
 .dp-co[open] .lg, .dp-co > summary:focus-visible .lg { outline: 3px solid #fff; outline-offset: 3px; }
 .dp-co > summary:focus-visible { outline: none; }
 .dp-tag { position: relative; display: none; font-size: 13.5px; font-weight: 500; line-height: 1.2; white-space: nowrap; color: #fff; }
