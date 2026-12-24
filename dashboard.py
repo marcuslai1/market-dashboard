@@ -36,6 +36,7 @@ from components.masthead import render_masthead_and_nav
 from components.watchlist import render_watchlist, render_watchlist_toolbar
 from components.watchlist.grid import past_report_notice_html
 from lib import data_loader as _data_loader
+from lib import pills as _pills
 from lib.cards import data_health_banners_html
 from lib.data_loader import (
     list_report_dates,
@@ -46,7 +47,7 @@ from lib.data_loader import (
     load_text_asset,
 )
 from lib.logos import logos_css
-from lib.pills import _render_live_caption, live_caption_html
+from lib.pills import _render_live_caption
 from live_prices import fetch_live_quotes, overlay_live
 
 # ── Config ──
@@ -76,6 +77,8 @@ LIVE_PRICES = True
 # an older lib.data_loader in memory after a push (see the card's arguments below), and a name it
 # does not have would take every page down. Without it there is no second view until the reboot.
 load_briefing_page = getattr(_data_loader, "load_briefing_page", lambda: None)
+# The same for the caption's markup, which the one briefing sets inside its Markets block.
+live_caption_html = getattr(_pills, "live_caption_html", lambda live, enabled: "")
 
 # The Briefing page's two views when a trial page is on file: the card (the default)
 # and the day's briefing in a new layout, on trial (components/briefing/trial_page.py).
