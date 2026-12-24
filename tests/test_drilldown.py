@@ -458,8 +458,8 @@ def test_earnings_history_beat_and_miss_encoding():
 
 def test_earnings_history_coming_quarter_snapshot():
     html = render_drilldown_detail_html("NVDA", {}, earnings_hist=_eh_rows())
-    assert "upcoming" in html
-    assert "91.82B" in html and ">est<" in html
+    assert "not out yet" in html
+    assert "91.82B" in html and ">expected<" in html
 
 
 def test_earnings_history_missing_margins_render_dash():

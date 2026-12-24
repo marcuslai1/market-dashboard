@@ -201,6 +201,11 @@ def _num_label(v: float, nd: int = 1) -> str:
     return f"{v:,.{nd}f}".replace("-", "−")
 
 
+def _eps_label(v: float) -> str:
+    """Earnings per share as printed: cents where they count, none on a figure in the thousands (won)."""
+    return _num_label(v, 0 if abs(v) >= 1000 else 2)
+
+
 def _val_label(v: float) -> str:
     """Bar label to the data's own precision: up to 3 decimals, trailing zeros trimmed (41.456,
     23.86, 8.87). Owner 2026-09-29, "11.2 to 11.3 is 0.8?": at one decimal 11.315 printed as
@@ -425,15 +430,15 @@ def eps_chart_html(series: dict, currency: str = "US$", company: tuple | None = 
         tip = f"{lab} {yr}: EPS {q['eps']:.2f}" + (f"; analysts expected {est:.2f}" if est is not None else "")
         rv, ev = _shown(q["eps"], nd=2), _shown(est, nd=2)                 # as printed, 2 decimals
         beat = _pct(rv, ev) if ev and rv and ev > 0 and rv > 0 else ""
-        cols.append({"label": lab, "year": yr, "bar": q["eps"], "val": _num_label(q["eps"], 2),
-                     "tick": est, "tick_val": _num_label(est, 2) if est is not None else "", "beat": beat,
+        cols.append({"label": lab, "year": yr, "bar": q["eps"], "val": _eps_label(q["eps"]),
+                     "tick": est, "tick_val": _eps_label(est) if est is not None else "", "beat": beat,
                      "tip": tip})
         vs_an.append(beat)
-        ests.append(_num_label(est, 2) if est is not None else "")
+        ests.append(_eps_label(est) if est is not None else "")
     if coming and cest is not None:
         lab, yr = period_label(coming["qe"])
         cols.append({"label": lab, "year": yr, "coming": {"est": cest, "band": company, "whisker": None,
-                     "val": f"~{_num_label(cest, 2)}"}, "tip": f"{lab} {yr} (coming): analysts expect {cest:.2f}"})
+                     "val": f"~{_eps_label(cest)}"}, "tip": f"{lab} {yr} (coming): analysts expect {cest:.2f}"})
         vs_an.append("")
         ests.append("")
     aria = f"Earnings per share by quarter, {currency}: " + ", ".join(

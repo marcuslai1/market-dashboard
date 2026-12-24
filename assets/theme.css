@@ -4159,6 +4159,36 @@ details.tk-details > summary { font-size: 14px; }
   .tk-drilldown .dd-side, .tk-drilldown .dd-figs { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* the quarters behind an opened company: a table on a wide window, a short block a quarter on a phone */
+.eps-beat { color: var(--up); } .eps-miss { color: var(--down); }
+.tk-drilldown :is(.eps-beat, .eps-miss, .eps-flat) { font-size: inherit; font-family: inherit; }
+.tk-drilldown .ep-table { font-family: var(--font-fig); font-variant-numeric: tabular-nums; }
+.tk-drilldown .ep-table th { font-family: var(--font-body); font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-3); white-space: normal; vertical-align: bottom; }
+.tk-drilldown .ep-table td { font-family: var(--font-fig); font-size: 14.5px; color: var(--ink); }
+.tk-drilldown .ep-table :is(th, td) { border-left: 0; border-right: 0; }
+.tk-drilldown .ep-table td:first-child { font-weight: 600; }
+.tk-drilldown .eh-soon td { color: var(--ink-3); }
+.tk-drilldown .eh-spark { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 4px 0 10px; font-size: 13.5px; color: var(--ink-3); }
+.ec-block :is(.ec-val, .ec-tv, .ec-tvb, .ec-g, .ec-rc) { font-family: var(--font-fig); font-size: 13px; }
+.ec-block :is(.ec-x, .ec-x small) { font-size: 12.5px; }
+.ec-block :is(.ec-key, .ec-rh) { font-size: 13.5px; letter-spacing: 0; }
+@container ec-block (max-width: 330px) {
+  .ec-block :is(.ec-x, .ec-x small) { font-size: 11px; }
+  .ec-block .ec-rc { font-size: 12px; letter-spacing: -0.02em; white-space: nowrap; }
+}
+@media (max-width: 719px) {
+  .tk-drilldown .dd-pair .dd-pair-lbl.dd-pair-lbl { font-size: 13px; }
+  .tk-drilldown table.stack-m tr { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px 10px; padding: 14px 0; }
+  .tk-drilldown table.stack-m td { grid-column: span 4; display: flex; flex-direction: column; justify-content: flex-end; padding: 0; border: 0; font-size: 15px; }
+  .tk-drilldown table.stack-m td:first-child { grid-column: 1 / -1; font-size: 15.5px; font-weight: 700; }
+  .tk-drilldown table.stack-m td:nth-child(n + 5) { grid-column: span 3; }
+  .tk-drilldown table.stack-m td[data-l]::before { font-family: var(--font-body); font-size: 12.5px; font-weight: 400; line-height: 1.25; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+  /* a quarter that is not out has only what is expected of it */
+  .tk-drilldown table.stack-m .eh-soon td:is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7), :nth-child(8)) { display: none; }
+  .tk-drilldown table.stack-m .eh-soon td:is(:nth-child(2), :nth-child(5)) { grid-column: span 6; display: block; }
+  .tk-drilldown table.stack-m .eh-bare td:nth-child(n + 5) { display: none; }
+}
+
 /* Terminology */
 .term-era { margin-top: 40px; max-width: 78ch; font-size: 14.5px; }
 .stTextInput input::placeholder { color: var(--ink-3) !important; opacity: 1; }
