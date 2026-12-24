@@ -969,7 +969,7 @@ pre, code, .stCodeBlock { font-family: var(--mono) !important; }
 /* ── Row cells ────────────────────────────────────────────────────────────── */
 .tk-tick { min-width: 0; }
 .tk-tick-id { display: flex; align-items: center; gap: 6px; }
-.tk-tick-tk { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tk-co { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Clipped to one line on purpose. A long cluster name ("AI power infrastructure")
    wrapped to three lines and made its row visibly taller than its neighbours,
    which defeats a scanning surface: uniform row height is what lets the eye run
@@ -3219,11 +3219,11 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
       A row of "000660.KS" told an outsider nothing, and the group's name under every ticker
       repeated the group's own heading: under a heading it is no longer printed beside a
       named company (a sales-growth order has no headings and keeps it). */
-.tk-tick-name {
+.tk-sym {
   font-family: var(--font-body); font-size: 12px; letter-spacing: 0; color: var(--color-text-3);
   margin-top: 1px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.tk-scroll:has(> .tk-group) .tk-tick-name + .tk-tick-cluster { display: none; }
+.tk-scroll:has(> .tk-group) .tk-tick-cluster { display: none; }
 /* A PC row on one line (it was two: the day's move under the price, the distance under
    the earnings date, the figure under the 50-day bar), 64px to about 40. 34 companies took
    3.6 screens of a 1440 x 900 window. From 1160px, where the seven tracks' minimums
@@ -3237,17 +3237,16 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
    of the build, 2026-12-04). */
 @media (min-width: 1160px) {
   .tk-row, details.tk-details > summary {
-    grid-template-columns: minmax(190px, 1.7fr) minmax(180px, 1fr) minmax(64px, 0.7fr) minmax(64px, 0.7fr)
+    grid-template-columns: minmax(172px, 1.5fr) minmax(236px, 1.6fr) minmax(64px, 0.7fr) minmax(64px, 0.7fr)
       minmax(168px, 1.4fr) minmax(44px, 0.5fr) minmax(140px, 1fr);
   }
   details.tk-details > summary { padding: 9px 12px; }
   details.tk-details > summary > .tk-tick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 9px; }
-  details.tk-details > summary > .tk-tick .tk-tick-name { flex: 1 1 0; margin-top: 0; }
+  details.tk-details > summary > .tk-tick .tk-sym { flex: 1 1 0; margin-top: 0; }
   details.tk-details > summary > .tk-tick .tk-tick-cluster { flex-basis: 100%; }
-  details.tk-details > summary > .tk-last { display: grid; grid-template-columns: minmax(0, 1fr) 92px; column-gap: 9px; align-items: baseline; }
-  details.tk-details > summary .tk-last-chg { display: grid; grid-template-columns: 58px 30px; column-gap: 4px; align-items: baseline;
-    text-align: right; font-size: 12px; }
-  details.tk-details > summary .tk-last-chg .ext-tag { justify-self: start; margin-left: 0; }
+  details.tk-details > summary > .tk-last { display: grid; grid-template-columns: minmax(0, 1fr) 58px 84px; column-gap: 9px; align-items: baseline; }
+  details.tk-details > summary .tk-last-chg { text-align: right; white-space: nowrap; font-size: 12px; }
+  details.tk-details > summary .tk-after { text-align: left; }
   details.tk-details > summary > .tk-earn { display: grid; grid-template-columns: minmax(0, 1fr) 84px; column-gap: 7px; align-items: baseline; }
   details.tk-details > summary .tk-earn-sub { margin-top: 0; text-align: left; white-space: nowrap; }
   details.tk-details > summary > .tk-ext { flex-direction: row; align-items: center; gap: 9px; }
@@ -3263,11 +3262,10 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
    the price ends, "Δ" where the move ends, "Earnings" where the date ends, and "vs 50-day"
    is centred on the bar alone. Below 1160px a cell is two lines, both set to the cell's
    own edge, and the labels stay as they were. The numbers here are the block's above
-   and .tk-ext-track's: 92px, 9px, 58px; 84px + 7px; 196px, 9px, 46px. */
+   and .tk-ext-track's: 58px, 84px, 9px; 84px + 7px; 196px, 9px, 46px. */
 @media (min-width: 1160px) {
-  .tk-row.tk-head > .tk-h-last { display: grid; grid-template-columns: minmax(0, 1fr) 92px; column-gap: 9px; }
+  .tk-row.tk-head > .tk-h-last { display: grid; grid-template-columns: minmax(0, 1fr) 58px 84px; column-gap: 9px; }
   .tk-row.tk-head > .tk-h-last > .tk-h-sep { display: none; }
-  .tk-row.tk-head > .tk-h-last > .tk-h-chg { width: 58px; }
   /* A flex line packed to its end, on one line: where the track is at its 140px minimum
      (windows of about 1160 to 1300px) the 49px left of the padding is narrower than the
      word, and the word then runs a few px to the LEFT, into the column gap, with its right
@@ -3284,7 +3282,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 @media (min-width: 719.01px) and (max-width: 1159.98px) {
   details.tk-details > summary > .tk-tick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
   details.tk-details > summary > .tk-tick .tk-tick-id { flex: 0 0 100%; }
-  details.tk-details > summary > .tk-tick .tk-tick-name { flex: 0 1 auto; margin-top: 1px; }
+  details.tk-details > summary > .tk-tick .tk-sym { flex: 0 1 auto; margin-top: 1px; }
   details.tk-details > summary > .tk-tick .tk-tick-cluster { flex: 1 1 0; min-width: 0; margin-top: 0; }
 }
 @media (max-width: 719px) {
@@ -3309,9 +3307,9 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
   /* The name gives way before the group does: in a sales-growth order (no headings) a closed
      row still names its group, after the company's name. Under headings the rule above hides
      it, and an opened row shows it on a line of its own (the layout review's rule). */
-  details.tk-details > summary > .tk-tick .tk-tick-name { margin-top: 0; font-size: 12.5px; flex: 0 1 auto; }
+  details.tk-details > summary > .tk-tick .tk-sym { margin-top: 0; font-size: 12.5px; flex: 0 1 auto; }
   details.tk-details > summary > .tk-tick .tk-tick-cluster { flex: 0 2 auto; }
-  details.tk-details[open] > summary .tk-tick-name + .tk-tick-cluster { display: block; flex-basis: 100%; }
+  details.tk-details[open] > summary .tk-sym + .tk-tick-cluster { display: block; flex-basis: 100%; }
   .tk-last-chg { font-size: 12.5px; }
   /* 8. An opened row's Technicals and Valuation: two columns of small cells, the label over
         its figure. Each was a full-width row with the label at one edge and the figure at
@@ -3681,29 +3679,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 /* a label column drops the colon, so the words after it start the line */
 .ob .tp-line > .tp-text::first-letter { text-transform: uppercase; }
 
-/* Look, second pass (mock-up, 2026-12-25): the summary first and largest, each item's answer beside its headline, the
-   markets once. */
-/* the summary runs across the page; what each price is as of is said under it (first in the markup, so a screen reader
-   hears it before the figures) */
-.ob-top { display: flex; flex-direction: column; padding: 6px 0 22px; }
-.ob-top .ob-asof { order: 2; padding: 18px 0 0; }
-.ob-top .ob-asof .tp-text { font-size: 13.5px; line-height: 1.5; max-width: 110ch; }
-.ob-minute { order: 1; }
-.ob .ob-minute-h { font-family: var(--font-display) !important; font-size: 14px !important; font-weight: 600 !important;
-  letter-spacing: 0.1em !important; text-transform: uppercase !important; line-height: 1.3; color: var(--eyebrow) !important; }
-.ob-minute-in { display: grid; gap: 18px; margin-top: 12px; }
-.ob .ob-minute-lead { display: grid; gap: 12px; align-content: start; }
-.ob .ob-opening { font-family: var(--font-body); font-size: 23px; font-weight: 600; line-height: 1.26; color: var(--ink);
-  max-width: 30ch; text-wrap: balance; }
-.ob .ob-point { font-size: 16.5px; line-height: 1.5; color: var(--ink); max-width: 66ch; }
-.ob .ob-minute ul { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; }
-.ob .ob-minute li.ob-point { padding: 11px 0; border-top: 1px solid var(--rule); }
-@container (min-width: 900px) {
-  .ob-minute-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); column-gap: 48px; }
-  .ob .ob-opening { font-size: 30px; line-height: 1.2; }
-  .ob .ob-minute li.ob-point:first-child { padding-top: 0; border-top: 0; }
-}
-
+/* The one briefing's text and its markets (2026-12-25): each item's answer beside its headline, the markets once. */
 /* an item's answer beside its headline: ink only, the more settled the answer the fuller the chip */
 .ob .ob-head { display: grid; gap: 8px; justify-items: start; }
 .ob .tp-sec > .ob-head:not(:nth-child(2)) { margin-top: 16px; }
@@ -3746,18 +3722,10 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
   .ob-mk .ob-gauge .ob-none { flex: 0 0 100%; font-size: 17px; }
   .ob-mk-fig > .ob-sub { order: 2; }
 }
-/* one column: the markets come right after the summary, before the text */
-@media (max-width: 1219.98px) {
-  .bf:has(> .ob-top) { display: flex; flex-direction: column; }
-  .bf:has(> .ob-top) .ob-markets { order: 1; }
-  .bf:has(> .ob-top) :is(.ob:not(.ob-top), .bf-sec:not(.bf-mast, .ob-markets), .bf-foot) { order: 2; }
-}
-
 /* What the reader reads is white; grey is for labels, times and notes about the data (owner 2026-12-25: "using
    grey text for content ... makes it hard to read through"). Until then the stories were a step greyer than the
    calendar. A heading stands out by its size and weight, not by being the only white text. */
 .ob .tp-text, .ob .tp-fear td { color: var(--ink); }
-.bf:has(> .ob-top) .bf-brsec li { color: var(--ink); }
 .ob .tp-text > em:only-child { color: var(--ink-2); }
 .ob-mk .ob-mk-name .ob-sub, .ob-mk .ob-mk-fig .ob-sub { font-size: 13px; color: var(--ink-2); }
 @container (max-width: 480px) { .ob-mk .ob-mk-name .ob-sub { font-size: 12.5px; } }
@@ -3775,19 +3743,12 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .ob .tp-text, .ob .tp-fear td { font-size: 16px; line-height: 1.6; max-width: 62ch; }
 .ob .ob-news .ob-first { font-weight: 600; }
 .ob .ob-news > .tp-tag { color: var(--eyebrow); }
-.ob .ob-point { font-size: 17px; }
 .ob .ob-asof .tp-text { font-size: 14px; }
 /* where a fact comes from, in brackets after it */
 .ob .ob-cite { font-size: 14px; font-weight: 400; color: var(--ink-3); }
 .ob .ob-cite .ob-link { color: inherit !important; }
 .ob .ob-cite .ob-link:hover { color: var(--ink) !important; }
 
-/* beside it, the numbers and dates to look things up in: smaller headings, one weight, plain rails */
-.bf:has(> .ob-top) { --metric-input: var(--accent); }
-.bf:has(> .ob-top) .bf-sh h3 { font-size: 19px !important; }
-.bf:has(> .ob-top) .bf-sh h3::before { background: var(--accent); }
-.bf:has(> .ob-top) .bf-far li b { font-weight: 400; color: var(--ink-2); border-left-color: var(--rule-strong); }
-.bf:has(> .ob-top) .bf-far li time { color: var(--ink); }
 /* a market's move is a figure to look up, not louder than a story's headline */
 .ob-mk .ob-mk-fig:not(.ob-gauge) .ob-mv { font-size: 19px; }
 
@@ -3811,7 +3772,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 @media (min-width: 1160px) {
   details.tk-details > summary .tk-last-px { font-size: 14.5px; font-weight: 600; }
   details.tk-details > summary .tk-last-chg { font-size: 14px; font-weight: 600; }
-  .tk-tick-name { font-size: 13px; }
+  .tk-sym { font-size: 13px; }
   .tk-row.tk-head { font-size: 11.5px; letter-spacing: 0.06em; }
   .tk-earn-sub, .tk-ext-num, .tk-group-move { font-size: 12px; }
   .tk-group-name { font-size: 13px; }
@@ -3830,7 +3791,6 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
     .ob .tp-h { font-size: 23px !important; }
     .ob .tp-headline { font-size: 18.5px !important; max-width: none; }
     .ob .tp-text, .ob .tp-fear td { max-width: none; }
-    .bf:has(> .ob-top) .bf-sh h3 { font-size: 18.5px !important; }
   }
 }
 
@@ -3911,7 +3871,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .dp .dp-h { font-family: var(--font-body) !important; font-size: 28px !important; font-weight: 800 !important; line-height: 1.1 !important;
   letter-spacing: -0.02em !important; color: var(--ink) !important; margin-bottom: 18px; }
 .dp .dp-h3 { font-family: var(--font-body) !important; font-size: 20px !important; font-weight: 700 !important; color: var(--ink) !important; margin: 30px 0 12px; }
-.dp .ob .tp-text, .dp .ob .ob-point { font-size: 17px; line-height: 1.58; color: var(--ink); max-width: 64ch; }
+.dp .ob .tp-text { font-size: 17px; line-height: 1.58; color: var(--ink); max-width: 64ch; }
 .dp .ob .tp-headline { font-family: var(--font-body) !important; font-size: 21px !important; font-weight: 700 !important; line-height: 1.25; margin-bottom: 14px; }
 .dp .ob .tp-tag, .dp .tp-tag { font-family: var(--font-body); font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--eyebrow); }
 .dp .ob .tp-lines { gap: 14px; }
@@ -4081,3 +4041,123 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 @container (max-width: 325.98px) { .dp-tag-s { display: block; } .dp-in-s { display: block; } }
 @container (min-width: 560px) and (max-width: 899.98px) { .dp-tag-m { display: block; } .dp-in-m { display: block; } }
 @container (min-width: 1180px) { .dp-tag-w { display: block; } .dp-in-w { display: block; } }
+
+/* ── One voice for the three pages (2026-12-25) ──────────────────────────────
+   The day's page is set in Schibsted Grotesk; the header, the tabs, the Watchlist and
+   Terminology were in condensed capitals, so changing page felt like changing site.
+   What is read or names something is Schibsted, in ordinary capitals. The condensed face
+   stays where figures stand in columns: a Watchlist row and the tables of an opened one. */
+/* Figures in columns are Barlow: Schibsted's equal-width digits give the comma and the point a digit's width too. */
+:root { --font-fig: 'Barlow', 'Schibsted Grotesk', sans-serif; --font-body: 'Schibsted Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+
+.stApp { font-variant-numeric: normal; }
+.tk-row :is(div, span), .tk-drilldown :is(.dd-pair-val, .dd-rung-px, .dd-rung-pct) { font-family: var(--font-fig); font-variant-numeric: tabular-nums; }
+.tk-row.tk-head :is(div, span) { font-family: var(--font-body); }
+details.tk-details > summary :is(.tk-last, .tk-5d, .tk-1mo, .tk-ext-num, .tk-rsi, .tk-earn, .tk-last div, .tk-earn div) { font-family: var(--font-fig); font-variant-numeric: tabular-nums; }
+
+.masthead:not(.section-head) { align-items: baseline; border-bottom: 0; padding-bottom: 4px; }
+.masthead:not(.section-head) .title { font-family: var(--font-body); font-size: 23px; font-weight: 800; letter-spacing: -0.03em; text-transform: none; }
+.masthead:not(.section-head) .right { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.masthead .right .date { font-family: var(--font-body); font-size: 15.5px; font-weight: 700; }
+.masthead .right .date-sub { font-family: var(--font-body); font-size: 13.5px; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+.st-key-page_nav [role="radiogroup"] { gap: 24px !important; }
+.st-key-page_nav [role="radiogroup"] > label { font-family: var(--font-body) !important; font-size: 16px !important; font-weight: 600;
+  letter-spacing: -0.005em !important; text-transform: none; }
+.st-key-page_nav [role="radiogroup"] > label :is(p, div) { font-family: inherit; font-size: inherit; letter-spacing: inherit; }
+
+/* the Watchlist: who, then what the price did */
+.tk-co { font-family: var(--font-body); font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+.tk-sym { font-family: var(--font-display); font-size: 13px; color: var(--ink-3); }
+.tk-row.tk-head { font-family: var(--font-body); font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+.tk-group { padding-top: 30px; }
+.tk-group-name { font-family: var(--font-body); font-size: 18px; font-weight: 700; letter-spacing: -0.015em; text-transform: none; color: var(--ink); }
+.tk-group-count { font-size: 14px; }
+.tk-group-move { font-family: var(--font-body); font-size: 13px; }
+.tk-sortline { font-family: var(--font-body); font-size: 14px; letter-spacing: 0; text-transform: none; }
+.tk-tick-cluster { font-family: var(--font-body); font-size: 12px; letter-spacing: 0; text-transform: none; }
+details.tk-details > summary { font-size: 14px; }
+/* under a heading a row never repeats its group: the opened company names it beside its month */
+.tk-scroll:has(> .tk-group) details.tk-details.tk-details > summary .tk-tick-cluster { display: none; }
+.tk-after { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tk-after .ext-tag { font-size: 10px; }
+.tk-earn-date { font-size: 14px; }
+.tk-last-px { white-space: nowrap; }
+:is(.tk-group-move, .tk-group-count, .pc-facts, .pc-note) { font-variant-numeric: normal; }
+.tk-method, .tk-foot { font-family: var(--font-body); font-size: 14px; line-height: 1.55; letter-spacing: 0; text-transform: none; opacity: 1; color: var(--ink-3); }
+@media (min-width: 1160px) {
+  .tk-row.tk-head { font-size: 13px; letter-spacing: 0; }
+  details.tk-details > summary { padding: 10px 12px; }
+  details.tk-details > summary > .tk-tick .tk-tick-id > .lg { --lg: 24px; }
+  details.tk-details > summary .tk-last-px, details.tk-details > summary .tk-last-chg { font-size: 15px; }
+}
+@media (min-width: 1160px) and (max-width: 1320px) { .tk-row.tk-head { font-size: 12px; letter-spacing: 0; } }
+@media (min-width: 719.01px) and (max-width: 1159.98px) {
+  .tk-last > :is(.tk-last-chg, .tk-after) { display: inline-block; }
+  .tk-after { margin-left: 5px; font-size: 12px; }
+}
+@media (max-width: 719px) {
+  .masthead:not(.section-head) { flex-direction: row; justify-content: space-between; flex-wrap: wrap; }
+  .masthead:not(.section-head) .title { font-size: 20px; }
+  .masthead .right .date { font-size: 14px; } .masthead .right .date-sub { font-size: 12.5px; }
+  .st-key-page_nav [role="radiogroup"] { gap: 20px !important; }
+  /* two lines a company: who, the price, the day; then the longer moves and, at the right, a price from
+     outside the session. The results date joins them only when it is two weeks away or less. */
+  details.tk-details > summary { padding: 13px 4px; }
+  details.tk-details > summary > div.tk-last:nth-child(2) { display: contents; }
+  .tk-last > :is(.tk-last-px, .tk-last-chg) { order: 2; flex: none; }
+  .tk-last > .tk-after { order: 7; flex: 1 1 0; text-align: right; margin-top: 5px; }
+  details.tk-details > summary > .tk-tick .tk-tick-id > .lg { --lg: 22px; border-radius: 5px; }
+  details.tk-details > summary > .tk-tick .tk-sym { flex: 0 1 auto; }
+  details.tk-details > summary > div:nth-child(7) { order: 8; flex: 0 0 100%; justify-content: flex-start; }
+  details.tk-details > summary > div.tk-earn[data-far] { display: none; }
+  details.tk-details > summary > div:nth-child(7)::before { content: "Results"; }
+  details.tk-details > summary > div:nth-child(n + 3)::before { font-family: var(--font-body); font-size: 11.5px; letter-spacing: 0; text-transform: none; }
+  .tk-group { padding: 26px 4px 6px; }
+  .tk-group-move { white-space: normal; }
+}
+
+/* an opened company: what it does, five figures, then the chart with the news beside it */
+.tk-drilldown .dd-card { border-left: 0; padding-left: 0; }
+.tk-drilldown .dd-what { font-size: 17px; line-height: 1.5; color: var(--ink); max-width: 74ch; margin: 2px 0 20px; }
+.tk-drilldown .dd-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 20px 28px; margin: 0 0 30px; padding: 18px 0 20px;
+  border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule-strong); }
+.tk-drilldown .dd-keys dt { font-size: 13.5px; font-weight: 400; color: var(--eyebrow); }
+.tk-drilldown .dd-keys dd { margin: 2px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--ink); }
+.tk-drilldown .dd-keys .dd-key-note { margin-top: 5px; font-size: 13.5px; font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--ink-3); }
+.tk-drilldown .dd-side { display: grid; gap: 26px; align-content: start; }
+.tk-drilldown .dd-grid > .dd-side:only-child { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.tk-drilldown .dd-eyebrow, .tk-drilldown .dd-section, .tk-drilldown details.dd-drawer > summary, .tk-drilldown .pc-title {
+  font-family: var(--font-body); font-size: 16px; font-weight: 700; letter-spacing: -0.01em; text-transform: none; color: var(--ink); }
+.tk-drilldown :is(.dd-sub, .dd-rung-head) { font-family: var(--font-body); font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+.tk-drilldown .dd-news-title { font-size: 15.5px; line-height: 1.4; }
+.tk-drilldown .dd-news-meta { font-family: var(--font-body); font-size: 13px; }
+.tk-drilldown :is(.dd-pair, .dd-ladder) { font-size: 14.5px; }
+.tk-drilldown details.dd-drawer { border: 0; border-top: 1px solid var(--rule-strong); }
+.tk-drilldown details.dd-drawer + details.dd-drawer, .tk-drilldown details.dd-drawer:first-of-type { margin-top: 0; }
+.tk-drilldown details.dd-drawer:last-of-type { border-bottom: 1px solid var(--rule-strong); }
+.tk-drilldown details.dd-drawer > summary { padding: 13px 0; min-height: 48px; box-sizing: border-box; }
+.tk-drilldown details.dd-drawer > .dd-drawer-body { padding: 4px 0 22px; }
+.tk-drilldown .dd-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 48px; align-items: start; }
+@media (max-width: 1219.98px) {
+  .tk-drilldown .dd-grid { grid-template-columns: minmax(0, 1fr); }
+  .tk-drilldown .dd-side { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+}
+@media (max-width: 719px) {
+  .tk-drilldown { padding: 16px 6px 20px; }
+  .tk-drilldown .dd-what { font-size: 16px; margin-bottom: 16px; }
+  .tk-drilldown .dd-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 18px; margin-bottom: 24px; }
+  .tk-drilldown .dd-keys dd { font-size: 21px; } .tk-drilldown .dd-keys .dd-key-note { font-size: 13px; }
+  .tk-drilldown .dd-side, .tk-drilldown .dd-figs { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Terminology */
+.term-era { margin-top: 40px; max-width: 78ch; font-size: 14.5px; }
+.stTextInput input::placeholder { color: var(--ink-3) !important; opacity: 1; }
+.section-head.masthead { border-bottom: 0; padding-bottom: 0; }
+.section-head h2, .section-head.masthead h2 { font-family: var(--font-body) !important; font-weight: 700 !important; letter-spacing: -0.025em !important; }
+.section-head.masthead h2 { font-size: 40px !important; }
+.section-head .sub { font-family: var(--font-body); font-size: 14px; letter-spacing: 0; text-transform: none; }
+:is(.term-status, .term-index-head, .term-subhead) { font-family: var(--font-body); font-size: 14px; letter-spacing: 0; text-transform: none; }
+.term-index-item, .term-door > summary { font-family: var(--font-body) !important; font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.term-label { font-family: var(--font-body); font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+@media (max-width: 719px) { .section-head.masthead h2 { font-size: 30px !important; } }

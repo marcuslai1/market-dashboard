@@ -64,8 +64,8 @@ def test_watchlist_opens_with_two_selects_and_no_heading_or_quote_strip():
     assert 'class="pulse-grid"' not in page                 # the quote strip is the Briefing's
     assert "The Watchlist" not in page and "section-head" not in page
     # What the heading's subtitle used to say now rides on the sort line.
-    assert "open a row for the detail" in page
-    assert "LIVE" in page                                   # the live line stays
+    assert "open a company for the detail" in page
+    assert "Live prices" in page                                   # the live line stays
 
 
 def test_briefing_keeps_the_quote_strip():

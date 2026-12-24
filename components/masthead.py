@@ -29,7 +29,7 @@ _NAV_LABELS: dict[str, str] = {}
 
 #: The pipeline's scheduled weekday run (MarketReport task scheduler), used only
 #: when a report carries no ``meta.generated_at``.
-SCHEDULED_RUN_SGT = "12:05"
+SCHEDULED_RUN_SGT = "13:05"
 
 
 def run_time_sgt(meta: dict | None) -> str:
@@ -77,7 +77,6 @@ def render_masthead_and_nav(current: str) -> str:
         # for the page's one <h1>.
         f'<div class="masthead-brand">'
         f'<span class="title">The Market Report</span>'
-        f'<span class="kicker">Morning Briefing · Market Data Daily</span>'
         f'</div>'
         f'<div class="right">'
         f'<div class="date">{long_date}</div>'

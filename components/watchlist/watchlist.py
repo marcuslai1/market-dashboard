@@ -20,6 +20,8 @@ table follows at once.
 """
 from __future__ import annotations
 
+from datetime import date
+
 import streamlit as st
 
 from components.watchlist.company_profile import profiles_by_key
@@ -48,6 +50,14 @@ from lib.data_loader import (
 )
 
 
+def _pick_date(iso: str) -> str:
+    """``24 Dec 2026`` in the date select, which is 140px wide on a phone; anything else as it came."""
+    try:
+        return f"{(d := date.fromisoformat(str(iso))).day} {d:%b %Y}"
+    except ValueError:
+        return str(iso)
+
+
 def render_watchlist_toolbar(dates_desc: list[str]) -> tuple[str, str]:
     """The page's two controls on one row: Report date and Order. Returns
     ``(selected date, order)``.
@@ -62,7 +72,8 @@ def render_watchlist_toolbar(dates_desc: list[str]) -> tuple[str, str]:
     # experimental sort; missing file → no control, the fixed order only.
     has_growth = bool(growth_by_key(load_growth()))
     with st.container(key="wl_toolbar"):
-        selected = st.selectbox("Report date", dates_desc, index=0, key="watchlist_date")
+        selected = st.selectbox("Report date", dates_desc, index=0, key="watchlist_date",
+                                format_func=_pick_date)
         order = ORDER_CLUSTERS
         if has_growth:
             order = st.selectbox("Order", ORDERS, index=0, key="wl_order")
@@ -88,8 +99,8 @@ def render_watchlist(watchlist: dict, report_date: str | None = None,
         # the "click a row" hint the page heading used to (the heading went with
         # the layout review of 2026-11-24, P1).
         st.markdown(
-            '<div class="tk-sortline">Grouped by cluster, largest first · names A–Z '
-            '· the same order every day · open a row for the detail</div>',
+            '<div class="tk-sortline">Grouped by business, the largest group first · the same order every day '
+            '· open a company for the detail</div>',
             unsafe_allow_html=True,
         )
 

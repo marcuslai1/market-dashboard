@@ -168,13 +168,14 @@ def test_every_listed_company_has_a_short_name():
     assert not sorted(t for t in active if not TICKER_NAMES.get(t))
 
 
-def test_a_row_names_its_company_beside_the_ticker():
+def test_a_row_names_its_company_then_the_ticker():
     row = render_ticker_details_html("000660_KS", {"price": 1253000, "currency": "KRW", "chg_pct": -5.65})
     tick = row.split('<div class="tk-tick">', 1)[1].split('<div class="tk-last">', 1)[0]
-    assert '<div class="tk-tick-name">SK Hynix</div>' in tick
-    assert tick.index("tk-tick-tk") < tick.index("tk-tick-name") < tick.index("tk-tick-cluster")
+    assert '<span class="tk-co">SK Hynix</span></div><div class="tk-sym">000660.KS</div>' in tick
+    assert tick.index("tk-co") < tick.index("tk-sym") < tick.index("tk-tick-cluster")
+    assert "tk-sym" not in render_ticker_details_html("AMD", {"price": 1.0})        # one word is not printed twice
     unnamed = render_ticker_details_html("ZZZZ", {"price": 1.0})
-    assert "tk-tick-name" not in unnamed
+    assert '<span class="tk-co">ZZZZ</span>' in unnamed and "tk-sym" not in unnamed
 
 
 def test_the_quote_strip_colours_only_prices_a_reader_can_hold():
@@ -256,16 +257,15 @@ def test_the_passs_text_sizes_stay_inside_the_cards_order():
 
 def test_a_closed_row_names_its_group_where_no_heading_does():
     # Under group headings the group is not repeated beside a named company; the rule asks for a heading.
-    assert ".tk-scroll:has(> .tk-group) .tk-tick-name + .tk-tick-cluster { display: none; }" in PASS
+    assert ".tk-scroll:has(> .tk-group) .tk-tick-cluster { display: none; }" in PASS
     hides = re.findall(r"^[^{}\n]*tk-tick-cluster[^{]*\{[^}]*display: none[^}]*\}", PASS, flags=re.M)
     assert hides and all(":has(> .tk-group)" in h for h in hides)
 
 
 def test_a_pc_rows_figures_keep_fixed_slots():
     pc = PASS.split("@media (min-width: 1160px) {", 1)[1].split("\n}\n", 1)[0]
-    assert "details.tk-details > summary .tk-last-chg { display: grid; grid-template-columns: 58px 30px;" in pc
     assert "details.tk-details > summary > .tk-earn { display: grid; grid-template-columns: minmax(0, 1fr) 84px;" in pc
-    assert "details.tk-details > summary > .tk-last { display: grid; grid-template-columns: minmax(0, 1fr) 92px;" in pc
+    assert "details.tk-details > summary > .tk-last { display: grid; grid-template-columns: minmax(0, 1fr) 58px 84px;" in pc
 
 
 # ── narrow phones (320 and 360px), found by measuring the build ─────────────

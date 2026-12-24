@@ -42,13 +42,13 @@ def test_the_label_cells_carry_their_classes_on_their_own_columns():
         "tk-h-left", "tk-h-right tk-h-last", "tk-h-right", "tk-h-right",
         "tk-h-center tk-h-ext", "tk-h-right", "tk-h-right tk-h-earn"]
     assert [re.sub(r"<[^>]+>", "", inner) for _, inner in cells] == [
-        "Ticker", "Last · Δ", "5 d", "1 mo", "vs 50-day", "RSI", "Earnings"]
+        "Company", "Price · Day", "5 days", "1 month", "vs 50-day", "RSI", "Earnings"]
 
 
 def test_the_last_label_is_two_parts_and_a_separator():
     last = _cells()[1][1]
-    assert last == ('<span class="tk-h-px">Last</span><span class="tk-h-sep"> · </span>'
-                    '<span class="tk-h-chg">Δ</span>')
+    assert last == ('<span class="tk-h-px">Price</span><span class="tk-h-sep"> · </span>'
+                    '<span class="tk-h-chg">Day</span>')
     # the bar's label sits in a box of its own; the other four are plain text
     assert _cells()[4][1] == '<span class="tk-h-bar">vs 50-day</span>'
     for i in (0, 2, 3, 5, 6):
@@ -63,15 +63,10 @@ def test_the_label_rules_hold_only_on_a_pc_row():
 def test_last_and_its_move_repeat_the_row_cells_slots():
     row = _rule(_ROWS, "details.tk-details > summary > .tk-last")
     label = _rule(_LABELS, ".tk-row.tk-head > .tk-h-last")
-    slots = "display: grid; grid-template-columns: minmax(0, 1fr) 92px; column-gap: 9px;"
+    # the price, the day's move, a price from outside the session (whether or not a row has one)
+    slots = "display: grid; grid-template-columns: minmax(0, 1fr) 58px 84px; column-gap: 9px;"
     assert slots in row and label == slots
-    # the move's slot inside the 92px (the rest is the tag's slot and its gap)
-    chg = _rule(_ROWS, "details.tk-details > summary .tk-last-chg")
-    move = _px(chg, r"grid-template-columns: (\d+)px \d+px")
-    tag, gap = _px(chg, r"grid-template-columns: \d+px (\d+)px"), _px(chg, r"column-gap: (\d+)px")
-    assert move + gap + tag == 92
-    assert _rule(_LABELS, ".tk-row.tk-head > .tk-h-last > .tk-h-chg") == f"width: {move:g}px;"
-    # the separator is not shown, or "Δ" would fall to a second grid line
+    # the separator is not shown, or "Day" would fall to a second grid line
     assert _rule(_LABELS, ".tk-row.tk-head > .tk-h-last > .tk-h-sep") == "display: none;"
 
 

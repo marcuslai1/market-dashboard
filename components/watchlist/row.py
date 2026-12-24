@@ -6,7 +6,7 @@ calls. Drives the click-to-expand watchlist grid in
 ``components.watchlist.watchlist``.
 
 Seven cells, facts only (MarketReport spec 2026-10-01-info-only-watchlist §8,
-O6): Ticker (+ cluster) · Last · Δ · 5 d · 1 mo · vs 50-day · RSI · Earnings.
+O6): Company (+ ticker, cluster) · Price · Day (+ after hours) · 5 days · 1 month · vs 50-day · RSI · Earnings.
 The signal pill, "day N", the changed dot, the R:R column and the per-signal
 rail / tint went on 2026-10-01 (tag ``pre-label-removal``). A report that still
 carries those keys renders the same row as one that does not.
@@ -15,8 +15,8 @@ from __future__ import annotations
 
 from components.watchlist.drilldown import render_drilldown_detail_html
 from components.watchlist.gauge import extension_gauge_html
-from components.watchlist.grid import cluster_of
-from lib.catalog import TICKER_NAMES
+from components.watchlist.grid import cluster_of, day_entry, plain_group
+from lib.catalog import SHORT_NAMES, TICKER_NAMES
 from lib.formatters import (
     _ccy_decimals,
     _ccy_prefix,
@@ -29,6 +29,9 @@ from lib.formatters import (
 )
 from lib.logos import logo_html
 from lib.next_earnings import days_phrase, next_earnings, short_date
+
+#: Days ahead up to which a phone's closed row names the results date.
+_NEAR = 14
 
 
 def _pct_cell(value, decimals: int) -> str:
@@ -53,8 +56,10 @@ def earnings_cell_html(d: dict, report_date: str | None) -> str:
         return '<div class="tk-earn" data-none="1"><div class="tk-earn-date">—</div></div>'
     top = "n/a" if ne.when is None else short_date(ne.when)
     sub = days_phrase(ne)
+    # A phone's row keeps the date only when it is near (``data-far`` hides it there).
+    far = ' data-far="1"' if (ne.days_until or 0) > _NEAR else ""
     return (
-        '<div class="tk-earn">'
+        f'<div class="tk-earn"{far}>'
         f'<div class="tk-earn-date">{top}</div>'
         + (f'<div class="tk-earn-sub">{sub}</div>' if sub else "")
         + '</div>'
@@ -77,6 +82,7 @@ def render_ticker_details_html(tk: str, d: dict, earnings_hist=None,
     order passes none. ``bench_hist`` (optional) is the history of the name's fund
     (``price_chart.benchmark_for``), drawn under the price chart.
     """
+    d = day_entry(d)
     display_tk = _escape_dollars(display_ticker(tk))
     ccy = d.get("currency", "USD")
     pfx = _ccy_prefix(ccy)
@@ -85,26 +91,32 @@ def render_ticker_details_html(tk: str, d: dict, earnings_hist=None,
     chg = d.get("chg_pct")
     d5 = d.get("5d_pct")
     m1 = d.get("1mo_pct")
-    # PRE / POST / NIGHT tag when the live overlay swapped in a price from
-    # outside regular hours (overlay_live sets live_session only in that case).
+    # A PRE / POST / NIGHT price stands beside the regular session's with its own tag; an entry
+    # that carries only the after-hours pair (no regular one to show) keeps the tag on that.
+    after = ""
+    if d.get("after"):
+        px, move, session = d["after"]
+        at = f"{pfx}{_fmt_num(px, dec)}" if px is not None else ""
+        after = (f'<div class="tk-after" title="{at}">{_pct_cell(move, 2)}'
+                 f'{ext_tag_html(session)}</div>')
     ext_tag = ext_tag_html(d.get("live_session"))
 
-    # The company's short name beside the ticker (lib.catalog.TICKER_NAMES); a ticker with no
-    # name on file prints as before. The group's name stays in the markup after it: the
-    # stylesheet shows it where no group heading says it (a sales-growth order, an opened
-    # row on a phone).
+    # The company's name first, its ticker small beside it; a ticker with no name on file stands
+    # alone, and one that is the name (AMD) is not printed twice. The group's name stays in the
+    # markup after it: the stylesheet shows it where no group heading says it.
     name = TICKER_NAMES.get(tk)
-    name_html = f'<div class="tk-tick-name">{_escape_dollars(name)}</div>' if name else ""
+    shown = _escape_dollars(SHORT_NAMES.get(tk) or name or display_ticker(tk))
+    symbol = f'<div class="tk-sym">{display_tk}</div>' if shown != display_tk else ""
     summary = (
         '<summary>'
         '<div class="tk-tick">'
-        f'<div class="tk-tick-id">{logo_html(tk, name)}<span class="tk-tick-tk">{display_tk}</span></div>{name_html}'
-        f'<div class="tk-tick-cluster">{_escape_dollars(cluster_of(tk, d))}</div></div>'
+        f'<div class="tk-tick-id">{logo_html(tk, name)}<span class="tk-co">{shown}</span></div>{symbol}'
+        f'<div class="tk-tick-cluster">{_escape_dollars(plain_group(cluster_of(tk, d)))}</div></div>'
         '<div class="tk-last">'
         '<div class="tk-last-px">'
         f'{f"{pfx}{_fmt_num(price, dec)}" if price is not None else "—"}</div>'
         f'<div class="tk-last-chg {_delta_class(chg)}">'
-        f'{_pct_cell(chg, 2)}{ext_tag}</div></div>'
+        f'{_pct_cell(chg, 2)}{ext_tag}</div>{after}</div>'
         f'<div class="tk-5d {_delta_class(d5)}">{_pct_cell(d5, 1)}</div>'
         f'<div class="tk-1mo {_delta_class(m1)}">{_pct_cell(m1, 1)}</div>'
         f'{extension_gauge_html(d.get("vs_sma50_pct"))}'

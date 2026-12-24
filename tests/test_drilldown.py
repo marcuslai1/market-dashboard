@@ -9,6 +9,8 @@ chip, the trigger / target / invalidation / R:R plate, the R:R drawer and the
 pipeline-detail drawer are gone for EVERY report date: an old report keeps
 those keys in its JSON and nothing here reads them.
 """
+import re
+
 from components.watchlist.drilldown import fact_text, render_drilldown_detail_html
 
 #: A pre-cutover MU entry carrying every label surface the card used to render.
@@ -75,30 +77,53 @@ def test_card_does_not_restate_the_row_that_opened_it():
     the card no longer repeats the ticker, the cluster and the price at its top."""
     html = _html()
     assert "dd-head" not in html
-    assert html.startswith('<div class="dd-card"><div class="dd-grid">')
+    assert html.startswith('<div class="dd-card"><dl class="dd-keys">')
     assert ">Semis<" not in html and "+1.25%" not in html
 
 
-def test_card_order_is_levels_technicals_valuation_news_then_the_drawer():
-    """News & context sits in the grid with the other blocks, ahead of the drawers
-    (layout review 2026-11-24, P8: on a PC it is the third block of the second row)."""
+def test_card_order_is_news_levels_then_all_the_figures_behind_a_heading():
+    """The news stands beside the chart over the levels; the technicals and the valuation, 24 rows of equal
+    weight, are one drawer (2026-12-25)."""
     html = _html({"thesis_highlights": ["HBM is sold out through 2027"],
                   "valuation": {"forward_pe": 12.0}})
-    order = [html.index(x) for x in ('>Levels<', '>Technicals<', '>Valuation<',
-                                      '>News &amp; context<', 'class="dd-drawer"')]
+    order = [html.index(x) for x in ('class="dd-keys"', '>News &amp; context<', '>Levels<', 'class="dd-drawer"',
+                                      '<summary>All the figures</summary>', '>Technicals<', '>Valuation<',
+                                      '<summary>Earnings</summary>')]
     assert order == sorted(order)
     grid = html.split('<div class="dd-grid">', 1)[1].split('<details class="dd-drawer">', 1)[0]
-    assert grid.count('<div class="dd-col">') == 3 and grid.count('<div class="dd-news">') == 1
+    assert grid.count('<div class="dd-col">') == 1 and grid.count('<div class="dd-news">') == 1
+
+
+def test_an_opened_company_starts_with_what_it_does_and_five_figures():
+    d = {"valuation": {"forward_pe": 14.4, "forward_pe_fy_end": "2027-12-31", "cluster_median_pe": 13.7,
+                       "revenue_growth_next_fy_pct": 111.5, "revenue_growth_pct": 162.6},
+         "vs_cluster_1mo_pct": -5.5, "usual_move_pct": 9.0, "price": 35.21,
+         "next_earnings": {"date": "2027-02-18", "days_until": 56, "status": "scheduled", "date_estimated": True}}
+    html = render_drilldown_detail_html("AXTI", d, profile={"what_they_do": "AXT makes wafers (e.g. of InP). It sells $5 parts."})
+    assert '<p class="dd-what">AXT makes wafers (e.g. of InP).</p>' in html
+    keys = html.split('<dl class="dd-keys">')[1].split("</dl>")[0]
+    assert re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", keys) == [
+        ("Price against profit", "14.4 times"), ("Sales growth expected", "+112%"),
+        ("One month, beside its group", "-5.5 points"), ("An ordinary day", "±9.0%"), ("Results", "18 Feb")]
+    assert "profit expected for the year to Dec 2027; 13.7 times in the middle of its group" in keys
+    assert "worse than the middle company in Chips" in keys and "in 56 days, Yahoo's estimate" in keys
+    assert "style=" not in keys and " up" not in keys and " down" not in keys      # figures, no verdicts
+
+
+def test_a_figure_that_is_missing_is_left_out_of_the_first_look():
+    html = render_drilldown_detail_html("AXTI", {"valuation": {"forward_pe": -3.0}, "vs_cluster_1mo_pct": float("nan"),
+                                                 "usual_move_pct": 0})
+    assert "dd-keys" not in html and "nan" not in html.lower()
 
 
 def test_a_card_with_no_blocks_has_no_empty_grid():
     assert "dd-grid" not in render_drilldown_detail_html("NVDA", {})
 
 
-def test_card_has_one_neutral_rail_and_one_drawer():
+def test_card_has_all_the_figures_and_earnings_as_its_drawers():
     html = _html()
     assert html.startswith('<div class="dd-card">')
-    assert html.count('<details class="dd-drawer">') == 1
+    assert html.count('<details class="dd-drawer">') == 2
     assert "<summary>Earnings</summary>" in html
 
 
@@ -301,7 +326,7 @@ def test_band_renders_reactions_without_the_archetype():
 
 def test_earnings_result_headline_lives_in_the_drawer():
     html = _html({"earnings_results_in_news": {"headline": "beat", "source": "Wire"}})
-    drawer = html.split('<details class="dd-drawer">', 1)[1].split("</details>", 1)[0]
+    drawer = html.split('<summary>Earnings</summary>', 1)[1].split("</details>", 1)[0]
     assert '"beat"' in drawer
 
 

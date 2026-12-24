@@ -230,17 +230,16 @@ _HIST = [{"date": f"2026-11-{d:02d}", "price": 200.0 - d, "sma50": 207.0, "sma20
 
 
 
-def test_the_panel_is_one_grid_of_five_blocks_ahead_of_the_drawers():
+def test_the_panel_is_the_chart_with_news_and_levels_beside_it_ahead_of_the_drawers():
     html = render_drilldown_detail_html(
         "NVDA", dict(_NVDA, next_earnings={"date": "2026-12-09", "days_until": 16, "status": "scheduled"}),
         price_hist=_HIST, report_date="2026-11-23", earnings_hist=None)
     assert '<details class="dd-drawer">' in html                # a drawer is there to come after
     grid, rest = html.split('<div class="dd-grid">', 1)[1].split('<details class="dd-drawer">', 1)
-    order = [grid.index(x) for x in ('<div class="pc">', ">Levels<", ">Technicals<", ">Valuation<",
-                                     '<div class="dd-news">')]
+    order = [grid.index(x) for x in ('<div class="pc">', '<div class="dd-side">', '<div class="dd-news">', ">Levels<")]
     assert order == sorted(order)
-    assert grid.count('<div class="dd-col">') == 3
-    assert "dd-news" not in rest and "dd-col" not in rest       # nothing of the grid after a drawer
+    assert grid.count('<div class="dd-col">') == 1
+    assert "dd-news" not in rest and rest.count('<div class="dd-col">') == 2    # the technicals and the valuation
     assert "dd-cols" not in html
 
 

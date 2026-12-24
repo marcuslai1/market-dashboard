@@ -38,6 +38,9 @@ CLUSTER_MAP = _CATALOG["tickers"]["cluster"]
 # and the group's name under every ticker repeated the group's own heading. Hand-kept here
 # (the company cards carry legal names, and four names have no card).
 TICKER_NAMES = _CATALOG["tickers"].get("name", {})
+#: Where a row or a picture has room for a short name only.
+SHORT_NAMES = {"AMD": "AMD", "005930_KS": "Samsung", "TSEM": "Tower", "META": "Meta", "SKHY": "SK Hynix US",
+          "SKHYV": "SK Hynix US", "ASML": "ASML"}
 
 # Decision-relevant tape — 5 benchmarks (design-spec §7). WTI / Gold / DXY were
 # dropped from the tape in the 2026-07 overhaul: they are macro context, carried

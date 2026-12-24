@@ -140,15 +140,24 @@ SECTIONS = [
                "experimental sales growth two-year average latest quarter operating margin "
                "logo logos icon mark marks"),
         "answer": (
-            "Names are grouped by cluster — each group under its own heading — "
-            "and listed in one fixed order. An experimental control above the table can "
-            "sort them by sales growth instead; nothing on the page rates a name."
+            "Companies are grouped by business, each group under its own heading, and "
+            "listed in one fixed order. A control above the table can sort them by sales "
+            "growth instead. Nothing on the page rates a company."
         ),
         "body": (
             _grid([
                 ("Groups",
-                 "Largest cluster first; clusters of equal size by name. A name with no "
-                 "cluster goes in an “Other” group at the end."),
+                 "The largest group first; groups of equal size by name. A company with no "
+                 "group goes in “Other” at the end."),
+                ("Day, and the price beside it",
+                 "<b>Price</b> and <b>Day</b> are the regular session's: during US trading hours "
+                 "they move, after the close they stand. A price from outside those hours is set "
+                 "beside them with its tag (<b>PRE</b> before the open, <b>POST</b> after the "
+                 "close, <b>NIGHT</b> overnight) and its move is counted from that close."),
+                ("Opening a company",
+                 "First what it does and up to five figures, then its price chart with its news and "
+                 "price levels beside it. “All the figures”, the company's profile and its "
+                 "earnings are behind their headings."),
                 ("Names",
                  "Alphabetical by ticker inside each group."),
                 ("Company marks",
@@ -160,11 +169,12 @@ SECTIONS = [
                  "The order is a rule, not a list, so it never moves with the day's prices and "
                  "a newly added ticker slots itself in. Retired tickers are left out."),
                 ("Group header",
-                 "The cluster's name, its number of names and the <b>median</b> day, 5-day and "
-                 "1-month change of its names — the same median the drill-down's “vs cluster” "
-                 "figures are measured against. A cluster with fewer than two names has none."),
+                 "The group's name, how many companies it has, and the day, 5-day and 1-month change "
+                 "of its <b>middle company</b> (the median): half did better, half worse. The “vs "
+                 "cluster” figures of an opened company are measured against it. A group of one "
+                 "has none."),
                 ("Sales growth sort (experimental)",
-                 "<b>Order</b> above the table. “Clusters” is the default. “Sales growth · "
+                 "<b>Order</b> above the table. “By group” is the default. “Sales growth · "
                  "2-year” sorts by the <b>two-year average sales growth</b>: last full year's "
                  "sales to analysts' forecast for next year, as a yearly rate. “Sales growth · "
                  "latest quarter” sorts by the latest reported quarter's sales against the same "
@@ -650,7 +660,7 @@ SECTIONS = [
     # 9 ─────────────────────────────────────────────────────────────────────
     {
         "id": "pulse",
-        "title": "Pulse Strip",
+        "title": "Market Figures",
         "descriptor": "How the benchmarks are formatted",
         "kw": ("pulse strip benchmark benchmarks spy qqq vix us10y soxx usdsgd usd/sgd "
                "sgd singapore dollar currency decimals inverted volatility "
@@ -691,36 +701,45 @@ SECTIONS = [
     # 9b ────────────────────────────────────────────────────────────────────
     {
         "id": "briefing-charts",
-        "title": "Briefing: Strip and Tile Lines",
-        "descriptor": "Two small pictures on the briefing card",
-        "kw": ("briefing chart charts strip dots dot all names day move markets tile tiles "
-               "line lines sparkline hollow part day rose fell scale"),
+        "title": "The Briefing's Pictures",
+        "descriptor": "How to read the drawings on the day's page",
+        "kw": ("briefing picture pictures day logos companies line above below arrow scale move "
+               "drawing drawings story stories expected reported happened stripes striped solid "
+               "outline before dates timeline time now verdict tell yet driver markets close"),
         "answer": (
-            "Two of the briefing card's pictures, both drawn from the morning report: a strip of "
-            "every name's day move on one scale, and a line in five of the Markets tiles. Neither "
-            "rates anything. (The card's other charts, the watchlist through time and the "
-            "earnings bars, explain themselves on the card.)"
+            "Three kinds of picture, all drawn from figures the page also prints: the day's "
+            "companies above and below one line, a drawing beside a story when the story has "
+            "figures to draw, and the dates on one line of time. None of them rates anything."
         ),
         "body": _grid([
-            ("All names",
-             "At the top of Names that moved: one dot per followed name at its day move in "
-             "the morning report, all on one scale with 0% in the middle, in rows by cluster "
-             "(clusters with one name share the last row). Green rose, red fell. A hollow dot is "
-             "a name whose market was still open when the report ran, so its move is part of "
-             "a day. The largest rise and fall are named at the two ends; the table under the "
-             "strip gives the names that were looked up. The figures are the report's, not "
-             "the live quotes, and the strip is left out on a day the card withholds its numbers."),
-            ("Line in a tile",
-             "The price or level over the last 60 morning reports, one point a report, ending "
-             "on the card's day at the tile's own figure. It is drawn for SPY, QQQ, SOXX, the VIX "
-             "and the 10-year yield. Oil, gold and the dollar index have none: their tiles show "
-             "the day's settled price, while the site stores the price at the moment the report "
-             "ran, and the two often differ, so a line would not end at the tile's figure. "
-             "USD/SGD has none because it is stored only to two decimals, which would draw steps. "
-             "A fund's share split is taken out first, as in the drill-down's chart against its "
-             "fund. The line's height always spans at least 2% of the level, so a quiet stretch "
-             "stays flat."),
-        ], label_w="124px"),
+            ("The day's companies",
+             "One logo a company, at the height of its day's move in the morning report: above "
+             "the line it rose, below it fell, and twice as far is twice the move. Left and right "
+             "mean nothing; a logo moves sideways only to make room. The largest moves are named, "
+             "and a tap or a click names any other. An arrow marks a move so much larger than the "
+             "rest that it stands at the picture's edge; its printed figure is the true one. "
+             "Prices are the report's, not live ones."),
+            ("A story's drawing",
+             "An <b>outline</b> is what was expected, a <b>solid</b> shape is what happened, "
+             "<b>stripes</b> are what is reported and not confirmed, and <b>grey</b> is how it "
+             "was before. Lengths are to scale within one drawing. A story without figures "
+             "that can be set side by side has no drawing."),
+            ("The answer beside a headline",
+             "What the evidence says so far about the story, in the briefing's own words, such "
+             "as “Can't tell yet”. The reasons are in the story under it."),
+            ("The line of time",
+             "What has happened, now, and what is dated ahead, in Singapore time. An estimate or "
+             "a report that is not confirmed says so in its line."),
+            ("All names (older briefings)",
+             "The strip of dots at the top of Names that moved is the same picture in small: one "
+             "dot a company at its day's move, 0% in the middle, in rows by group. A hollow dot is "
+             "a market still open when the report ran."),
+            ("Markets",
+             "<b>At the close</b> is the figure the briefing was written from; <b>Now</b> is the "
+             "move since that close. A line shows the last 60 morning reports and ends on the "
+             "briefing's day. Oil, gold and the dollar have no line because the site stores "
+             "their price at the moment the report ran, not the settled one."),
+        ], label_w="150px"),
         "drawers": [],
         "history": [],
     },

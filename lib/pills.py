@@ -21,9 +21,8 @@ def _render_live_caption(live: dict, enabled: bool) -> None:
 def live_caption_html(live: dict, enabled: bool) -> str:
     """The caption's markup: the one briefing sets it inside its own Markets block."""
     if not enabled:
-        return ('<div style="font-family:var(--mono);font-size:10.5px;'
-                'letter-spacing:0.08em;color:var(--ink-4);text-transform:uppercase;'
-                'margin:6px 0 8px;">Snapshot · report-date values</div>')
+        return ('<div style="font-size:13.5px;'
+                'color:var(--ink-3);margin:6px 0 8px;">Snapshot · report-date values</div>')
     meta = (live or {}).get("__meta__", {})
     # meta["n_ok"] is already the successful-quote count (computed before the
     # __meta__ key was added), so use it directly — the old `- 1` under-counted
@@ -49,14 +48,14 @@ def live_caption_html(live: dict, enabled: bool) -> str:
     # session is named only when a quote carries its tag (live_prices). A night
     # price has no time stamp, and the page says so here, where it is shown.
     session = meta.get("session")
-    session_label = {"PRE": " · PRE-MARKET", "POST": " · AFTER-HOURS",
-                     "NIGHT": " · US OVERNIGHT"}.get(session, "")
+    session_label = {"PRE": " · pre-market", "POST": " · after hours",
+                     "NIGHT": " · US overnight"}.get(session, "")
     # One unbreakable piece, so a narrow screen wraps before it, not inside it.
     age_note = (' <span style="white-space:nowrap;">· age of overnight prices not known</span>'
                 if session == "NIGHT" else "")
     label = (
-        f"LIVE{session_label} · {when} · {n_ok}/{n_total} quotes{age_note}"
-        if n_ok else "LIVE · FETCH FAILED — showing snapshot"
+        f"Live prices{session_label} · {when} · {n_ok} of {n_total}{age_note}"
+        if n_ok else "Live prices could not be fetched: showing the report's"
     )
     # Not shown: while the clock says the US night session is open, what the
     # batch found (live_prices._merge_night's counts), readable in the page
@@ -68,7 +67,5 @@ def live_caption_html(live: dict, enabled: bool) -> str:
         note = ("failed" if not isinstance(counts, dict) else
                 " ".join(f"{k}={int(counts.get(k, 0))}" for k in ("field", "moved", "bars", "shown")))
         night_note = f' data-night="{note}"'
-    return (f'<div{night_note} style="font-family:var(--mono);font-size:10.5px;'
-            f'letter-spacing:0.08em;color:var(--ink-3);text-transform:uppercase;'
-            f'margin:6px 0 8px;">'
+    return (f'<div{night_note} style="font-size:13.5px;color:var(--ink-3);margin:6px 0 8px;">'
             f'<span style="color:{dot};">●</span> {label}</div>')

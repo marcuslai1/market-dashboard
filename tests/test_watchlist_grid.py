@@ -88,13 +88,13 @@ def test_the_latest_report_matches_the_spec_order():
 
 def test_column_header_is_the_seven_fact_columns():
     html = column_header_html()
-    for label in ("Ticker", "5 d", "1 mo", "RSI", "Earnings"):
+    for label in ("Company", "5 days", "1 month", "RSI", "Earnings"):
         assert f">{label}</div>" in html
-    # "Last · Δ" is one cell in two parts and "vs 50-day" sits in a box of its own, so each
+    # "Price · Day" is one cell in two parts and "vs 50-day" sits in a box of its own, so each
     # label can be set over its own figure on a PC row (theme.css; tests/test_header_labels.py
     # pins the parts and the rules)
     cells = [re.sub(r"<[^>]+>", "", c) for c in re.findall(r'<div role="columnheader"[^>]*>(.*?)</div>', html)]
-    assert cells == ["Ticker", "Last · Δ", "5 d", "1 mo", "vs 50-day", "RSI", "Earnings"]
+    assert cells == ["Company", "Price · Day", "5 days", "1 month", "vs 50-day", "RSI", "Earnings"]
     assert 'class="tk-h-right tk-h-last"' in html and 'class="tk-h-right tk-h-earn"' in html
     assert '<div role="columnheader" class="tk-h-center tk-h-ext"><span class="tk-h-bar">vs 50-day</span></div>' in html
     for gone in ("Signal", "R:R"):
@@ -103,7 +103,8 @@ def test_column_header_is_the_seven_fact_columns():
 
 def test_group_header_is_neutral_ink():
     html = group_header_html("Semis", 14)
-    assert ">Semis<" in html and ">14<" in html
+    assert ">Chips<" in html and ">14<" in html                  # the group in plain words
+    assert ">Robots<" in group_header_html("Robots", 2)          # one with no plain name on file prints as it is
     assert "style=" not in html and "tk-group-dot" not in html
 
 
@@ -125,7 +126,7 @@ def test_cluster_move_matches_the_pipeline_vs_cluster_basis():
 
 def test_group_header_shows_the_move_in_neutral_ink():
     html = group_header_html("Semis", 11, {"chg_pct": 0.4167, "5d_pct": -1.25, "1mo_pct": 3.0})
-    assert '<span class="tk-group-move">median · day +0.42% · 5 d -1.2% · 1 mo +3.0%</span>' in html
+    assert '<span class="tk-group-move">middle company: day +0.42% · 5 d -1.2% · 1 mo +3.0%</span>' in html
     assert "style=" not in html and "pos" not in html and "neg" not in html
     assert html.index("tk-group-rule") < html.index("tk-group-move")
 

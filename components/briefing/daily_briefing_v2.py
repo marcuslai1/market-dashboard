@@ -686,8 +686,8 @@ def _tape(latest: dict, nums: dict, sources: list | None = None, history: dict |
         ". “Highest” / “lowest” compares the level with this site’s own earlier daily reports, not with all "
         "history." if marked else "") + (
         f"{'' if marked else '.'} The small line in a tile: its price or level over the last {_SPARK_N} morning "
-        "reports. Oil, gold, the dollar index and USD/SGD never carry one (Terminology, “Briefing: Strip and "
-        "Tile Lines”, says why)."
+        "reports. Oil, gold, the dollar index and USD/SGD never carry one (Terminology, “The Briefing's "
+        "Pictures”, says why)."
         if drawn else "")
     return _sec("Markets", f'<div class="bf-tape">{tiles}</div>{note}', aside, prov=prov, kind="price",
                 anchor="markets")

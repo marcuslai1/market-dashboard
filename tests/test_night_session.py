@@ -799,8 +799,8 @@ def _caption(markdown_capture, session, n_ok=40):
 
 def test_live_caption_names_the_night_session_and_says_the_age_is_not_known(markdown_capture):
     html = _caption(markdown_capture, "NIGHT")
-    assert "LIVE · US OVERNIGHT ·" in html and "NIGHT SESSION" not in html
-    assert ('40/41 quotes <span style="white-space:nowrap;">'
+    assert "Live prices · US overnight ·" in html and "night session" not in html.lower()
+    assert ('40 of 41 <span style="white-space:nowrap;">'
             "· age of overnight prices not known</span>") in html
 
 
@@ -812,7 +812,7 @@ def test_live_caption_says_nothing_of_night_prices_in_other_sessions(markdown_ca
 
 def test_live_caption_failed_fetch_at_night_says_only_that(markdown_capture):
     html = _caption(markdown_capture, "NIGHT", n_ok=0)
-    assert "FETCH FAILED" in html and "NIGHT" not in html and "night" not in html
+    assert "could not be fetched" in html and "night" not in html.lower()
 
 
 def test_live_caption_carries_the_nights_counts_out_of_sight(markdown_capture):

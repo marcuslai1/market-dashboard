@@ -164,13 +164,13 @@ ROW = {"price": 100.0, "chg_pct": 1.0, "currency": "USD"}
 
 def test_a_watchlist_row_carries_its_mark_before_the_ticker():
     html = render_ticker_details_html("NVDA", ROW)
-    assert f'<div class="tk-tick-id">{PICTURE.format("NVDA")}<span class="tk-tick-tk">NVDA</span></div>' in html
+    assert f'<div class="tk-tick-id">{PICTURE.format("NVDA")}<span class="tk-co">Nvidia</span></div>' in html
     assert html.count('class="lg ') == 1
     korea = render_ticker_details_html("000660_KS", dict(ROW, currency="KRW"))
-    assert f'<div class="tk-tick-id">{PICTURE.format("000660_KS")}<span class="tk-tick-tk">000660.KS</span>' in korea
+    assert f'<div class="tk-tick-id">{PICTURE.format("000660_KS")}<span class="tk-co">SK Hynix</span>' in korea
     for key, letter in (("ZZZZ", "Z"), ("C6L_SI", "C")):                     # no file; a retired ticker
         other = render_ticker_details_html(key, ROW)
-        assert f'<div class="tk-tick-id">{LETTER.format(letter)}<span class="tk-tick-tk">' in other
+        assert f'<div class="tk-tick-id">{LETTER.format(letter)}<span class="tk-co">' in other
         assert other.count('class="lg ') == 1
 
 
@@ -202,7 +202,7 @@ def test_a_letter_is_the_names_not_the_tickers_in_every_place(monkeypatch, tmp_p
     monkeypatch.setattr(logos, "LOGO_DIR", tmp_path)                       # an empty folder: no marks at all
     assert TICKER_NAMES["005930_KS"].startswith("Samsung")
     row = render_ticker_details_html("005930_KS", dict(ROW, currency="KRW"))
-    assert f'<div class="tk-tick-id">{LETTER.format("S")}<span class="tk-tick-tk">' in row
+    assert f'<div class="tk-tick-id">{LETTER.format("S")}<span class="tk-co">' in row
     same = "One report moved both."
     payload = _v2(data_date="2026-09-28",
                   movers=[{"key": "GOOG", "why": same, "why_state": "found", "src": [0]},

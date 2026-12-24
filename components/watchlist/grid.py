@@ -40,15 +40,34 @@ OTHER_CLUSTER = "Other"
 #: label is set over the figure, not over the cell (theme.css, "Column labels
 #: over their figures").
 _COLUMNS: list[tuple[str, str, str]] = [
-    ("Ticker", "left", ""),
-    ('<span class="tk-h-px">Last</span><span class="tk-h-sep"> · </span>'
-     '<span class="tk-h-chg">Δ</span>', "right", "tk-h-last"),
-    ("5 d", "right", ""),
-    ("1 mo", "right", ""),
+    ("Company", "left", ""),
+    ('<span class="tk-h-px">Price</span><span class="tk-h-sep"> · </span>'
+     '<span class="tk-h-chg">Day</span>', "right", "tk-h-last"),
+    ("5 days", "right", ""),
+    ("1 month", "right", ""),
     ('<span class="tk-h-bar">vs 50-day</span>', "center", "tk-h-ext"),
     ("RSI", "right", ""),
     ("Earnings", "right", "tk-h-earn"),
 ]
+
+
+#: The catalog's group names in plain words, as the briefing says them. A group not listed prints as it is.
+PLAIN_GROUPS = {"Semis": "Chips", "BigTech": "Big tech", "SG Banks": "Singapore banks", "Neocloud": "Neoclouds",
+                "AI Power Infrastructure": "AI power", "AI Inference": "AI inference", "AI Labs": "AI labs",
+                "AI Networking": "AI networking", "AI Optics": "AI optics", "AI Timing": "AI timing", "Defense AI": "Defence AI"}
+
+
+def plain_group(cluster: str) -> str:
+    return PLAIN_GROUPS.get(cluster, cluster)
+
+
+def day_entry(d: dict) -> dict:
+    """The entry at its last regular price: with an after-hours price laid over it (``live_prices.overlay_live``) the
+    price and the day's move go back to the regular session's, and ``after`` holds ``(price, move, tag)``."""
+    if not (d or {}).get("live_session") or "day_price" not in d:
+        return d or {}
+    return {**d, "price": d["day_price"], "chg_pct": d["day_chg_pct"], "live_session": None,
+            "after": (d.get("price"), d.get("chg_pct"), d["live_session"])}
 
 
 def cluster_of(tk: str, d: dict) -> str:
@@ -123,7 +142,7 @@ def cluster_move(rows: list[tuple[str, dict]]) -> dict[str, float]:
     """
     out: dict[str, float] = {}
     for field, _, _ in _MOVE_FIELDS:
-        values = [v for v in ((d or {}).get(field) for _, d in rows)
+        values = [v for v in (day_entry(d).get(field) for _, d in rows)
                   if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v]
         if len(values) >= 2:
             out[field] = statistics.median(values)
@@ -142,11 +161,11 @@ def group_header_html(cluster: str, count: int, move: dict | None = None) -> str
     parts = [f'{label} {_sign(move[field])}{_fmt_num(move[field], dec)}%'
              for field, label, dec in _MOVE_FIELDS if field in move]
     move_html = (
-        f'<span class="tk-group-move">median · {" · ".join(parts)}</span>' if parts else ""
+        f'<span class="tk-group-move">middle company: {" · ".join(parts)}</span>' if parts else ""
     )
     return (
         '<div class="tk-group" role="row">'
-        f'<span class="tk-group-name">{_escape_dollars(cluster)}</span>'
+        f'<span class="tk-group-name">{_escape_dollars(plain_group(cluster))}</span>'
         f'<span class="tk-group-count">{count}</span>'
         '<span class="tk-group-rule"></span>'
         f'{move_html}'
@@ -225,6 +244,8 @@ def method_note_html() -> str:
     """The pieces of encoding a reader cannot infer from looking."""
     return (
         '<div class="tk-method">'
+        '<b>Day</b> is the last regular session\'s move; a price from outside it stands beside it with its tag '
+        '(PRE before the open, POST after the close, NIGHT overnight), counted from that session\'s close. '
         '<b>vs 50-day</b> is the distance of the last price from its 50-day '
         'average; the bar is centred on zero and clamps at ±20%, a bar past '
         'that ends in a bright cap, and its printed figure is exact. <b>RSI</b> is the 14-session relative strength index. '

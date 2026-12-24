@@ -1,7 +1,7 @@
 """Tests for the watchlist summary-row builder.
 
 Facts only since 2026-10-01 (MarketReport spec 2026-10-01-info-only-watchlist,
-O6): seven cells — Ticker (+ cluster) · Last · Δ · 5 d · 1 mo · vs 50-day · RSI ·
+O6): seven cells — Company (+ ticker, cluster) · Price · Day · 5 days · 1 month · vs 50-day · RSI ·
 Earnings. A report that still carries signal labels renders the same row as one
 that does not.
 
@@ -11,7 +11,9 @@ Missing numerics must render a bare em-dash — `_fmt_num(None)` already yields
 """
 import re
 
+from components.watchlist.grid import cluster_move
 from components.watchlist.row import earnings_cell_html, render_ticker_details_html
+from live_prices import overlay_live
 
 #: A pre-cutover entry, carrying every label key the row used to render.
 LABELLED = {
@@ -99,6 +101,23 @@ def test_extended_session_row_gets_tag():
     assert ">PRE</span>" in html
 
 
+def test_a_price_from_outside_the_session_stands_beside_the_days_move():
+    """The regular session's price and move stay on the row; the after-hours move has its own place and tag, no colour
+    (until 2026-12-25 it took the day's place, so the day itself was nowhere on the page)."""
+    live = overlay_live({"watchlist": {"NVDA": {"price": 100.0, "chg_pct": 9.9, "currency": "USD"}}},
+                        {"NVDA": {"price": 141.83, "chg_pct": 0.72, "ext_price": 140.86, "ext_chg_pct": -0.684, "ext_session": "POST"}})
+    s = _summary(render_ticker_details_html("NVDA", live["watchlist"]["NVDA"]))
+    assert ">&#36;141.83</div>" in s.replace("$", "&#36;") and '<div class="tk-last-chg up">+0.72%</div>' in s
+    assert 'class="tk-after" title="&#36;140.86">-0.68%<span class="ext-tag"' in s and ">POST</span></div>" in s
+    assert cluster_move([("NVDA", live["watchlist"]["NVDA"]), ("AMD", {"chg_pct": 0.72})])["chg_pct"] == 0.72
+
+
+def test_a_phone_names_the_results_date_only_when_it_is_near():
+    def cell(days):
+        return earnings_cell_html({"next_earnings": {"date": "2027-01-20", "days_until": days, "status": "scheduled"}}, None)
+    assert "data-far" not in cell(14) and 'data-far="1"' in cell(15) and "20 Jan" in cell(15)
+
+
 def test_regular_session_row_has_no_tag():
     html = render_ticker_details_html("NVDA", {"price": 210.96, "chg_pct": 0.19})
     assert "ext-tag" not in html
@@ -106,7 +125,7 @@ def test_regular_session_row_has_no_tag():
 
 def test_ticker_cell_carries_the_cluster_as_a_sub_line():
     html = render_ticker_details_html("NVDA", {"price": 210.0})
-    assert '<div class="tk-tick-cluster">Semis</div>' in html
+    assert '<div class="tk-tick-cluster">Chips</div>' in html
 
 
 def test_the_reports_own_cluster_wins_over_the_catalog():

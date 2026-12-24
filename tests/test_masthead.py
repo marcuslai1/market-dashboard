@@ -8,6 +8,6 @@ def test_run_time_is_read_from_generated_at():
 
 
 def test_run_time_falls_back_to_the_schedule():
-    assert SCHEDULED_RUN_SGT == "12:05"
+    assert SCHEDULED_RUN_SGT == "13:05"
     for meta in (None, {}, {"generated_at": ""}, {"generated_at": "not a time"}):
-        assert run_time_sgt(meta) == "12:05", meta
+        assert run_time_sgt(meta) == "13:05", meta

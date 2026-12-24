@@ -203,7 +203,7 @@ def test_watchlist_page_shows_the_strip_only_on_an_older_date():
     assert not at.exception, [e.value for e in at.exception]
     page = " ".join(str(m.value) for m in at.markdown)
     assert 'class="wl-past"' not in page
-    assert "LIVE" in page                     # the latest date keeps its live line (6c)
+    assert "Live prices" in page                     # the latest date keeps its live line (6c)
 
     # A widget on a non-default page cannot be driven through dashboard.py under
     # AppTest (st.navigation resets to the default page on every rerun, see

@@ -26,7 +26,7 @@ from lib.catalog import RETIRED_TICKERS
 from lib.formatters import _fmt_num, _sign, display_ticker
 
 #: The order control's options. The default comes first.
-ORDER_CLUSTERS = "Clusters"
+ORDER_CLUSTERS = "By group"
 ORDER_TWO_YEAR = "Sales growth · 2-year (experimental)"
 ORDER_QUARTER = "Sales growth · latest quarter (experimental)"
 ORDERS = [ORDER_CLUSTERS, ORDER_TWO_YEAR, ORDER_QUARTER]

@@ -40,7 +40,7 @@ def test_live_caption_names_the_session(markdown_capture):
                          "n_ok": 38, "n_total": 39, "session": "PRE"}}
     _render_live_caption(live, enabled=True)
     html = "".join(markdown_capture)
-    assert "PRE-MARKET" in html
+    assert "pre-market" in html
 
 
 def test_live_caption_regular_session_unchanged(markdown_capture):
@@ -49,8 +49,8 @@ def test_live_caption_regular_session_unchanged(markdown_capture):
                          "n_ok": 38, "n_total": 39, "session": None}}
     _render_live_caption(live, enabled=True)
     html = "".join(markdown_capture)
-    assert "38/39 quotes" in html
+    assert "38 of 39" in html
     # Singapore time, whatever clock the host runs on (Streamlit Cloud: UTC), and it says so.
-    assert "LIVE · 17:30 SGT · " in html
-    assert "PRE-MARKET" not in html and "AFTER-HOURS" not in html
-    assert "NIGHT" not in html
+    assert "Live prices · 17:30 SGT · " in html
+    assert "pre-market" not in html and "after hours" not in html
+    assert "night" not in html

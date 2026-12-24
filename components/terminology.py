@@ -31,14 +31,13 @@ from components.terminology_content import SECTIONS, era_line_html
 from lib.cards import _section_head_html, render_section_head
 from lib.data_loader import list_report_dates, load_report
 
-_PLACEHOLDER = "Search terms — press Enter"
+_PLACEHOLDER = "Search for a term, then press Enter"
 
 # Idle, the status line teaches the layout; with a query it reports results. One
 # element doing both jobs, because a permanently-visible "how to read this page"
 # note would be furniture the second time you visit.
 _IDLE_NOTE = (
-    f"{len(SECTIONS)} sections · plain definition first, the precise rule under "
-    "it, the audit trail behind a door"
+    f"{len(SECTIONS)} sections: the plain meaning first, then the exact rule"
 )
 
 
@@ -186,9 +185,6 @@ def render_terminology_page() -> None:
         "How every number on this site is computed",
         masthead=True,
     )
-    # The one dated line about the signal labels (spec 2026-10-01 §9, O7).
-    st.markdown(era_html(), unsafe_allow_html=True)
-
     # Nothing else on the site needs search; this page does — it is the only
     # surface a reader arrives at with one specific term already in mind.
     query = st.text_input(
@@ -206,3 +202,6 @@ def render_terminology_page() -> None:
         unsafe_allow_html=True,
     )
     st.markdown(page_html(sections, matched_ids), unsafe_allow_html=True)
+    # The one dated line about the signal labels (spec 2026-10-01 §9, O7): history, so it closes
+    # the page; it opened it until 2026-12-25, before any term a reader had come for.
+    st.markdown(era_html(), unsafe_allow_html=True)

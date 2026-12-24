@@ -532,7 +532,9 @@ def overlay_live(report: dict, live: dict) -> dict:
         if q.get("ext_price"):
             # Extended session: show the pre/post/night print, Δ vs last
             # regular close (matches IBKR / Yahoo's own pre-market %), and tag
-            # the entry so renderers can mark it PRE/POST/NIGHT.
+            # the entry so renderers can mark it PRE/POST/NIGHT. The regular session's
+            # own price and move stay beside it for the Watchlist, which shows both.
+            ne["day_price"], ne["day_chg_pct"] = q.get("price"), q.get("chg_pct")
             ne["price"] = q["ext_price"]
             ne["chg_pct"] = q["ext_chg_pct"]
             ne["live_session"] = q.get("ext_session")

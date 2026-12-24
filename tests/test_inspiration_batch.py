@@ -297,8 +297,9 @@ def test_only_a_bar_past_the_scale_carries_the_cap_on_its_own_end():
 # ── 5. Terminology defines each new piece ─────────────────────────────────────────────────────
 
 def test_terminology_defines_the_new_pieces():
-    text = " ".join(str(s) for s in SECTIONS)
-    assert "All names" in text and "Line in a tile" in text and "Against its fund" in text
+    text = " ".join(str(s) for s in SECTIONS).replace("\\'", "'")
+    assert "All names (older briefings)" in text and "The day's companies" in text and "the last 60 morning reports" in text
+    assert "Against its fund" in text
     assert "ends in a bright cap" in text and "<b>SPY</b> (the S&amp;P 500 fund) for any other name" in text
 
 

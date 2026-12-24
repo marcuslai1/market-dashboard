@@ -7,16 +7,18 @@ the ``<details>`` element rendered by ``components.watchlist.row``.
 §8, O6; tag ``pre-label-removal``). Reading order:
 
 1. data-health chips — what to distrust in the numbers below;
-2. one grid (``.dd-grid``) of five blocks: the price chart — the price since the
-   first report and its 50- / 200-day averages, no threshold marks
-   (``components.watchlist.price_chart``) — then the levels ladder, the technicals,
-   the valuation, and news & context: the name's recent headlines
-   (``recent_news``, from the pipeline cutover on), thesis highlights and the
-   catalyst headline;
-3. the Company profile drawer — what the company does, its revenue mix, customers,
+2. what the company does, in the first sentence of its card, and up to five figures
+   that say the most in the fewest words (``_keys_html``, 2026-12-25: 24 figures of equal
+   weight told a reader nothing about where to look);
+3. one grid (``.dd-grid``): the price chart — the price since the first report and its
+   50- / 200-day averages, no threshold marks (``components.watchlist.price_chart``) —
+   and beside it news & context (the name's recent headlines, thesis highlights, the
+   catalyst headline) over the levels ladder;
+4. the "All the figures" drawer: the technicals and the valuation, every row of them;
+5. the Company profile drawer — what the company does, its revenue mix, customers,
    competitors and recent changes to the business, from MarketReport's checked cards
    (``components.watchlist.company_profile``; the same card on every report date);
-4. the Earnings drawer (band, charts, history, the result headline).
+6. the Earnings drawer (band, charts, history, the result headline).
 
 Layout review 2026-11-24 (P3, P8). The card no longer restates the ticker, cluster
 and price at its top: the row that opened it stays pinned while its panel scrolls
@@ -42,9 +44,11 @@ from components.earnings_chart import reports_in_foreign_currency
 from components.watchlist.company_profile import company_profile_html
 from components.watchlist.drilldown_drawers import (
     STRESS,
+    _drawer,
     catalyst_html,
     render_drawers_html,
 )
+from components.watchlist.grid import cluster_of, plain_group
 from components.watchlist.price_chart import price_chart_html
 from lib.formatters import (
     _ccy_decimals,
@@ -55,6 +59,7 @@ from lib.formatters import (
     _sign,
 )
 from lib.levels import level_ladder
+from lib.next_earnings import REPORTED, TODAY, next_earnings, short_date
 
 
 def _consensus_str(rec, n_analysts) -> str:
@@ -363,6 +368,51 @@ def _news_html(d: dict) -> str:
     return f'<div class="dd-news"><div class="dd-eyebrow">News &amp; context</div>{"".join(parts)}</div>'
 
 
+# ── The first look: what it does, five figures ────────────────────────────────
+
+def _what_html(profile) -> str:
+    """The first sentence of the company's checked card."""
+    text = str((profile or {}).get("what_they_do") or "").strip() if isinstance(profile, dict) else ""
+    first = re.split(r"(?<=[a-z0-9)][.!?])\s+(?=[A-Z])", text, maxsplit=1)[0]
+    return f'<p class="dd-what">{_escape_dollars(first)}</p>' if first else ""
+
+
+def _keys_html(d: dict, tk: str, report_date: str | None) -> str:
+    """Up to five figures: what the price assumes, what sales are expected to do, how the month went beside its group,
+    how big an ordinary day is, and when it next reports. Each repeats a row further down; a missing one is left out."""
+    val = d.get("valuation") or {}
+    keys = []
+    pe, group_pe = _figure(val.get("forward_pe")), _figure(val.get("cluster_median_pe"))
+    if pe and pe > 0:
+        year = _fy_label(val.get("forward_pe_fy_end")).replace(" · FY to ", "the year to ")
+        note = f"profit expected for {year}" if year else "expected yearly profit"
+        keys.append(("Price against profit", f"{_fmt_num(pe, 1)} times",
+                     note + (f"; {_fmt_num(group_pe, 1)} times in the middle of its group" if group_pe else "")))
+    nxt, last = _figure(val.get("revenue_growth_next_fy_pct")), _figure(val.get("revenue_growth_pct"))
+    if nxt is not None:
+        keys.append(("Sales growth expected", _pct(nxt, 0),
+                     "next financial year" + (f"; {_pct(last, 0)} in the last quarter reported" if last is not None else "")))
+    month, group = _figure(d.get("vs_cluster_1mo_pct")), _escape_dollars(plain_group(cluster_of(tk, d)))
+    if month is not None:
+        keys.append(("One month, beside its group", f"{_sign(month)}{_fmt_num(month, 1)} points",
+                     f"{'better' if month > 0 else 'worse'} than the middle company in {group}" if month
+                     else f"the same as the middle company in {group}"))
+    usual = _figure(d.get("usual_move_pct"))
+    if usual and usual > 0:
+        keys.append(("An ordinary day", f"±{_fmt_num(usual, 1)}%", "typical move over the last 60 sessions"))
+    ne = next_earnings(d, report_date)
+    if ne is not None and ne.when is not None:
+        said = "reported" if ne.status == REPORTED else "today" if ne.status == TODAY else (
+            f"in {ne.days_until} days" if ne.days_until is not None else "")
+        said += (", Yahoo's estimate" if ne.estimated else ", date confirmed" if ne.confirmed else "") if said else ""
+        keys.append(("Results", short_date(ne.when), said))
+    if not keys:
+        return ""
+    return '<dl class="dd-keys">' + "".join(
+        f'<div><dt>{a}</dt><dd>{b}</dd>' + (f'<dd class="dd-key-note">{n}</dd>' if n else "") + '</div>'
+        for a, b, n in keys) + '</dl>'
+
+
 # ── The card ──────────────────────────────────────────────────────────────────
 
 def render_drilldown_detail_html(tk: str, d: dict, earnings_hist=None,
@@ -384,16 +434,17 @@ def render_drilldown_detail_html(tk: str, d: dict, earnings_hist=None,
         """Currency-prefixed price with the right decimal count for this ticker."""
         return f"{pfx}{_fmt_num(v, dec)}"
 
-    # One grid for the five blocks; the stylesheet places them by window width
-    # (chart beside levels on a PC, two abreast on a tablet, stacked on a phone).
-    cols = "".join(f'<div class="dd-col">{c}</div>'
-                   for c in (_ladder_html(d, _p), _technicals_html(d), _valuation_html(d, tk)) if c)
-    grid = f'{price_chart_html(tk, price_hist, report_date, _p, bench_hist, ccy)}{cols}{_news_html(d)}'
+    ladder = _ladder_html(d, _p)
+    beside = _news_html(d) + (f'<div class="dd-col">{ladder}</div>' if ladder else "")
+    grid = price_chart_html(tk, price_hist, report_date, _p, bench_hist, ccy) + (
+        f'<div class="dd-side">{beside}</div>' if beside else "")
     grid_html = f'<div class="dd-grid">{grid}</div>' if grid else ""
+    figures = "".join(f'<div class="dd-col">{c}</div>' for c in (_technicals_html(d), _valuation_html(d, tk)) if c)
+    all_figures = _drawer("All the figures", f'<div class="dd-figs">{figures}</div>' if figures else "")
     return (
         '<div class="dd-card">'
-        f'{_health_chips_html(d)}'
-        f'{grid_html}'
+        f'{_health_chips_html(d)}{_what_html(profile)}{_keys_html(d, tk, report_date)}'
+        f'{grid_html}{all_figures}'
         f'{company_profile_html(profile)}'
         f'{render_drawers_html(d, _p, earnings_hist, report_date=report_date)}'
         '</div>'

@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from components.briefing.day_strip import _num, _part_day, _pct
 from components.briefing.sections import _txt
-from lib.catalog import TICKER_NAMES
+from lib.catalog import SHORT_NAMES, TICKER_NAMES
 from lib.formatters import _escape_attr, display_ticker
 from lib.logos import logo_html
 
@@ -38,16 +38,12 @@ _TICKS = (20, 15, 10, 5, -5, -10, -15, -20)
 #: Fewer companies with a move than this make no picture.
 _LEAST = 5
 #: Names too long to stand beside a logo.
-_SHORT = {"AMD": "AMD", "005930_KS": "Samsung", "TSEM": "Tower", "META": "Meta", "SKHY": "SK Hynix US",
-          "SKHYV": "SK Hynix US", "ASML": "ASML"}
-
-
 def full_name(key: str) -> str:
     return str(TICKER_NAMES.get(key) or display_ticker(key))
 
 
 def short_name(key: str) -> str:
-    return _SHORT.get(key) or full_name(key)
+    return SHORT_NAMES.get(key) or full_name(key)
 
 
 def moves(watchlist: dict | None) -> list:

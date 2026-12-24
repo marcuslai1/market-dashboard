@@ -176,7 +176,7 @@ def test_the_texts_sizes_follow_its_importance():
     """The day, a section, a story's headline, its news, a sentence, where it comes from: each a clear step, on a
     phone and on a computer. What is read is never dimmed."""
     css = (Path(__file__).resolve().parent.parent / "assets" / "theme.css").read_text(encoding="utf-8")
-    page = css.split("/* ── The day's page (2026-12-25)")[1]
+    page = css.split("/* ── The day's page (2026-12-25)")[1].split("/* ── One voice for the three pages")[0]
     phone, wide = page.split("@container", 1)[0], page.split("@container (min-width: 900px) {\n  .dp .dp-title")[1]
 
     def size(part, rule):
@@ -187,14 +187,14 @@ def test_the_texts_sizes_follow_its_importance():
             > size(phone, ".dp .dp-brief p") > text >= 17 > size(phone, ".dp .ob .ob-cite") >= 14)
     assert size(phone, ".dp .bf-sh h3") == size(phone, ".dp .dp-h ")            # a section is a section, whoever drew it
     assert size(wide, ".dp .dp-st-h") > size(wide, ".dp .dp-h,") > size(phone, ".dp .dp-h ")
-    assert "color: var(--ink)" in re.search(r"\.dp \.ob \.tp-text, [^{]*\{([^}]*)\}", phone).group(1)
+    assert "color: var(--ink)" in re.search(r"\.dp \.ob \.tp-text \{([^}]*)\}", phone).group(1)
     body = re.sub(r"/\*.*?\*/", "", page, flags=re.S)
     assert min(map(float, re.findall(r"font-size: ([\d.]+)px", body))) >= 12.5
 
 
 def test_what_is_read_on_the_other_pages_is_no_smaller_than_it_should_be():
     css = (Path(__file__).resolve().parent.parent / "assets" / "theme.css").read_text(encoding="utf-8")
-    block = re.sub(r"/\*.*?\*/", "", css.split("/* ── Text by importance")[1].split("*/", 1)[1], flags=re.S)
+    block = re.sub(r"/\*.*?\*/", "", css.split("/* ── Text by importance")[1].split("*/", 1)[1].split("/* ── The day's page")[0], flags=re.S)
     small = sorted(x for x in map(float, re.findall(r"font-size: ([\d.]+)px", block)) if x < 11.5)
     assert small == [10.0, 10.5]                       # a label in a phone's row, a column label on a narrow laptop
     assert ".cp-plain, .cp-item, .cp-name, .dd-line, .dd-news-title, .dd-highlight) { font-size: 14.5px" in block
