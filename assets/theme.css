@@ -4082,7 +4082,8 @@ details.tk-details > summary { font-size: 14px; }
 .tk-after .ext-tag { font-size: 10px; }
 .tk-earn-date { font-size: 14px; }
 .tk-last-px { white-space: nowrap; }
-:is(.tk-group-move, .tk-group-count, .pc-facts, .pc-note) { font-variant-numeric: normal; }
+:is(.tk-group-move, .tk-group-count, .tk-growth, .pc-facts, .pc-note) { font-variant-numeric: normal; }
+.tk-growth { font-size: 13px; }
 .tk-method, .tk-foot { font-family: var(--font-body); font-size: 14px; line-height: 1.55; letter-spacing: 0; text-transform: none; opacity: 1; color: var(--ink-3); }
 @media (min-width: 1160px) {
   .tk-row.tk-head { font-size: 13px; letter-spacing: 0; }
@@ -4115,6 +4116,14 @@ details.tk-details > summary { font-size: 14px; }
   .tk-group { padding: 26px 4px 6px; }
   .tk-group-move { white-space: normal; }
 }
+
+/* the strip of an older report, and the quotes above an older briefing */
+.wl-past-tag, .wl-past-date, .pulse-cell :is(.plabel, .pprice, .pdelta) { font-family: var(--font-body); letter-spacing: 0; }
+.wl-past-tag { text-transform: none; font-size: 13px; font-weight: 700; }
+.wl-past-date { font-size: 14.5px; }
+.pulse-cell .plabel { font-size: 12.5px; text-transform: none; }
+.pulse-cell .pprice { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+.pulse-cell .pdelta { font-size: 13.5px; }
 
 /* an opened company: what it does, five figures, then the chart with the news beside it */
 .tk-drilldown .dd-card { border-left: 0; padding-left: 0; }

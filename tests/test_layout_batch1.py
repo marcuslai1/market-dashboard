@@ -307,7 +307,7 @@ def test_an_older_date_keeps_its_quote_strip():
 def test_the_click_hint_is_on_the_sort_line_of_every_order():
     from components.watchlist.growth import sortline_html
     for field in ("avg2y", "latest_q"):
-        assert sortline_html(field, "2026-11-22").rstrip("</div>").endswith("open a row for the detail"), field
+        assert sortline_html(field, "2026-11-22").rstrip("</div>").endswith("open a company for the detail"), field
 
 
 def test_the_two_selects_are_built_inside_the_toolbar_container():

@@ -52,7 +52,7 @@ PULSE_ORDER = [
     # reader holds, and the briefing card's Markets tiles already leave both uncoloured. The
     # strip drew a rise in the VIX red (the flag was True: "a rise is bad") a few hundred
     # pixels above a tile that printed the same figure in ink (outside review).
-    ("VIX",   "Fear gauge",  None),
+    ("VIX",   "Volatility",  None),
     ("US10Y", "10-yr yield", None),
     ("SOXX",  "Semis ETF",   False),
     # USD/SGD (2026-09-29, owner: USD assets, lives in SGD). inverse=None = neutral

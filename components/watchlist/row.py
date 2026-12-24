@@ -57,7 +57,7 @@ def earnings_cell_html(d: dict, report_date: str | None) -> str:
     top = "n/a" if ne.when is None else short_date(ne.when)
     sub = days_phrase(ne)
     # A phone's row keeps the date only when it is near (``data-far`` hides it there).
-    far = ' data-far="1"' if (ne.days_until or 0) > _NEAR else ""
+    far = ' data-far="1"' if ne.when is None or (ne.days_until or 0) > _NEAR else ""
     return (
         f'<div class="tk-earn"{far}>'
         f'<div class="tk-earn-date">{top}</div>'
