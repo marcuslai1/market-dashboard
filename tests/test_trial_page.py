@@ -830,7 +830,7 @@ def test_with_no_file_the_briefing_page_is_as_before(monkeypatch, tmp_path, _off
     assert [r.key for r in at.radio] == ["page_nav"]
     md = _md(at)
     card = next(i for i, m in enumerate(md) if "DAILY BRIEFING" in m)
-    foot = next(i for i, m in enumerate(md) if "Methodology &amp; formulas" in m)
+    foot = next(i for i, m in enumerate(md) if "How every figure is worked out" in m)
     strips = [i for i, m in enumerate(md) if 'class="pulse-grid"' in m]
     # The one briefing carries the live prices in its own Markets block; an older card stands under the strip.
     assert strips == ([] if 'class="ob-mk"' in md[card] else [card - 1]) and card < foot
@@ -857,7 +857,7 @@ def test_with_a_file_the_control_defaults_to_the_card_and_switches(monkeypatch, 
     assert any("Chip and AI shares fell hard" in m for m in md)
     assert any(tp._t(TRIAL_FOOT) in m for m in md)
     assert not any("DAILY BRIEFING" in m for m in md) and not any('class="bh"' in m for m in md)
-    assert "Methodology &amp; formulas" in md[-1]
+    assert "How every figure is worked out" in md[-1]
     assert len(at.sidebar.children) == 0
 
 
@@ -876,7 +876,7 @@ def test_a_view_that_cannot_be_drawn_is_one_notice_and_the_page_still_renders(mo
     notice = [m for m in md if FAILED_LINE in m]
     assert len(notice) == 1 and _boxed(notice[0])
     assert _text(notice[0]) == "New layout · trial " + FAILED_LINE
-    assert "Methodology &amp; formulas" in md[-1]
+    assert "How every figure is worked out" in md[-1]
 
 
 def test_a_file_for_another_day_shows_the_notice_not_its_page(monkeypatch, tmp_path, _offline):

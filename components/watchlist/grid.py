@@ -244,8 +244,8 @@ def method_note_html() -> str:
     """The pieces of encoding a reader cannot infer from looking."""
     return (
         '<div class="tk-method">'
-        '<b>Day</b> is the last regular session\'s move; a price from outside it stands beside it with its tag '
-        '(PRE before the open, POST after the close, NIGHT overnight), counted from that session\'s close. '
+        '<b>Day</b> is the last regular session\'s move. A price from outside that session (pre-market, after hours, '
+        'overnight) stands beside it, counted from its close. '
         '<b>vs 50-day</b> is the distance of the last price from its 50-day '
         'average; the bar is centred on zero and clamps at ±20%, a bar past '
         'that ends in a bright cap, and its printed figure is exact. <b>RSI</b> is the 14-session relative strength index. '

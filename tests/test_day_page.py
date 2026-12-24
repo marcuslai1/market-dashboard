@@ -39,9 +39,10 @@ def test_every_stored_day_can_be_drawn_and_a_height_is_a_move():
             p = dp.place(names, *view[1:])
             assert set(p["at"]) == {k for k, _, _ in names}, (day.name, view[0])
             assert not _hits(view, p), (day.name, view[0])
-            middle = {k: y + p["size"] / 2 for k, (_, y, _) in p["at"].items()}
+            # the edge nearest the line: the bottom of a riser, the top of a faller
+            edge = {k: p["at"][k][1] + (p["size"] if v > 0 else 0) for k, v, _ in names}
             assert all(y >= 0 and y + p["size"] <= view[2] for _, y, _ in p["at"].values())
-            per = [(p["zero"] - middle[k]) / v for k, v, _ in names if abs(v) > .5 and k not in p["off"]]
+            per = [(p["zero"] - edge[k]) / v for k, v, _ in names if abs(v) > .5 and k not in p["off"]]
             assert max(per) - min(per) < 1e-6 and min(per) > 0                 # one scale, up is up
 
 
@@ -57,7 +58,7 @@ def test_a_move_that_dwarfs_the_rest_stands_at_the_edge_with_its_true_figure():
 def test_the_picture_names_the_largest_moves_and_says_what_the_briefing_says():
     out = dp.picture_html(LIST, {"NVDA": "<p>A report.</p>"}, {"NVDA": "0.8×"})
     assert out.count('class="dp-co') == 8 and out.count('name="dp-day"') == 8
-    assert "<b>4 rose, 3 fell" not in out and "<b>5 rose, 2 fell, 1 did not move.</b>" in out
+    assert "<b>Of all 8, 5 rose, 1 did not move and 2 fell.</b>" in out
     nvda = out.split('title="Nvidia +4.4%"')[1].split("</details>")[0]
     assert "<p>A report.</p>" in nvda and "0.8× its usual day" in nvda
     assert "gives no reason" in out.split('title="Intel −6.2%"')[1].split("</details>")[0]
@@ -111,9 +112,12 @@ def test_a_true_drawing_is_drawn_to_scale():
     assert "<b><small>about</small> &#36;250 billion</b>" in share
     assert 'dr-reported" style="width:35.7%"' in dr.drawing_html(BARS, STORY) and "from zero" in dr.drawing_html(BARS, STORY)
     scale = dr.drawing_html(SCALE, STORY)
-    assert re.findall(r'dr-(\w+)(?: dr-over)?" style="left:([\d.]+)%', scale) == [("happened", "50.0"), ("expected", "10.0"), ("before", "90.0")]
+    assert '<i class="dr-way dr-back" style="left:50.0%;width:40.0%"></i>' in scale      # from 3.9% before to 3.8% now
+    assert re.findall(r'dr-dot dr-(\w+)(?: dr-over)?" style="left:([\d.]+)%', scale) == [("happened", "50.0"), ("expected", "10.0"), ("before", "90.0")]
     assert "does not start at zero" in scale
-    assert 'class="dr-expected" style="width:8.6%"' in dr.drawing_html(SPAN, STORY)          # 17 of 198 days
+    span = dr.drawing_html(SPAN, STORY)
+    assert 'class="dr-expected" style="width:8.6%"' in span and 'class="dr-agreed"' in span   # 17 of 198 days
+    assert "dr-happened" not in span and dr.states(SPAN) == set()          # an agreed date has not "happened"
 
 
 @pytest.mark.parametrize("draw, change", [
@@ -226,6 +230,7 @@ def test_the_fear_has_the_same_two_sides_as_the_hope():
                 "## Names\n\n- **AXT -15.0%, 1.7 ×.** Our largest fall.\n")
         page = one_briefing_html({"data_date": "2026-12-23", "sections": {"briefing": text}, "numbers": {}})
         assert 'class="dp-for"' in page and 'class="dp-against"' in page and "Lost sales." in page, word
+        assert f"<h3>For this {word}</h3>" in page and f"<h3>Against this {word}</h3>" in page     # not for the bill it is about
         assert page.index("Lost sales.") < page.index("Our largest fall."), word
 
 
@@ -234,3 +239,15 @@ def test_points_below_a_point_stay_under_it():
     page = _blocks("- **Expected:** a decision.\n- **Driver or mood:** Can't tell yet.\n  - *Signed:* the limits start.\n  - *Vetoed:* it goes back.")
     assert page.count('class="tp-tag"') == 2 and page.count("tp-sub") == 1
     assert "<li><em>Signed:</em> the limits start.</li>" in page
+
+
+def test_a_story_says_what_its_answer_answers_and_keeps_a_multiple_out_of_the_headline():
+    from components.briefing.day_page import one_briefing_html
+    text = ("**Briefing for Thursday 24 December 2026**\n\n## The big picture\n\n**Chips led a broad rise.**\n\nMost rose.\n\n## What matters\n\n"
+            "**1. Nvidia +4.4%, 0.8 ×: a report of a large order**\n- **What changed:** A report.\n- **Driver or mood:** A driver: orders.\n\n"
+            "**2. The truce runs to July**\n- **What changed:** It was signed.\n")
+    page = one_briefing_html({"data_date": "2026-12-24", "sections": {"briefing": text}, "numbers": {}})
+    assert "Nvidia +4.4%: a report of a large order</h3>" in page and '<span class="dp-st-x">a move of 0.8 × its usual day</span>' in page
+    assert page.count("Business or mood?") == 1 and ">The business</span>" in page and "A driver: orders." in page
+    # With no "In one minute" the page opens with the big picture's own headline, once.
+    assert '<h2 class="dp-title">Chips led a broad rise.</h2>' in page and page.count("Chips led a broad rise.") == 1

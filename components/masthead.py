@@ -80,7 +80,7 @@ def render_masthead_and_nav(current: str) -> str:
         f'</div>'
         f'<div class="right">'
         f'<div class="date">{long_date}</div>'
-        f'<div class="date-sub">Last close · {close_str} · {run_time_sgt(_meta)} SGT</div>'
+        f'<div class="date-sub">Report of {run_time_sgt(_meta)} SGT · closes of {close_str}</div>'
         f'</div>'
         f'</div>',
         unsafe_allow_html=True,

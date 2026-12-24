@@ -800,7 +800,7 @@ def _caption(markdown_capture, session, n_ok=40):
 def test_live_caption_names_the_night_session_and_says_the_age_is_not_known(markdown_capture):
     html = _caption(markdown_capture, "NIGHT")
     assert "Live prices · US overnight ·" in html and "night session" not in html.lower()
-    assert ('40 of 41 <span style="white-space:nowrap;">'
+    assert ('40 of 41 fetched <span style="white-space:nowrap;">'
             "· age of overnight prices not known</span>") in html
 
 
@@ -838,7 +838,7 @@ def test_pulse_cell_tags_and_reads_out_the_night_session(markdown_capture):
                   "QQQ": {"price": 651.3, "chg_pct": -0.48, "live_session": "PRE"},
                   "SOXX": {"price": 135.33, "chg_pct": -1.65, "live_session": "POST"}})
     html = "".join(markdown_capture)
-    assert ">NIGHT</span>" in html
+    assert ">overnight</span>" in html
     assert "(overnight)" in html and "night session" not in html
     assert "(pre-market)" in html and "(after-hours)" in html
     assert html.count('class="ext-tag"') == 3
@@ -850,7 +850,7 @@ def test_watchlist_row_tags_the_night_session():
     from components.watchlist.row import render_ticker_details_html
     html = render_ticker_details_html(
         "NVDA", {"price": 136.46, "chg_pct": -1.69, "live_session": "NIGHT"})
-    assert 'class="ext-tag"' in html and ">NIGHT</span>" in html
+    assert 'class="ext-tag"' in html and ">overnight</span>" in html
     assert 'title="Overnight price, shown 20:05 to 04:00 New York.' in html
     assert "its age is not known" in html
 
@@ -860,7 +860,7 @@ def test_the_night_tag_says_its_age_is_not_known_where_it_is_shown():
     night = ext_tag_html("NIGHT")
     assert night.startswith('<span class="ext-tag" title="Overnight price, shown 20:05 to 04:00 New York. ')
     assert "21:00" not in night and "ession" not in night
-    assert "its age is not known" in night and night.endswith(">NIGHT</span>")
+    assert "its age is not known" in night and night.endswith(">overnight</span>")
     assert "Pre-market price" in ext_tag_html("PRE")
     assert "After-hours price" in ext_tag_html("POST")
     assert "age" not in ext_tag_html("PRE") + ext_tag_html("POST")
@@ -873,15 +873,15 @@ def test_terminology_defines_the_three_session_tags():
     from components.terminology_content import SECTIONS
     by_id = {s["id"]: s for s in SECTIONS}
     levels, pulse = repr(by_id["levels"]), repr(by_id["pulse"])
-    for tag in ("<b>PRE</b>", "<b>POST</b>", "<b>NIGHT</b>"):
+    for tag in ("<b>pre-market</b>", "<b>after hours</b>", "<b>overnight</b>"):
         assert tag in levels and tag in pulse
-    assert ("<b>NIGHT</b> (overnight trading, shown 20:05 to 04:00, Sunday evening to "
-            "Friday morning). The move") in levels
+    assert ("<b>overnight</b> (overnight trading, shown 20:05 to 04:00, Sunday evening to "
+            "Friday morning). Its move") in levels
     for text in (levels.lower(), pulse.lower()):
         # "overnight session" in the search words is not "night session": whole word only
         assert "21:00" not in text and not re.search(r"(?<![a-z])night[ -]session", text)
     assert "Yahoo gives an overnight price no time, so its age is not known." in levels
-    assert "own move is not shown while a tag is" in levels
+    assert "own price and move; the quote strip above an older briefing shows it in their place" in levels
     # the strip's sentence claims a tag only when the quote is from a session
     assert "when their live quote is from one of those US sessions" in pulse
     for word in ("night", "overnight", "pre-market", "after-hours", "tag"):

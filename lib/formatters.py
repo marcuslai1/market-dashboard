@@ -50,13 +50,18 @@ _SESSION_TITLES = {
 }
 
 
-def ext_tag_html(session) -> str:
-    """The small PRE / POST / NIGHT tag beside a move, or "" when there is none."""
+#: the same three in words a reader knows
+_SESSION_WORDS = {"PRE": "pre-market", "POST": "after hours", "NIGHT": "overnight"}
+
+
+def ext_tag_html(session, what: str = "") -> str:
+    """Which session a price from outside the regular one is of, in words, or "" when it is from the regular one.
+    ``what`` follows it (" price")."""
     if not session:
         return ""
     title = _SESSION_TITLES.get(session)
     title_attr = f' title="{_escape_attr(title)}"' if title else ""
-    return f'<span class="ext-tag"{title_attr}>{_escape_attr(session)}</span>'
+    return f'<span class="ext-tag"{title_attr}>{_escape_attr(_SESSION_WORDS.get(session, session))}{what}</span>'
 
 
 def _safe_href(url) -> str:

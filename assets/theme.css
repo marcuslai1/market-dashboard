@@ -835,10 +835,8 @@ pre, code, .stCodeBlock { font-family: var(--mono) !important; }
    must not compete with the red/green delta it sits beside. inline-block +
    tiny metrics keep it from shifting the dense row/pulse line heights. */
 .ext-tag {
-  display: inline-block; margin-left: 5px; padding: 0 4px;
-  font-family: var(--mono); font-size: 8.5px; font-weight: 600;
-  letter-spacing: 0.08em; line-height: 1.6; vertical-align: 1px;
-  color: var(--metric-cost); background: color-mix(in srgb, var(--metric-cost) 13%, transparent); border-radius: 2px;
+  display: inline-block; margin-left: 5px; font-family: var(--font-body); font-size: 12.5px; font-weight: 400;
+  letter-spacing: 0; line-height: 1.4; text-transform: none; white-space: nowrap; color: var(--ink-3);
 }
 
 /* ── Horizontal-scroll wrapper for the wide fixed-column ledgers ──────────────
@@ -1412,8 +1410,8 @@ details.tk-details[open] > summary { background: var(--paper-2); border-bottom-c
    a line of its own above the ticker. */
 details.tk-details > summary > .tk-tick .tk-tick-id::before {
   content: "\25B8";                /* ▸ */
-  color: var(--ink-3);
-  font-size: 8.5px;
+  color: var(--ink-2);
+  font-size: 13px; line-height: 1; width: 9px;
   margin-right: 6px;
   display: inline-block;
   flex: 0 0 auto;
@@ -3721,6 +3719,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
   .ob-mk .ob-gauge .ob-mv { flex: 0 0 auto; order: 1; min-width: 0; font-size: 13px; }
   .ob-mk .ob-gauge .ob-none { flex: 0 0 100%; font-size: 17px; }
   .ob-mk-fig > .ob-sub { order: 2; }
+  .ob-mk .ob-dot { display: none; } .ob-mk-name .bf-nw { display: block; }
 }
 /* What the reader reads is white; grey is for labels, times and notes about the data (owner 2026-12-25: "using
    grey text for content ... makes it hard to read through"). Until then the stories were a step greyer than the
@@ -3832,7 +3831,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .dp-pic > .dp-asof { padding-bottom: 0; }
 .dp-sea { position: absolute; inset: var(--z) 0 0; border-image: linear-gradient(var(--sea), var(--sea)) fill 0 / 0 / 0 100vmax; }
 .dp-sea::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; border-image: linear-gradient(#fff, #fff) fill 0 / 0 / 0 100vmax; }
-.dp-tick { position: absolute; right: 0; display: none; transform: translateY(-50%); font-size: 12.5px; color: var(--on-sky); }
+.dp-tick { position: absolute; right: 0; display: none; transform: translateY(-50%); font-size: 14px; font-weight: 600; color: var(--on-sky); }
 .dp-co > summary { position: absolute; left: var(--x); top: var(--y); display: flex; align-items: center; gap: 8px; height: var(--s);
   list-style: none; cursor: pointer; }
 .dp-co { --x: var(--sx); --y: var(--sy); }
@@ -3890,7 +3889,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .dp :is(.bf-prov, .bf-aside) { font-size: 14px; line-height: 1.5; }
 .dp .ob-mk, .dp .ob-mk-fig { font-variant-numeric: normal; }
 .dp .ob-mk-fig { font-size: 17px; }
-.dp.bf .ob-mk .ob-mk-name .ob-sub { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-size: 14px; }
+.dp.bf .ob-mk .ob-mk-name .ob-sub { font-size: 13px; }
 .dp .ob-mk .ob-mk-fig:not(.ob-gauge) .ob-mv { font-size: 17.5px; }
 
 /* 3. the stories */
@@ -3900,7 +3899,9 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
   letter-spacing: -0.02em !important; color: var(--ink) !important; text-wrap: balance; }
 .dp-n { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 700; letter-spacing: 0; color: var(--eyebrow); }
 .dp-n::before { content: "Story "; }
-.dp .ob .ob-verdict { display: inline-block; margin-top: 14px; font-family: var(--font-body); font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none;
+/* the answer to "is this about the business?", and the move against the company's usual day */
+.dp .ob .dp-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 14px; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+.dp .ob .ob-verdict { display: inline-block; font-family: var(--font-body); font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none;
   padding: 7px 12px; border: 2px solid #fff; border-radius: 6px; color: #fff; }
 .dp .ob .ob-verdict[data-v="driver"] { background: #fff; border-color: #fff; color: var(--on-sheet); }
 .dp .ob .ob-verdict[data-v="open"] { border-style: dashed; }
@@ -3929,6 +3930,12 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .dr-happened { background: #fff; border-color: #fff; }
 .dr-reported { background: repeating-linear-gradient(135deg, #fff 0 3px, transparent 3px 8px); border-color: #fff; }
 .dr-before { background: var(--before); border-color: var(--before) !important; }
+/* time added to an agreed date: its own colour, for it is not a figure that "happened" */
+.dr-agreed { background: var(--accent); border-color: var(--accent) !important; }
+/* from the figure before to the new one */
+.dr-line > .dr-way { position: absolute; top: 43px; height: 2px; background: #fff; }
+.dr-line > .dr-way::after { content: ""; position: absolute; right: 13px; top: -5px; border: 6px solid transparent; border-left: 9px solid #fff; border-right: 0; }
+.dr-line > .dr-back::after { right: auto; left: 13px; border: 6px solid transparent; border-right: 9px solid #fff; border-left: 0; }
 .dr { margin-top: 24px !important; font-size: 15px; line-height: 1.35; color: var(--ink); }
 .dp .dr-title { margin-bottom: 12px; font-size: 16px; font-weight: 700; }
 .dp .dr figcaption { margin-top: 12px; font-size: 14px; line-height: 1.45; color: var(--ink-2); max-width: 56ch; }
@@ -3999,6 +4006,10 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 
 /* 7. the rest */
 .dp .dp-short .tp-lines { display: grid; gap: 14px 48px; }
+.dp .bf-also { margin-top: 32px; }
+.dp .dp-names + .tp { margin-top: 26px; }
+.dp .dp-top .bf-chips { align-items: center; margin: 0; }
+@container (max-width: 899.98px) { .dp-time > div + div { margin-top: 30px; } }
 .dp .dp-closing { margin-top: 32px; }
 .dp .dp-closing .tp-text { font-size: 14.5px; line-height: 1.5; max-width: 100ch; }
 .dp .bf-foot { margin-top: 28px; font-size: 14px; }
@@ -4085,7 +4096,7 @@ details.tk-details > summary { font-size: 14px; }
 /* under a heading a row never repeats its group: the opened company names it beside its month */
 .tk-scroll:has(> .tk-group) details.tk-details.tk-details > summary .tk-tick-cluster { display: none; }
 .tk-after { font-size: 12.5px; color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.tk-after .ext-tag { font-size: 10px; }
+.tk-after .ext-tag { margin-left: 0; font-size: inherit; }
 .tk-earn-date { font-size: 14px; }
 .tk-last-px { white-space: nowrap; }
 :is(.tk-group-move, .tk-group-count, .tk-growth, .pc-note, .tk-drilldown .pc-facts, .tk-drilldown .pc-facts span, .bf .bf-br-h span) { font-variant-numeric: normal; }
@@ -4206,3 +4217,7 @@ details.tk-details > summary { font-size: 14px; }
 .term-index-item, .term-door > summary { font-family: var(--font-body) !important; font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 .term-label { font-family: var(--font-body); font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; }
 @media (max-width: 719px) { .section-head.masthead h2 { font-size: 30px !important; } }
+
+/* The card of an earlier briefing in the new typeface: its fixed-width figures give a full stop and a comma the width of
+   a digit ("3 . 7%"), so running text takes ordinary ones. */
+.bf.bf, .bf .bf-br-h span { font-variant-numeric: normal; }

@@ -52,6 +52,10 @@ _ITEM_HEAD = re.compile(r"\*\*(\d+)\. +(.+)\*\*")
 _NAMED = re.compile(r"\*\*([^*]+?) ([+−-]\d[\d.]*%)(?:, ([^*]*?×[^*]*?))?\.?\*\*\s*(.*)", re.S)
 #: Calendar rows further out than this many days stand in a closed list, unless the text itself gives the date.
 _SOON = 8
+#: a headline's own move and its size against a usual day: "Nvidia +4.4%, 0.8 ×: a report of ..."
+_SIZE = re.compile(r"([^:]{2,40}? [+−-]\d[\d.]*%), (\d[\d.]* ×)(?: usual)?(?=[:.,;\s]|$)")
+#: the briefing's three answers in words that stand alone beside a headline; the line below keeps the writer's
+_ANSWER = {"driver": "The business", "mood": "Only the mood"}
 
 
 def _words(body: str) -> str:
@@ -130,6 +134,14 @@ def _hero(day: str, chips: str, opening: str, picture: str) -> str:
 
 def _story(number: str, headline: str, body: str, draw: dict | None, whole: str) -> str:
     lines = [ln for ln in body.split("\n") if ln.strip()]
+    # "0.8 ×" in a headline is read as a multiple of something good: it stands below in full words.
+    size = ""
+    if m := _SIZE.match(headline):
+        headline, size = m.group(1) + headline[m.end():], f'<span class="dp-st-x">a move of {_plain(m.group(2))} its usual day</span>'
+    verdict = _verdict(lines)
+    for kind, words in _ANSWER.items():
+        verdict = re.sub(rf'(data-v="{kind}"[^>]*>)[^<]*', rf"\g<1>{words}", verdict)
+    verdict = f'<p class="dp-ask">{f"<span>Business or mood?</span>{verdict}" if verdict else ""}{size}</p>' if verdict or size else ""
     drawing = dr.drawing_html(draw, whole)
     text = _words(body)
     # On a phone the story opens with its news alone; the whole text is one tap away. The markup carries both and the
@@ -144,7 +156,7 @@ def _story(number: str, headline: str, body: str, draw: dict | None, whole: str)
         brief = (f'<div class="dp-brief tp ob">{before}<p class="dp-brief-n">{_inline(first)}</p></div>'
                  f'<details class="dp-more"><summary>Read the full story</summary>{text}</details>')
     return (f'<article class="dp-story{"" if drawing else " dp-plain"}" id="sec-story-{_escape_attr(number)}"><div class="dp-st-l">'
-            f'<h3 class="dp-st-h"><span class="dp-n">{_plain(number)}</span>{_inline(headline)}</h3><div class="ob">{_verdict(lines)}</div>{drawing}</div>'
+            f'<h3 class="dp-st-h"><span class="dp-n">{_plain(number)}</span>{_inline(headline)}</h3><div class="ob">{verdict}</div>{drawing}</div>'
             f'<div class="dp-st-r">{brief}<div class="{"dp-full" if brief else ""}">{text}</div></div></article>')
 
 
@@ -173,9 +185,12 @@ def _hope(title: str, body: str) -> str:
     sides = [k for k in ("For it", "Against it") if k in rows]
     if len(sides) != 2:
         return _section(title, _words(body), anchor="hope")
+    # Beside a bill "for it" is read as for the bill: the two fields say for what.
+    what = next((w for w in ("hope", "fear") if any(k.lower().startswith(f"the {w}") for k in rows)), "")
 
     def cell(k: str, cls: str) -> str:
-        return f'<div class="{cls}"><h3>{_inline(k)}</h3><p class="tp-text">{_inline(rows[k])}</p></div>'
+        said = {"For it": f"For this {what}", "Against it": f"Against this {what}"}.get(k, k) if what else k
+        return f'<div class="{cls}"><h3>{_inline(said)}</h3><p class="tp-text">{_inline(rows[k])}</p></div>'
 
     others = [k for k in rows if k not in sides]
     first = others[0] if others and others[0].lower().startswith(("the hope", "the fear")) else None
@@ -290,6 +305,9 @@ def one_briefing_html(latest: dict, report_date: str | None = None, day_watchlis
 
     big, matters, hope, named, markets, since, short = (take(s) for s in (
         "the big picture", "what matters", ("the hope", "the fear"), "names", "markets", "since the close", "also in the news"))
+    # A text without "In one minute" opens with the big picture's own headline, not with the date a second time.
+    if not opening and (m := re.match(r"\s*\*\*([^*\n]{10,130})\*\*[ \t]*(?:\n|$)", big[1])):
+        opening, big = m.group(1), (big[0], big[1][m.end():])
     rows, rest = _named(named[1])
     stories, _ = _stories(matters[1])
     moved = {**{r.get("key"): r for r in nums.get("also_moved") or [] if isinstance(r, dict)}, **(nums.get("names") or {}), **(nums.get("movers") or {})}

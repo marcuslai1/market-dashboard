@@ -5,7 +5,7 @@ The signal pill and its text colours left on 2026-10-01 with the labels
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 import streamlit as st
@@ -35,7 +35,7 @@ def live_caption_html(live: dict, enabled: bool) -> str:
         ts = datetime.fromisoformat(fetched.replace("Z", "+00:00"))
         # Singapore time, named: the reader is there and the host's own clock is not (Streamlit Cloud runs on
         # UTC, so the page said "22:13" at 06:13 in Singapore, with no zone; found 2026-12-25).
-        when = ts.astimezone(ZoneInfo("Asia/Singapore")).strftime("%H:%M SGT")
+        when = ts.astimezone(ZoneInfo("Asia/Singapore")).strftime("%H:%M SGT, %a %d %b").replace(" 0", " ")
     except (ValueError, AttributeError):
         when = "—"
     # A status light for the quote fetch (worked / failed), not a market reading.
@@ -53,8 +53,15 @@ def live_caption_html(live: dict, enabled: bool) -> str:
     # One unbreakable piece, so a narrow screen wraps before it, not inside it.
     age_note = (' <span style="white-space:nowrap;">· age of overnight prices not known</span>'
                 if session == "NIGHT" else "")
+    # Which session a US day's move is of: the report's closes can be a day older than the live ones (24 Dec 2026: the
+    # briefing had Nvidia at +4.4%, the Watchlist at +0.7%, and a reader took one of them for a mistake).
+    try:
+        us = date.fromisoformat(str(meta.get("us_day")))
+        day = f" · US shares: the session of {us:%a} {us.day} {us:%b}"
+    except ValueError:
+        day = ""
     label = (
-        f"Live prices{session_label} · {when} · {n_ok} of {n_total}{age_note}"
+        f"Live prices{session_label} · {when}{f' · {n_ok} of {n_total} fetched' if n_ok < n_total else ''}{day}{age_note}"
         if n_ok else "Live prices could not be fetched: showing the report's"
     )
     # Not shown: while the clock says the US night session is open, what the

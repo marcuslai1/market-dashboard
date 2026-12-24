@@ -196,9 +196,8 @@ def _page_briefing() -> None:
 
     st.markdown(
         '<div style="margin-top:28px;padding:14px 16px;border-top:1px solid var(--rule);'
-        'font-family:var(--mono);font-size:11px;letter-spacing:0.18em;'
-        'text-transform:uppercase;color:var(--ink-3);">'
-        'Methodology &amp; formulas → see the <b style="color:var(--ink);">Terminology</b> tab'
+        'font-size:14px;color:var(--ink-3);">'
+        'How every figure is worked out: the <b style="color:var(--ink);">Terminology</b> tab'
         '</div>',
         unsafe_allow_html=True,
     )

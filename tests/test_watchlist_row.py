@@ -98,7 +98,7 @@ def test_extended_session_row_gets_tag():
     d = {"price": 208.0, "chg_pct": -1.4, "live_session": "PRE"}
     html = render_ticker_details_html("NVDA", d)
     assert 'class="ext-tag"' in html
-    assert ">PRE</span>" in html
+    assert ">pre-market</span>" in html
 
 
 def test_a_price_from_outside_the_session_stands_beside_the_days_move():
@@ -108,7 +108,7 @@ def test_a_price_from_outside_the_session_stands_beside_the_days_move():
                         {"NVDA": {"price": 141.83, "chg_pct": 0.72, "ext_price": 140.86, "ext_chg_pct": -0.684, "ext_session": "POST"}})
     s = _summary(render_ticker_details_html("NVDA", live["watchlist"]["NVDA"]))
     assert ">&#36;141.83</div>" in s.replace("$", "&#36;") and '<div class="tk-last-chg up">+0.72%</div>' in s
-    assert 'class="tk-after" title="&#36;140.86">-0.68%<span class="ext-tag"' in s and ">POST</span></div>" in s
+    assert 'class="tk-after" title="&#36;140.86"><span class="ext-tag"' in s and ">after hours</span> -0.68%</div>" in s
     assert cluster_move([("NVDA", live["watchlist"]["NVDA"]), ("AMD", {"chg_pct": 0.72})])["chg_pct"] == 0.72
 
 

@@ -219,9 +219,10 @@ def markets_html(nums: dict, data_date: str, history: dict | None = None, live: 
         if now is None or not close:
             after = '<span class="ob-mv ob-none">—</span>'
         else:
-            after = _figure(name, now, (now / close - 1) * 100, (now - close) * 100) + ext_tag_html(q.get("session"))
-        far = [f"{label} {_signed(r.get(key), 1)}" for label, key in (("5d", "5d_pct"), ("1mo", "mo_pct"))
-               if _num(r.get(key)) is not None]
+            after = _figure(name, now, (now / close - 1) * 100, (now - close) * 100) + ext_tag_html(q.get("session"), " price")
+        # The yield's longer moves in points like its day's: a percentage of a percentage is read as points.
+        far = [f"{label} " + (_signed((close - close / (1 + p / 100)) * 100, 0, "bp") if name == "US10Y" and close else _signed(p, 1))
+               for label, key in (("5d", "5d_pct"), ("1mo", "mo_pct")) if (p := _num(r.get(key))) is not None]
         spark = (_spark((history or {}).get(_SPARK[name]), data_date, close, _SPARK[name].startswith("_"))
                  if name in _SPARK and data_date else "")
         drawn += bool(spark)
@@ -229,7 +230,7 @@ def markets_html(nums: dict, data_date: str, history: dict | None = None, live: 
         usual = f'<span class="ob-sub">{_x(r.get("x_usual"))} usual</span>' if _num(r.get("x_usual")) is not None else ""
         gauge = " ob-gauge" if name in _LEVEL_TILES or name == "US10Y" else ""      # its level is the figure to read first
         rows += (f'<div class="ob-mk-row" role="row"><div class="ob-mk-name" role="rowheader">{_txt(_BENCH_LABEL.get(name, name))}'
-                 f'<span class="ob-sub">' + " · ".join(f'<span class="bf-nw">{f}</span>' for f in far) + "</span>"
+                 f'<span class="ob-sub">' + '<span class="ob-dot"> · </span>'.join(f'<span class="bf-nw">{f}</span>' for f in far) + "</span>"
                  f'{_mark(r.get("mark"))}</div>'
                  f'<div class="ob-mk-fig{gauge}" role="cell">{_figure(name, close, r.get("chg_pct"), r.get("bp"))}{usual}</div>'
                  f'<div class="ob-mk-fig{gauge}" role="cell">{after}</div>'
@@ -239,7 +240,7 @@ def markets_html(nums: dict, data_date: str, history: dict | None = None, live: 
     last = (nums.get("health") or {}).get("last_us_session")
     head = ('<div class="ob-mk-row ob-mk-head" role="row"><div role="columnheader">Market</div>'
             f'<div role="columnheader">At the close<small>{_txt(_date(last)) if last else "last session"}</small></div>'
-            '<div role="columnheader">Now<small>since that close</small></div>'
+            f'<div role="columnheader">Now<small>since {_txt(_date(last, "%a")) + "’s close" if last else "that close"}</small></div>'
             f'<div class="ob-mk-line" role="columnheader">{"3 months" if drawn else ""}</div></div>')
     prov = ("“At the close” is from the morning report. “Now” is a live quote, counted from that close; “—” means there "
             "is none." + (" “Highest” / “lowest” compares with this site’s own earlier daily reports." if marked else "")

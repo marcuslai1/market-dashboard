@@ -1,9 +1,10 @@
-"""Briefing · the day in one picture: every followed company at the exact height of its move.
+"""Briefing · the day in one picture: every followed company as far from the line as its move.
 
 Owner 2026-12-25, on a sketch of it: "Wow that looks kinda impressive, can you go all out". The waterline is no
 change; a company above it rose and one below it fell, and how far it stands from the line is the size of its move, on
-one scale. Only the place across the page is free: it is chosen so that no two companies cover each other. The five or
-so largest moves carry their name and figure, every other company says both when it is tapped, with the briefing's own
+one scale, measured from the logo's edge nearest the line, so a riser never reaches below it (a figure at the right edge
+stands at the height of a logo with that move). Only the place across the page is free: it is chosen so that no two
+companies cover each other. The five or so largest moves carry their name and figure, every other company says both when it is tapped, with the briefing's own
 words on it.
 
 It takes the place of the dot strip (``day_strip.py``) on the one briefing, with the same rules: the moves of the
@@ -24,11 +25,13 @@ from lib.formatters import _escape_attr, display_ticker
 from lib.logos import logo_html
 
 #: view, its narrowest width, the picture's height, the logo sizes tried, how many moves are named, the right margin
-#: (over the 70 reports to 24 Dec 2026 a phone's logos are 28px or more on 56 days, and one day's go down to 16)
-_VIEWS = (("s", 288, 560, tuple(range(32, 14, -2)), 3, 36), ("p", 326, 560, tuple(range(36, 14, -2)), 3, 36),
+#: (over the 70 reports to 24 Dec 2026 a phone's logos are 28px or more on 59 days, and one day's go down to 20)
+_VIEWS = (("s", 288, 560, tuple(range(32, 14, -2)), 5, 36), ("p", 326, 560, tuple(range(36, 14, -2)), 6, 36),
           ("m", 560, 480, tuple(range(40, 18, -2)), 5, 44), ("l", 900, 480, tuple(range(50, 22, -2)), 6, 52),
           ("w", 1180, 480, tuple(range(52, 22, -2)), 7, 52))
 _GAP = 4
+#: On a crowded day the logos keep their size and only this many moves are named.
+_NAMED = 3
 #: The scale always reaches this far on each side, so a quiet day does not look like a wild one.
 _LEAST_UP, _LEAST_DOWN = 3.0, -1.5
 #: A move beyond this many times the third largest (and beyond ``_FAR`` percent) would press all the others into a few
@@ -37,7 +40,8 @@ _BEYOND, _FAR = 2.5, 8.0
 _TICKS = (20, 15, 10, 5, -5, -10, -15, -20)
 #: Fewer companies with a move than this make no picture.
 _LEAST = 5
-#: Names too long to stand beside a logo.
+
+
 def full_name(key: str) -> str:
     return str(TICKER_NAMES.get(key) or display_ticker(key))
 
@@ -66,23 +70,27 @@ def place(names: list, width: int, height: int, sizes: tuple, named: int, right:
     """Where each company stands in one view: ``{"size", "zero", "ticks", "off", "at": {key: (x %, y px, named)}}``;
     ``off`` are the moves too large for the scale.
 
-    ``y`` is the top of the logo; its middle is the move, exactly. The largest moves choose first. A name is dropped
-    before a logo is made smaller for it, and the logos of one picture share one size."""
+    ``y`` is the top of the logo; its edge nearest the line is the move, exactly. The largest moves choose first. A name
+    is dropped before a logo is made smaller for it, and the logos of one picture share one size."""
     sizes_of = sorted((abs(v) for _, v, _ in names), reverse=True)
     limit = max(_FAR, _BEYOND * sizes_of[2]) if len(sizes_of) > 2 else float("inf")
     hi = min(limit, max([_LEAST_UP] + [v for _, v, _ in names]))
     lo = max(-limit, min([_LEAST_DOWN] + [v for _, v, _ in names]))
     order = sorted(names, key=lambda n: (-abs(n[1]), n[0]))
-    for size in sizes:
+    for size, most in ((s, n) for s in sizes for n in dict.fromkeys((named, min(named, _NAMED)))):
         top, low = 8 + size / 2, height - 8 - size / 2
+        per = (low - top - size) / (hi - lo)
+        line = top + size / 2 + per * hi
 
-        def y(v: float, top=top, low=low) -> float:
-            return top + (hi - min(max(v, lo), hi)) / (hi - lo) * (low - top)
+        def y(v: float, per=per, line=line, half=size / 2) -> float:
+            """The middle of a logo with this move; one that did not move stands on the line."""
+            v = round(min(max(v, lo), hi), 2)
+            return line - per * v - (half if v > 0 else -half if v < 0 else 0)
 
         taken, at = [], {}
         for rank, (key, move, _) in enumerate(order):
             spot = None
-            for tag in ((1, 0) if rank < named else (0,)):
+            for tag in ((1, 0) if rank < most else (0,)):
                 w, h = size + (_tag_width(key, width) if tag else 0), max(size, 38) if tag else size
                 middle = (width - right - w) / 2
                 for step in range(0, int(width / 2) + 2, 2):
@@ -142,5 +150,5 @@ def picture_html(watchlist: dict | None, said: dict | None = None, usual: dict |
     far = "An arrow marks a move too large for this scale. " if off else ""
     size = "".join(f"--{v}s:{p['size']}px;--{v}z:{p['zero']:.1f}px;" for v, p in views.items())
     return (f'<div class="dp-pic" style="{size}"><div class="dp-sea"></div><div class="dp-plot">{ticks}{out}</div>'
-            f'<p class="dp-cap"><b>{up} rose, {down} fell{f", {flat} did not move" if flat else ""}.</b> Above the line rose, '
-            f'below it fell; the further from the line, the bigger the move. {far}Tap or click a company.</p>{note}</div>')
+            f'<p class="dp-cap"><b>Of all {len(names)}, {up} rose{f", {flat} did not move" if flat else ""} and {down} fell.</b> Above the line rose, '
+            f'below it fell; the further from the line, the bigger the move. Side to side means nothing. {far}Tap or click a company.</p>{note}</div>')

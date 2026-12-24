@@ -67,7 +67,7 @@ def test_masthead_is_the_name_and_the_dates():
     at = _boot()
     page = " ".join(str(m.value) for m in at.markdown)
     assert "Signal Intelligence" not in page
-    assert "The Market Report" in page and "Last close" in page and "Market Data Daily" not in page
+    assert "The Market Report" in page and "closes of " in page and "Market Data Daily" not in page
 
 
 # ── Nav round-trip through st.navigation ──

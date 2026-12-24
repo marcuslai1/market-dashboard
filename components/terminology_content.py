@@ -152,8 +152,9 @@ SECTIONS = [
                 ("Day, and the price beside it",
                  "<b>Price</b> and <b>Day</b> are the regular session's: during US trading hours "
                  "they move, after the close they stand. A price from outside those hours is set "
-                 "beside them with its tag (<b>PRE</b> before the open, <b>POST</b> after the "
-                 "close, <b>NIGHT</b> overnight) and its move is counted from that close."),
+                 "beside them and named: <b>pre-market</b> before the open, <b>after hours</b> "
+                 "once it has closed, <b>overnight</b> in the night. Its move is counted from "
+                 "that close."),
                 ("Opening a company",
                  "First what it does and up to five figures, then its price chart with its news and "
                  "price levels beside it. “All the figures”, the company's profile and its "
@@ -297,12 +298,13 @@ SECTIONS = [
                 ("Last",
                  "The last price — the report's, or the live quote on the latest report when "
                  "Yahoo returns one. A US share or fund quoted outside regular hours "
-                 "carries a tag: <b>PRE</b> (pre-market, 04:00 to 09:30 New York), "
-                 "<b>POST</b> (after-hours, 16:00 to 20:00) or <b>NIGHT</b> (overnight "
-                 "trading, shown 20:05 to 04:00, Sunday evening to Friday morning). The move "
-                 "beside a tagged price is from the last regular close, so the regular "
-                 "session's own move is not shown while a tag is. Yahoo gives an overnight "
-                 "price no time, so its age is not known."),
+                 "says so: <b>pre-market</b> (04:00 to 09:30 New York), "
+                 "<b>after hours</b> (16:00 to 20:00) or <b>overnight</b> (overnight "
+                 "trading, shown 20:05 to 04:00, Sunday evening to Friday morning). Its move "
+                 "is from the last regular close. The Watchlist sets it beside the regular "
+                 "session's own price and move; the quote strip above an older briefing "
+                 "shows it in their place. Yahoo gives an overnight price no time, so its "
+                 "age is not known."),
             ], label_w="150px")
         ),
         "drawers": [
@@ -671,8 +673,8 @@ SECTIONS = [
             "follows the sign, except <b>VIX</b>, which is inverted (rising "
             "volatility is the risk-off direction), and <b>USD/SGD</b>, which stays "
             "neutral: a currency move is good for some readers and bad for others. "
-            "On the latest report SPY, QQQ and SOXX carry a <b>PRE</b>, <b>POST</b> or "
-            "<b>NIGHT</b> tag when their live quote is from one of those US sessions, "
+            "On the latest report SPY, QQQ and SOXX say <b>pre-market</b>, <b>after hours</b> or "
+            "<b>overnight</b> when their live quote is from one of those US sessions, "
             "and their move is then from the last regular close (see Last under Price "
             "Levels)."
         ),

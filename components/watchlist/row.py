@@ -97,8 +97,8 @@ def render_ticker_details_html(tk: str, d: dict, earnings_hist=None,
     if d.get("after"):
         px, move, session = d["after"]
         at = f"{pfx}{_fmt_num(px, dec)}" if px is not None else ""
-        after = (f'<div class="tk-after" title="{at}">{_pct_cell(move, 2)}'
-                 f'{ext_tag_html(session)}</div>')
+        after = (f'<div class="tk-after" title="{at}">{ext_tag_html(session)} '
+                 f'{_pct_cell(move, 2)}</div>')
     ext_tag = ext_tag_html(d.get("live_session"))
 
     # The company's name first, its ticker small beside it; a ticker with no name on file stands

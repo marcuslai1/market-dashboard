@@ -152,6 +152,11 @@ def _scale(d: dict) -> str:
     out = ""
     for r in d["rows"]:
         marks, below = "", []
+        # An arrow from the figure before to the new one: the row is in the order of size, not of time.
+        then, new = ([at(p["value"]) for p in r["points"] if p["state"] == s] for s in ("before", "happened"))
+        if len(then) == len(new) == 1 and abs(new[0] - then[0]) >= 12:
+            marks = (f'<i class="dr-way{" dr-back" if new[0] < then[0] else ""}" style="left:{min(then[0], new[0]):.1f}%;'
+                     f'width:{abs(new[0] - then[0]):.1f}%"></i>')
         for p in sorted(r["points"], key=lambda p: (p["state"] != "happened", p["value"])):
             x, over = at(p["value"]), p["state"] == "happened"
             # What happened stands above the line; a figure that would run into one below it is only in the list.
@@ -170,7 +175,7 @@ def _span(d: dict) -> str:
     start, was, now = (_date(d[k]["date"]) for k in ("start", "was", "now"))
     end = max(was, now)
     first = (min(was, now) - start).days / (end - start).days * 100
-    kinds = ("dr-expected", "dr-happened") if now > was else ("dr-happened", "dr-expected")
+    kinds = ("dr-expected", "dr-agreed") if now > was else ("dr-agreed", "dr-expected")
     a, b = (d["was"], d["now"]) if now > was else (d["now"], d["was"])
     return (f'<div class="dr-two">{_figure(a)}{_figure(b, cls=" dr-r")}</div>'
             f'<div class="dr-box dr-time"><i class="{kinds[0]}" style="width:{first:.1f}%"></i><i class="{kinds[1]}" style="width:{100 - first:.1f}%"></i></div>'
@@ -192,7 +197,7 @@ def drawing_html(draw: dict | None, story: str) -> str:
 
 
 def states(draw: dict | None) -> set:
-    return {"expected", "happened"} if (draw or {}).get("kind") == "span" else {p.get("state") for p in _points(draw or {}) if isinstance(p, dict)}
+    return set() if (draw or {}).get("kind") == "span" else {p.get("state") for p in _points(draw or {}) if isinstance(p, dict)}
 
 
 def key_html(used: set) -> str:

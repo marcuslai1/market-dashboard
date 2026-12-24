@@ -142,10 +142,11 @@ def test_now_is_counted_from_the_close_beside_it():
             "US10Y": {"price": 5.032, "session": None}}
     out = markets_html(nums, "2026-12-24", live=live)
     spy, vix, ten, sgd = re.split(r'(?=<div class="ob-mk-row" role="row">)', out)[1:]
-    assert spy.count('bf-v bf-up ob-mv">+0.79%') == 2 and "NIGHT" in spy          # 740.23 / 734.44, not the quote's own change
+    assert spy.count('bf-v bf-up ob-mv">+0.79%') == 2 and ">overnight price</span>" in spy          # 740.23 / 734.44, not the quote's own change
     assert "14.77" in vix and "−5.80%" in vix and "bf-down" not in vix       # a gauge takes no colour
+    assert "5d +13bp" in ten and "5d +5.8%" in spy                          # a yield's longer moves are points too
     assert "5.03%" in ten and ">0bp<" in ten and "ob-none" in sgd
-    assert "Wed 23 Dec" in out and "since that close" in out
+    assert "At the close<small>Wed 23 Dec</small>" in out and "Now<small>since Wed’s close</small>" in out
     assert markets_html({}, "2026-12-24") == "" and "ob-none" in markets_html(nums, "2026-12-24")
 
 

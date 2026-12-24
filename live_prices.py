@@ -351,6 +351,19 @@ def _merge_night(out: dict[str, dict], state: dict) -> dict[str, int]:
     return counts
 
 
+#: The fund whose last regular trade dates the US session on the page.
+_DAY_KEY, _DAY_SYMBOL = "SPY", "SPY"
+
+
+def _session_day(tkr) -> str | None:
+    """The New York date of the last regular trade. The chart request fast_info has already made holds it, so this asks
+    for nothing more."""
+    try:
+        return datetime.fromtimestamp(int(tkr.get_history_metadata()["regularMarketTime"]), _ET).date().isoformat()
+    except Exception:
+        return None
+
+
 def _fetch_one(yahoo_sym: str, night: bool = False) -> dict | None:
     """Pull last_price + previous_close for a single symbol. None on any error.
 
@@ -392,6 +405,8 @@ def _fetch_one(yahoo_sym: str, night: bool = False) -> dict | None:
                 "price":   last_f,
                 "chg_pct": (last_f - prev_f) / prev_f * 100,
             }
+        if yahoo_sym == _DAY_SYMBOL:
+            quote["us_day"] = _session_day(tkr)
         if night:
             held = _night_price(tkr, last_f)
             if held is not None:
@@ -509,6 +524,8 @@ def fetch_live_quotes() -> dict:
         "n_total": len(items),
         "session": session if tagged else None,
     }
+    # The date of the US session the regular prices are of, for the caption (None when Yahoo gives none).
+    out["__meta__"]["us_day"] = (out.get(_DAY_KEY) or {}).pop("us_day", None)
     if night:
         # By the clock it is the night session: what the batch found, for the
         # caption's hidden note. None when the night step failed.

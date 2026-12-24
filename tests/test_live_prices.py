@@ -239,3 +239,18 @@ def test_safe_read_csv_malformed_returns_empty(tmp_path):
     bad.write_bytes(b"\xff\xfe\x00\x00 not,a,valid\ncsv\x00file")
     out = _safe_read_csv(bad)
     assert isinstance(out, pd.DataFrame)  # never raises
+
+
+def test_the_us_sessions_date_comes_from_the_fund_that_dates_the_page():
+    import live_prices
+
+    class _Dated:
+        def __init__(self, stamp):
+            self.stamp = stamp
+
+        def get_history_metadata(self):
+            return {"regularMarketTime": self.stamp}
+
+    assert live_prices._session_day(_Dated(1798135200)) == "2026-12-24"        # 13:00 New York, an early close
+    assert live_prices._session_day(_Dated(None)) is None
+    assert live_prices._session_day(object()) is None
