@@ -91,37 +91,37 @@
    ══════════════════════════════════════════════════════════════════════ */
 :root {
   /* —— §4 base surfaces ——
-     The DARK set is warm since 2026-12-04 (owner 2026-11-24: "Whole page is kinda gray, light
-     blue which doesnt help with the monotone feeling"; "warmer whites are nice"): the
-     surfaces went from a blue-grey charcoal (#17181b …) to a warm near-black, the text
-     greys took the briefing card's warmer ramp on every page, and the structural accent
-     (the active tab, links, labels) went from steel blue (#94bce3) to the site's brass.
-     Green and red still mean one thing, the direction of a price move. On the briefing
-     card price data keeps its indigo (--metric-input), apart from the brass of "After the
-     data": a first build set both brass, and the two could not be told apart. */
-  --bg-light:#f2f2f3;             --bg-dark:#161512;
-  --surface-light:#e9e9ea;        --surface-dark:#1f1d19;
-  --surface-2-light:#dedee0;      --surface-2-dark:#292722;   /* nested */
-  --surface-3-light:#d5d5d8;      --surface-3-dark:#33302a;   /* hover lift */
-  --text-light:#1d1f20;           --text-dark:#f5f4ee;
+     The DARK set is cool since 2026-12-25 (owner, shown four schemes on his own page: "B seems
+     nice"): a blue-black ground, and one accent, a blue, for the active tab, links and labels.
+     It was a warm near-black with brass from 2026-12-04 and a blue-grey charcoal before that.
+     The text steps are set by contrast, measured on the page's ground: what is read is --ink
+     (17:1) or --ink-2 (14:1), a label, a time or a source note is --ink-3 (8.9:1) or the muted
+     grey (7.6:1), and nothing that is read is below 7:1. Green and red mean one thing, the
+     direction of a price move. --brass is a role name (the first series of a chart), blue now,
+     so "After the data" on an older card takes the gold of --metric-cost. */
+  --bg-light:#f2f2f3;             --bg-dark:#0f1318;
+  --surface-light:#e9e9ea;        --surface-dark:#171c23;
+  --surface-2-light:#dedee0;      --surface-2-dark:#202731;   /* nested */
+  --surface-3-light:#d5d5d8;      --surface-3-dark:#2a323d;   /* hover lift */
+  --text-light:#1d1f20;           --text-dark:#f3f6fa;
   /* Body/caption ramp lifted 2026-07-24 (owner review: prose read "dull" in the
      macro note, cluster/fundamentals strips and the change row). */
-  --text-2-light:#494c4f;         --text-2-dark:#d8d7d0;      /* body-secondary */
-  --text-3-light:#6c6f73;         --text-3-dark:#a6a59e;      /* captions/eyebrows */
-  --text-4-light:#a1a3a6;         --text-4-dark:#615f58;      /* disabled */
+  --text-2-light:#494c4f;         --text-2-dark:#dbe2ea;      /* body-secondary */
+  --text-3-light:#6c6f73;         --text-3-dark:#a9b4c2;      /* captions/eyebrows */
+  --text-4-light:#a1a3a6;         --text-4-dark:#5a6472;      /* disabled */
   --divider-light:rgba(29,31,32,0.16);   --divider-dark:rgba(255,255,255,0.13);
   --divider-strong-light:rgba(29,31,32,0.28); --divider-strong-dark:rgba(255,255,255,0.22);
 
   /* —— §3c structure & deltas —— */
-  --accent-light:#5980a6;         --accent-dark:#d8b878;      /* links, focus, tab underline */
-  --eyebrow-light:#416180;        --eyebrow-dark:#dcc089;
-  --up-light:#1a7f4b;             --up-dark:#4ade80;          /* price delta up */
-  --down-light:#c0392b;           --down-dark:#f87171;        /* price delta down */
+  --accent-light:#5980a6;         --accent-dark:#7fb0ff;      /* links, focus, tab underline */
+  --eyebrow-light:#416180;        --eyebrow-dark:#9cc2ff;
+  --up-light:#1a7f4b;             --up-dark:#3ddc97;          /* price delta up */
+  --down-light:#c0392b;           --down-dark:#ff7b7b;        /* price delta down */
 
   /* —— §3b data palette (charts / capex / health axes) —— */
-  --brass-light:#7a5f2b;          --brass-dark:#d8b878;       /* primary series */
+  --brass-light:#7a5f2b;          --brass-dark:#7fb0ff;       /* primary series */
   --brass-fill:#c9a66b;                                       /* shared */
-  --muted-fill-light:#b7b7ba;     --muted-fill-dark:#5d5d60;  /* secondary series */
+  --muted-fill-light:#b7b7ba;     --muted-fill-dark:#56606d;  /* secondary series */
   --stress-light:#a3453b;         --stress-dark:#e08a80;      /* terracotta */
   --calendar-light:#9a4870;       --calendar-dark:#e6a0c0;    /* soft rose: the briefing's calendar sections */
 
@@ -157,7 +157,7 @@
   --color-text-2:var(--text-2-dark);
   --color-text-3:var(--text-3-dark);
   --color-text-4:var(--text-4-dark);
-  --color-text-muted:#918f88;   /* small labels meant to be read: 5.64:1 on --bg-dark, 5.20:1 on --surface-dark, 4.61:1 on --surface-2-dark.
+  --color-text-muted:#9ba7b5;   /* small labels meant to be read: 7.6:1 on --bg-dark, 7.0:1 on --surface-dark, 6.2:1 on --surface-2-dark.
                                    --color-text-4 stays the switched-off grey (placeholders, dimmed, not on file). */
   --color-divider:var(--divider-dark);
   --color-divider-strong:var(--divider-strong-dark);
@@ -838,7 +838,7 @@ pre, code, .stCodeBlock { font-family: var(--mono) !important; }
   display: inline-block; margin-left: 5px; padding: 0 4px;
   font-family: var(--mono); font-size: 8.5px; font-weight: 600;
   letter-spacing: 0.08em; line-height: 1.6; vertical-align: 1px;
-  color: #d3a94e; background: rgba(211, 169, 78, 0.13); border-radius: 2px;
+  color: var(--metric-cost); background: color-mix(in srgb, var(--metric-cost) 13%, transparent); border-radius: 2px;
 }
 
 /* ── Horizontal-scroll wrapper for the wide fixed-column ledgers ──────────────
@@ -1996,7 +1996,7 @@ a.term-index-item:hover {
    no hue on any move (a rise is not "good"), and the same hue for a rise and a
    fall. Hues encode the KIND of item only, one per kind, through --bf-k:
    macro teal (--metric-cache), earnings violet (--metric-gen), after-the-data
-   news brass (--brass), price data from the report indigo (--metric-input);
+   news gold (--metric-cost; --brass until 2026-12-25), price data from the report indigo (--metric-input);
    rechecks and data notes stay ink; the two calendar sections' heading
    markers are soft rose (--calendar, 2026-09-30). --stress marks a real data fault and
    nothing else. No rule lines on the chart facts (gate rules are not briefing
@@ -2015,7 +2015,7 @@ a.term-index-item:hover {
 /* one hue per kind of item */
 .bf [data-kind="macro"]    { --bf-k: var(--metric-cache); }
 .bf [data-kind="earnings"] { --bf-k: var(--metric-gen); }
-.bf [data-kind="after"]    { --bf-k: var(--brass); }
+.bf [data-kind="after"]    { --bf-k: var(--metric-cost); }   /* gold: --brass is the site's blue since 2026-12-25 */
 .bf [data-kind="move"], .bf [data-kind="price"] { --bf-k: var(--metric-input); }
 .bf [data-kind="check"], .bf [data-kind="data"] { --bf-k: var(--ink-3); }
 .bf [data-kind="event"]    { --bf-k: var(--ink-2); }
@@ -2121,11 +2121,11 @@ a.term-index-item:hover {
   text-decoration-color: var(--ink-2) !important; }
 .bf-src sup { font-size: inherit; font-weight: 500; color: var(--ink-3); vertical-align: 0; }
 
-/* after the data: a different time frame, brass-hatched */
+/* after the data: a different time frame, hatched in its gold */
 .bf-after { background: repeating-linear-gradient(135deg, transparent 0 9px,
-  color-mix(in srgb, var(--brass) 7%, transparent) 9px 10px); }
-.bf-box { border: 1px solid color-mix(in srgb, var(--brass) 30%, var(--rule-strong));
-  border-left: 3px solid var(--brass); padding: 14px 16px;
+  color-mix(in srgb, var(--metric-cost) 7%, transparent) 9px 10px); }
+.bf-box { border: 1px solid color-mix(in srgb, var(--metric-cost) 30%, var(--rule-strong));
+  border-left: 3px solid var(--metric-cost); padding: 14px 16px;
   background: color-mix(in srgb, var(--paper-2) 90%, transparent); }
 .bf .bf-box ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .bf-box li { font-size: 14px; color: var(--ink-2); line-height: 1.55; }
@@ -3753,7 +3753,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
   .bf:has(> .ob-top) :is(.ob:not(.ob-top), .bf-sec:not(.bf-mast, .ob-markets), .bf-foot) { order: 2; }
 }
 
-/* What the reader reads is warm white; grey is for labels, times and notes about the data (owner 2026-12-25: "using
+/* What the reader reads is white; grey is for labels, times and notes about the data (owner 2026-12-25: "using
    grey text for content ... makes it hard to read through"). Until then the stories were a step greyer than the
    calendar. A heading stands out by its size and weight, not by being the only white text. */
 .ob .tp-text, .ob .tp-fear td { color: var(--ink); }
@@ -3761,3 +3761,75 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .ob .tp-text > em:only-child { color: var(--ink-2); }
 .ob-mk .ob-mk-name .ob-sub, .ob-mk .ob-mk-fig .ob-sub { font-size: 13px; color: var(--ink-2); }
 @container (max-width: 480px) { .ob-mk .ob-mk-name .ob-sub { font-size: 12.5px; } }
+
+/* ── Text by importance (2026-12-25) ─────────────────────────────────────────────────────────
+   Owner: "we should also be targeting the font colour being not suitable for reading and
+   indicating importance of text content". Size and weight say how important a line is; colour
+   says what kind of thing it is: white is read, blue is a label or a link, grey is where a fact
+   comes from. No sentence is dimmed to make another stand out. */
+
+/* the text, most important first: a section, a story's headline, the sentence that holds its news, the rest */
+.ob .tp-h { font-size: 24px !important; }
+.ob .tp-headline { font-size: 20px !important; line-height: 1.3; max-width: 46ch; }
+.ob .tp-sec > .tp-headline:not(:nth-child(2)), .ob .tp-sec > .ob-head:not(:nth-child(2)) { margin-top: 26px; }
+.ob .tp-text, .ob .tp-fear td { font-size: 16px; line-height: 1.6; max-width: 62ch; }
+.ob .ob-news .ob-first { font-weight: 600; }
+.ob .ob-news > .tp-tag { color: var(--eyebrow); }
+.ob .ob-point { font-size: 17px; }
+.ob .ob-asof .tp-text { font-size: 14px; }
+/* where a fact comes from, in brackets after it */
+.ob .ob-cite { font-size: 14px; font-weight: 400; color: var(--ink-3); }
+.ob .ob-cite .ob-link { color: inherit !important; }
+.ob .ob-cite .ob-link:hover { color: var(--ink) !important; }
+
+/* beside it, the numbers and dates to look things up in: smaller headings, one weight, plain rails */
+.bf:has(> .ob-top) { --metric-input: var(--accent); }
+.bf:has(> .ob-top) .bf-sh h3 { font-size: 19px !important; }
+.bf:has(> .ob-top) .bf-sh h3::before { background: var(--accent); }
+.bf:has(> .ob-top) .bf-far li b { font-weight: 400; color: var(--ink-2); border-left-color: var(--rule-strong); }
+.bf:has(> .ob-top) .bf-far li time { color: var(--ink); }
+/* a market's move is a figure to look up, not louder than a story's headline */
+.ob-mk .ob-mk-fig:not(.ob-gauge) .ob-mv { font-size: 19px; }
+
+/* The other two pages, by the same rule. What is read is 14.5px or more (12.5 to 13 before), a figure in a list
+   13.5, and no size set here is under 11.5, but for the column labels on a narrow laptop and the labels in a phone's
+   rows, which have no more room. */
+.tk-drilldown :is(.cp-plain, .cp-item, .cp-name, .dd-line, .dd-news-title, .dd-highlight) { font-size: 14.5px; line-height: 1.5; }
+.tk-drilldown :is(.dd-pair, .dd-ladder) { font-size: 13.5px; }
+.tk-drilldown :is(.cp-caption, .cp-source, .cp-foot, .pc-note, .pc-facts) { font-size: 13px; line-height: 1.5; }
+.tk-drilldown :is(.dd-section, .dd-eyebrow), .tk-drilldown details.dd-drawer > summary { font-size: 12.5px; }
+.tk-drilldown :is(.cp-src, .cp-tag, .cp-date, .dd-sub, .dd-rung-head, .dd-chip, .dd-news-meta, .pc-ylab, .pc-xlab, .pc-key) { font-size: 12px; }
+.tk-drilldown .dd-rung-head { letter-spacing: 0.04em; white-space: nowrap; }
+.term-answer { font-family: var(--font-body); font-size: 17px; font-weight: 500; line-height: 1.5; }
+:is(.term-def, .term-limit, .term-era, .term-note), .term-door-body p { font-size: 15px; line-height: 1.6; }
+.term-def :is(var, code), .term-door-body var, .term-note var, .term-plate { font-size: 13.5px; }
+.term-label { font-size: 14px; }
+.term-index-item, .term-door > summary { font-size: 12.5px; }
+:is(.term-status, .term-index-head, .term-subhead), .section-head .sub, .masthead .kicker, .masthead .right .date-sub { font-size: 12px; }
+.tk-sortline { font-size: 12.5px; }
+/* a closed row: the price and the day's move first, the rest a step smaller */
+@media (min-width: 1160px) {
+  details.tk-details > summary .tk-last-px { font-size: 14.5px; font-weight: 600; }
+  details.tk-details > summary .tk-last-chg { font-size: 14px; font-weight: 600; }
+  .tk-tick-name { font-size: 13px; }
+  .tk-row.tk-head { font-size: 11.5px; letter-spacing: 0.06em; }
+  .tk-earn-sub, .tk-ext-num, .tk-group-move { font-size: 12px; }
+  .tk-group-name { font-size: 13px; }
+}
+/* "Earnings" runs left into the column gap where its track is at its narrowest: a smaller word clears "RSI" */
+@media (min-width: 1160px) and (max-width: 1320px) { .tk-row.tk-head { font-size: 10.5px; letter-spacing: 0.02em; } }
+@media (max-width: 1159.98px) {
+  details.tk-details > summary :is(.tk-last-px, .tk-last-chg) { font-weight: 600; }
+}
+@media (max-width: 719px) {
+  details.tk-details > summary > div:nth-child(n + 3)::before { font-size: 10px; letter-spacing: 0.04em; }
+}
+
+@media (max-width: 719px) {
+  @container (max-width: 559.98px) {
+    .ob .tp-h { font-size: 23px !important; }
+    .ob .tp-headline { font-size: 18.5px !important; max-width: none; }
+    .ob .tp-text, .ob .tp-fear td { max-width: none; }
+    .bf:has(> .ob-top) .bf-sh h3 { font-size: 18.5px !important; }
+  }
+}

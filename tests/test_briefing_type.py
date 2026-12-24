@@ -267,9 +267,6 @@ def test_the_wide_card_rules_apply_only_to_a_wide_card():
     assert ".bf .bf-movers td" not in outside and ".bf .bf-wk" not in outside
 
 
-def test_the_warmer_text_greys_are_the_sites_own_since_the_look_pass():
-    # Owner 2026-11-24, shown the two side by side on the card: "warmer whites are nice. Go with
-    # that." They were set on the card only until 2026-12-04; now every page has them, and the
-    # card sets no ink of its own.
-    assert "--text-dark:#f5f4ee;" in CSS and "--text-2-dark:#d8d7d0;" in CSS and "--text-3-dark:#a6a59e;" in CSS
+def test_the_card_sets_no_ink_of_its_own():
+    # The greys were the card's own until 2026-12-04; since then every page has the same ones.
     assert not re.search(r"\.bf\s*\{[^}]*--ink(-\d)?\s*:", re.sub(r"/\*.*?\*/", "", CSS, flags=re.S))

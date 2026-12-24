@@ -36,9 +36,16 @@ from components.briefing.sections import _txt
 from lib.cards import card_container
 from lib.formatters import _escape_attr, _escape_dollars, _safe_href, ext_tag_html
 
-_MARK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)|\*\*(.+?)\*\*|\*(.+?)\*")
+_LINK = r"\[[^\]]+\]\([^)\s]+\)"
+#: Where a fact comes from, in brackets after it: links and "our notes", with at most a few words such as a date.
+_CITE = rf"\((?:{_LINK}|our notes)[^()\[\]]{{0,24}}(?:{_LINK}[^()\[\]]{{0,24}})*\)"
+_MARK = re.compile(rf"({_CITE})|\[([^\]]+)\]\(([^)\s]+)\)|\*\*(.+?)\*\*|\*(.+?)\*")
 #: A bullet's bold lead that ends with a colon and is short enough for the label column ("Expected:").
 _LEAD = re.compile(r"\*\*([^*]{1,16}):\*\*\s*(.*)", re.S)
+#: The line of an item that holds the news: its first sentence is set heavier than everything around it.
+_NEWS, _NEWS_MAX = "what changed", 260
+#: Where a sentence may end: not after an initial ("U.S.") or a short title.
+_END = re.compile(r"(?<=[.!?])(?<!\b[A-Z]\.)(?<!\bMr\.)(?<!\bMs\.)(?<!\bDr\.)(?<!\bSt\.)(?<!\bNo\.)(?<!\bInc\.)(?<!\bCo\.)(?<!\bvs\.)\s+(?=[A-Z0-9“\[])")
 #: The text's first line, which the masthead replaces.
 _TITLE = re.compile(r"\s*\*\*Briefing for [^*\n]+\*\*[ \t]*\n?")
 
@@ -61,13 +68,15 @@ def _plain(text: str) -> str:
 
 
 def _inline(text: str) -> str:
-    """Bold, italic and links of one line; everything else is escaped text."""
+    """Bold, italic, links and bracketed sources of one line; everything else is escaped text."""
     out, at = "", 0
     for m in _MARK.finditer(text):
         out += _plain(text[at:m.start()])
         at = m.end()
-        words, url, bold, slant = m.groups()
-        if url is not None:
+        cite, words, url, bold, slant = m.groups()
+        if cite is not None:
+            out += f'<span class="ob-cite">({_inline(cite[1:-1])})</span>'
+        elif url is not None:
             href = _safe_href(url) if url.startswith(("http://", "https://")) else ""
             out += (f'<a class="ob-link" href="{href.replace("$", "%24")}" target="_blank" rel="noopener noreferrer">'
                     f'{_plain(words)}</a>' if href else _plain(words))
@@ -78,12 +87,26 @@ def _inline(text: str) -> str:
     return out + _plain(text[at:])
 
 
+def _news(text: str) -> str:
+    """The line that holds the news, its first sentence marked; a sentence too long to stand out stays as it is."""
+    for m in _END.finditer(text):
+        first = text[:m.start()]
+        if first.count("[") == first.count("]") and first.count("(") == first.count(")") and first.count("*") % 2 == 0:
+            break                                                                # not a stop inside a link, a bracket or bold
+    else:
+        first = text
+    if len(re.sub(rf"{_CITE}|\]\([^)\s]+\)|[\[*]", "", first)) > _NEWS_MAX:
+        return _inline(text)
+    return f'<span class="ob-first">{_inline(first)}</span>{_inline(text[len(first):])}'
+
+
 def _bullets(items: list) -> str:
     """A list; when every item opens with a short label, the labels stand in a column of their own."""
     leads = [_LEAD.match(i) for i in items]
     if all(leads):
-        rows = "".join(f'<li class="tp-line"><span class="tp-tag">{_plain(m.group(1))}</span>'
-                       f'<span class="tp-text">{_inline(m.group(2))}</span></li>' for m in leads)
+        rows = "".join(f'<li class="tp-line{" ob-news" if m.group(1).lower() == _NEWS else ""}"><span class="tp-tag">{_plain(m.group(1))}</span>'
+                       f'<span class="tp-text">{(_news if m.group(1).lower() == _NEWS else _inline)(m.group(2))}</span></li>'
+                       for m in leads)
     else:
         rows = "".join(f'<li><span class="tp-text">{_inline(i)}</span></li>' for i in items)
     return f'<ul class="tp-lines">{rows}</ul>'

@@ -200,17 +200,45 @@ def test_the_profiles_parts_are_drawers_and_the_revenue_mix_is_open():
 
 # ── the palette ─────────────────────────────────────────────────────────────
 
-def test_the_structural_accent_is_brass_on_a_warm_ground():
-    assert "--accent-dark:#d8b878;" in CSS and "--bg-dark:#161512;" in CSS
-    assert "--up-dark:#4ade80;" in CSS and "--down-dark:#f87171;" in CSS          # the move pair is untouched
+def _hex(token):
+    return re.search(rf"{token}:\s*(#[0-9a-f]{{6}})", CSS).group(1)
+
+
+def _contrast(a, b):
+    def lum(h):
+        c = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def test_what_is_read_is_bright_and_no_label_is_faint():
+    """Owner 2026-12-25: "using grey text for content ... makes it hard to read through"; then, of the
+    cool dark scheme: "B seems nice, but ... we should also be targeting the font colour being not
+    suitable for reading". A sentence is 14:1 or more on the page, a label or a move 7:1 or more, and
+    on a panel no more than a shade less."""
+    page, panel = _hex("--bg-dark"), _hex("--surface-dark")
+    for token in ("--text-dark", "--text-2-dark"):
+        assert _contrast(_hex(token), page) >= 14 and _contrast(_hex(token), panel) >= 13, token
+    for token in ("--text-3-dark", "--color-text-muted", "--accent-dark", "--eyebrow-dark", "--up-dark", "--down-dark"):
+        assert _contrast(_hex(token), page) >= 7 and _contrast(_hex(token), panel) >= 6.8, token
+
+
+def test_streamlits_own_widgets_take_the_pages_colours():
+    conf = (Path(__file__).resolve().parent.parent / ".streamlit" / "config.toml").read_text(encoding="utf-8")
+    for key, token in (("primaryColor", "--accent-dark"), ("backgroundColor", "--bg-dark"),
+                       ("secondaryBackgroundColor", "--surface-dark"), ("textColor", "--text-dark")):
+        assert re.search(rf'(?m)^{key} = "{_hex(token)}"', conf), key
 
 
 def test_price_data_and_after_the_data_do_not_share_a_colour_on_the_card():
     """A first build set both brass: "Biggest move" (in the day's prices) and "After the data"
-    (not in them) had the same rail and label."""
+    (not in them) had the same rail and label. --brass is the site's blue since 2026-12-25, a shade
+    from the indigo of the prices, so "After the data" takes the gold."""
     kinds = dict(re.findall(r'\.bf \[data-kind="(\w+)"\][^{]*\{ --bf-k: var\((--[\w-]+)\); \}', CSS))
     move = re.search(r'\.bf \[data-kind="move"\], \.bf \[data-kind="price"\] \{ --bf-k: var\((--[\w-]+)\); \}', CSS).group(1)
-    assert kinds["after"] == "--brass" and move == "--metric-input"
+    assert kinds["after"] == "--metric-cost" and move == "--metric-input"
     assert len({kinds["macro"], kinds["earnings"], kinds["after"], move}) == 4
 
 
@@ -218,7 +246,9 @@ def test_the_passs_text_sizes_stay_inside_the_cards_order():
     """tests/test_briefing_type.py reads the type block only, which ends where this block
     begins. Nothing this block sets on the card is larger than a sentence (15px), except the
     phone's date; a section heading (21px) and an item's headline (17.5px) stay above all of it."""
-    card_rules = re.findall(r"(^[^{}\n]*\.bf[^{]*)\{([^}]*)\}", PASS, flags=re.M)
+    own = CSS.split("/* ── Look and reading pass 2026-12-04", 1)[1].split("/* ── Trial page", 1)[0]
+    own = re.sub(r"/\*.*?\*/", "", own, flags=re.S)
+    card_rules = re.findall(r"(^[^{}\n]*\.bf[^{]*)\{([^}]*)\}", own, flags=re.M)
     sizes = {float(m) for _, body in card_rules for m in re.findall(r"font-size:\s*([\d.]+)px", body)}
     assert sizes and max(sizes - {24.0}) <= 15 and min(sizes) >= 12
     assert ".bf .bf-quiet { margin: 10px 0 6px; font-size: 14px;" in PASS            # a row's size, not a sentence's

@@ -1,6 +1,7 @@
 """The one briefing (record schema 3): one logged text drawn word for word, the numbers under it."""
 import html
 import re
+from pathlib import Path
 
 from components.briefing.daily_briefing import briefing_card_html
 from components.briefing.one_briefing import markets_html, text_html, top_html
@@ -133,3 +134,49 @@ def test_now_is_counted_from_the_close_beside_it():
 def test_a_record_with_no_numbers_or_no_text_still_draws():
     assert "The big picture" in briefing_card_html({"latest": _latest(numbers=None)}, "2026-12-18")
     assert "DAILY BRIEFING" in briefing_card_html({"latest": _latest(sections=None)}, "2026-12-18")
+
+
+def test_a_bracketed_source_is_set_apart_from_the_facts():
+    out = text_html(TEXT)
+    assert '<span class="ob-cite">(<a class="ob-link"' in out and ", 17 Dec)</span>" in out
+    both = text_html("## A\n\n- one (our notes) two (up 3%, [CNBC](https://c.com/x)) three ([AP](https://a.com); [BBC](https://b.com))")
+    assert both.count('class="ob-cite"') == 2 and "(up 3%, <a" in both        # a bracket that holds a fact stays with the facts
+    bold = text_html("## A\n\n- **Fell 3% ([AP](https://a.com)) on Friday.** Then more.")
+    assert '<strong>Fell 3% <span class="ob-cite">' in bold and "**" not in bold
+
+
+def test_the_first_sentence_of_an_items_news_is_marked_and_nothing_else_is():
+    out = text_html(TEXT)
+    assert out.count("ob-first") == 1 and '<li class="tp-line ob-news"><span class="tp-tag">What changed</span>' in out
+    said = lambda t: text_html(f"## A\n\n- **Expected:** x.\n- **What changed:** {t}")           # noqa: E731
+    assert '"ob-first">The U.S. Treasury and Mr. Trump agreed.</span> China' in said("The U.S. Treasury and Mr. Trump agreed. China did not.")
+    assert " 3%.</span> Then more." in said("It fell ([A. Bee](https://a.com/x)) 3%. Then more.")       # no stop inside a link
+    assert "ob-first" not in said("It is " + "very " * 60 + "long. Then more.")                         # a paragraph in bold marks nothing
+
+
+def test_the_texts_sizes_follow_its_importance():
+    """A section, a story's headline, the summary, a sentence, where it comes from: each a clear step, on a
+    computer and on a phone. The headings beside the text are smaller than a story's headline, and so is a
+    market's move."""
+    css = (Path(__file__).resolve().parent.parent / "assets" / "theme.css").read_text(encoding="utf-8")
+    wide, phone = css.split("/* ── Text by importance")[1].split("@media (max-width: 719px)", 1)
+
+    def size(part, rule):
+        return float(re.search(re.escape(rule) + r"[^{]*\{[^}]*font-size: ([\d.]+)px", part).group(1))
+
+    text, beside = size(wide, ".ob .tp-text"), ".bf:has(> .ob-top) .bf-sh h3"
+    for part in (wide, phone):
+        section, headline = size(part, ".ob .tp-h"), size(part, ".ob .tp-headline")
+        assert section >= headline + 3 and headline >= text + 2 and size(part, beside) <= headline
+    assert size(wide, ".ob-mk .ob-mk-fig:not(.ob-gauge) .ob-mv") < size(wide, ".ob .tp-headline")
+    assert text >= 16 > size(wide, ".ob .ob-cite") >= 14 and size(wide, ".ob .ob-point") > text
+    assert "color" not in re.search(r"\.ob \.tp-text, \.ob \.tp-fear td \{([^}]*)\}", wide).group(1)    # never dimmed
+
+
+def test_what_is_read_on_the_other_pages_is_no_smaller_than_it_should_be():
+    css = (Path(__file__).resolve().parent.parent / "assets" / "theme.css").read_text(encoding="utf-8")
+    block = re.sub(r"/\*.*?\*/", "", css.split("/* ── Text by importance")[1].split("*/", 1)[1], flags=re.S)
+    small = sorted(x for x in map(float, re.findall(r"font-size: ([\d.]+)px", block)) if x < 11.5)
+    assert small == [10.0, 10.5]                       # a label in a phone's row, a column label on a narrow laptop
+    assert ".cp-plain, .cp-item, .cp-name, .dd-line, .dd-news-title, .dd-highlight) { font-size: 14.5px" in block
+    assert ".term-door-body p { font-size: 15px" in block
