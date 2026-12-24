@@ -50,5 +50,7 @@ def test_live_caption_regular_session_unchanged(markdown_capture):
     _render_live_caption(live, enabled=True)
     html = "".join(markdown_capture)
     assert "38/39 quotes" in html
+    # Singapore time, whatever clock the host runs on (Streamlit Cloud: UTC), and it says so.
+    assert "LIVE · 17:30 SGT · " in html
     assert "PRE-MARKET" not in html and "AFTER-HOURS" not in html
     assert "NIGHT" not in html
