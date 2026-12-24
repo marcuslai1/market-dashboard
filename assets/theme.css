@@ -3752,3 +3752,11 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
   .bf:has(> .ob-top) .ob-markets { order: 1; }
   .bf:has(> .ob-top) :is(.ob:not(.ob-top), .bf-sec:not(.bf-mast, .ob-markets), .bf-foot) { order: 2; }
 }
+
+/* What the reader reads is warm white; grey is for labels, times and notes about the data (owner 2026-12-25: "using
+   grey text for content ... makes it hard to read through"). Until then the stories were a step greyer than the
+   calendar. A heading stands out by its size and weight, not by being the only white text. */
+.ob .tp-text, .ob .tp-fear td { color: var(--ink); }
+.bf:has(> .ob-top) .bf-brsec li { color: var(--ink); }
+.ob .tp-text > em:only-child { color: var(--ink-2); }
+.ob-mk .ob-mk-name .ob-sub, .ob-mk .ob-mk-fig .ob-sub { font-size: 13px; color: var(--ink-2); }
