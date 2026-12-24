@@ -46,7 +46,7 @@ from lib.data_loader import (
     load_text_asset,
 )
 from lib.logos import logos_css
-from lib.pills import _render_live_caption
+from lib.pills import _render_live_caption, live_caption_html
 from live_prices import fetch_live_quotes, overlay_live
 
 # ── Config ──
@@ -104,6 +104,30 @@ def _page_briefing() -> None:
         st.error("No readable report files found in data/.")
         st.stop()
 
+    _payload = load_briefings()
+    _report_date = (_base_report.get("meta") or {}).get("report_date")
+    # The strip of every name's day move reads the morning report the card was written
+    # from, as stored (never with live prices laid over it), so the dots agree with the
+    # card's own figures; a card for an older day reads that day's report.
+    _bday = str(((_payload or {}).get("latest") or {}).get("data_date") or "")[:10]
+    _day = _base_report if _bday == latest_date else (load_report(_bday) if _bday in _dates else {})
+    _extra = {"day_watchlist": (_day or {}).get("watchlist"), "history": load_price_history()}
+    _takes = inspect.signature(briefing_card_html).parameters
+
+    def _card(**more) -> str:
+        # Streamlit Cloud re-reads this script on a push but can keep the modules it imported in
+        # memory until the app is rebooted: on 2026-12-14 the card's module from before the strip,
+        # which takes neither argument, broke the Briefing. Pass only what the loaded card takes.
+        return briefing_card_html(_payload, _report_date, load_earnings_map(),
+                                  **{k: v for k, v in {**_extra, **more}.items() if k in _takes})
+
+    # The day's briefing written again in a new layout, ON TRIAL (MarketReport
+    # scripts/briefing_page.py). No file, no control: the page is as before.
+    _trial = load_briefing_page()
+    # The one briefing (schema 3) sets the live prices beside the closes in its own Markets
+    # block, so it is drawn with them, inside the fragment, and the strip above it goes.
+    _one = (((_payload or {}).get("latest") or {}).get("schema") == 3 and _trial is None and "live" in _takes)
+
     # Live prices are the only per-minute-changing input on the Briefing, and the
     # Yahoo fetch can stall for a few seconds. Rendering the live part inside a
     # fragment keeps that fetch off the main script run — masthead and nav paint
@@ -123,35 +147,28 @@ def _page_briefing() -> None:
         if _banners:
             st.markdown(_banners, unsafe_allow_html=True)
 
+        if _one:
+            _now = {k: {"price": b.get("price"), "session": b.get("live_session")}
+                    for k, b in benchmarks.items() if k in _live and b}
+            st.markdown(_card(live=_now, live_note=live_caption_html(_live, LIVE_PRICES)), unsafe_allow_html=True)
+            return
         _render_live_caption(_live, LIVE_PRICES)
         render_pulse(benchmarks)
 
     _render_briefing_live()
 
-    # The card and what follows it take no live figure (overlay_live leaves `meta`
+    # The older card and what follows it take no live figure (overlay_live leaves `meta`
     # alone), so they are drawn on the main run, after the fragment: the control
     # between the pulse strip and the card is a widget, and a widget's choice must
     # not be redrawn by the 60-second rerun. A card or a trial file published
     # while the page is open shows on the next rerun (a click or a reload), not
     # within the minute.
-    _payload = load_briefings()
-    _report_date = (_base_report.get("meta") or {}).get("report_date")
-    # The strip of every name's day move reads the morning report the card was written
-    # from, as stored (never with live prices laid over it), so the dots agree with the
-    # card's own figures; a card for an older day reads that day's report.
-    _bday = str(((_payload or {}).get("latest") or {}).get("data_date") or "")[:10]
-    _day = _base_report if _bday == latest_date else (load_report(_bday) if _bday in _dates else {})
-    # Streamlit Cloud re-reads this script on a push but can keep the modules it imported in
-    # memory until the app is rebooted: on 2026-12-14 the card's module from before the strip,
-    # which takes neither argument, broke the Briefing. Pass only what the loaded card takes.
-    _extra = {"day_watchlist": (_day or {}).get("watchlist"), "history": load_price_history()}
-    _takes = inspect.signature(briefing_card_html).parameters
-    _briefing = briefing_card_html(_payload, _report_date, load_earnings_map(),
-                                   **{k: v for k, v in _extra.items() if k in _takes})
+    _briefing = "" if _one else _card()
+    if _one:
+        _history = briefing_history_html(_payload)
+        if _history:
+            st.markdown(_history, unsafe_allow_html=True)
     if _briefing:
-        # The day's briefing written again in a new layout, ON TRIAL (MarketReport
-        # scripts/briefing_page.py). No file, no control: the page is as before.
-        _trial = load_briefing_page()
         _view = _BRIEFING_VIEWS[0]
         if _trial is not None:
             with st.container(key="bf_view"):

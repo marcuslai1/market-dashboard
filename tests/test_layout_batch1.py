@@ -72,7 +72,8 @@ def test_briefing_keeps_the_quote_strip():
     if not glob.glob("data/morning_report_*.json"):
         pytest.skip("no report data checked out")
     _, page = _page("Briefing")
-    assert 'class="pulse-grid"' in page
+    # The one briefing (schema 3) carries the live prices in its own Markets block instead of the strip.
+    assert ('class="pulse-grid"' in page) != ('class="ob-mk"' in page)
 
 
 def test_toolbar_is_one_row_and_44px_on_a_phone():

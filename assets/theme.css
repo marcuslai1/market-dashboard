@@ -3680,3 +3680,75 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .ob .ob-link:hover { color: var(--ink) !important; }
 /* a label column drops the colon, so the words after it start the line */
 .ob .tp-line > .tp-text::first-letter { text-transform: uppercase; }
+
+/* Look, second pass (mock-up, 2026-12-25): the summary first and largest, each item's answer beside its headline, the
+   markets once. */
+/* the summary runs across the page; what each price is as of is said under it (first in the markup, so a screen reader
+   hears it before the figures) */
+.ob-top { display: flex; flex-direction: column; padding: 6px 0 22px; }
+.ob-top .ob-asof { order: 2; padding: 18px 0 0; }
+.ob-top .ob-asof .tp-text { font-size: 13.5px; line-height: 1.5; max-width: 110ch; }
+.ob-minute { order: 1; }
+.ob .ob-minute-h { font-family: var(--font-display) !important; font-size: 14px !important; font-weight: 600 !important;
+  letter-spacing: 0.1em !important; text-transform: uppercase !important; line-height: 1.3; color: var(--eyebrow) !important; }
+.ob-minute-in { display: grid; gap: 18px; margin-top: 12px; }
+.ob .ob-minute-lead { display: grid; gap: 12px; align-content: start; }
+.ob .ob-opening { font-family: var(--font-body); font-size: 23px; font-weight: 600; line-height: 1.26; color: var(--ink);
+  max-width: 30ch; text-wrap: balance; }
+.ob .ob-point { font-size: 16.5px; line-height: 1.5; color: var(--ink); max-width: 66ch; }
+.ob .ob-minute ul { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; }
+.ob .ob-minute li.ob-point { padding: 11px 0; border-top: 1px solid var(--rule); }
+@container (min-width: 900px) {
+  .ob-minute-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); column-gap: 48px; }
+  .ob .ob-opening { font-size: 30px; line-height: 1.2; }
+  .ob .ob-minute li.ob-point:first-child { padding-top: 0; border-top: 0; }
+}
+
+/* an item's answer beside its headline: ink only, the more settled the answer the fuller the chip */
+.ob .ob-head { display: grid; gap: 8px; justify-items: start; }
+.ob .tp-sec > .ob-head:not(:nth-child(2)) { margin-top: 16px; }
+.ob .ob-verdict { font-family: var(--font-display); font-size: 13px; font-weight: 600; letter-spacing: 0.06em; line-height: 1;
+  text-transform: uppercase; white-space: nowrap; padding: 5px 9px; border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-pill); color: var(--ink-2); }
+.ob .ob-verdict[data-v="driver"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.ob .ob-verdict[data-v="mood"] { background: var(--paper-3); }
+@container (min-width: 560px) {
+  .ob .ob-head { grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start; }
+  .ob .ob-verdict { margin-top: 1px; }
+}
+
+/* the markets, once: at the close the briefing was written from, and now */
+.ob-mk { font-variant-numeric: tabular-nums; }
+.ob-mk-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 72px; column-gap: 14px;
+  align-items: start; padding: 9px 0; border-top: 1px solid var(--rule); }
+.ob-mk-head { border-top: 0; padding-top: 0; align-items: end; font-family: var(--font-display); font-size: 14px;
+  font-weight: 600; line-height: 1.25; color: var(--ink-2); }
+.ob-mk-head small { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink-3); }
+.ob-mk-head > :not(:first-child), .ob-mk-fig { text-align: right; }
+.ob-mk-name { font-size: 15.5px; font-weight: 600; line-height: 1.35; color: var(--ink); }
+.ob-mk .ob-sub, .ob-mk .bf-mark { display: block; font-family: var(--font-display); font-size: 12.5px; font-weight: 500; line-height: 1.4;
+  color: var(--ink-3); }
+.ob-mk-fig { font-family: var(--font-display); font-size: 17px; font-weight: 600; line-height: 1.25; }
+.ob-mk .ob-lv { margin-right: 8px; font-size: 14.5px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+.ob-mk .ob-mv { display: inline-block; min-width: 54px; color: var(--ink); white-space: nowrap; }
+.ob-mk .ob-gauge .ob-lv { font-size: 17px; font-weight: 600; color: var(--ink); }
+.ob-mk .ob-gauge .ob-mv { font-size: 14.5px; font-weight: 500; color: var(--ink-2); }
+.ob-mk .ob-none, .ob-mk .ob-gauge .ob-none { color: var(--ink-3); }
+.ob-mk .bf-spark { margin-top: 5px; }
+@container (max-width: 480px) {
+  .ob-mk-row { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); column-gap: 10px; }
+  .ob-mk-line, .bf .ob-mk-prov { display: none; }
+  /* two lines a market: the figure to read first on its own, the other beside "usual" under it */
+  .ob-mk-fig { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; column-gap: 6px; }
+  .ob-mk .ob-lv { margin-right: 0; order: 1; font-size: 13px; }
+  .ob-mk .ob-mv, .ob-mk .ob-gauge .ob-lv { flex: 0 0 100%; order: 0; }
+  .ob-mk .ob-gauge .ob-mv { flex: 0 0 auto; order: 1; min-width: 0; font-size: 13px; }
+  .ob-mk .ob-gauge .ob-none { flex: 0 0 100%; font-size: 17px; }
+  .ob-mk-fig > .ob-sub { order: 2; }
+}
+/* one column: the markets come right after the summary, before the text */
+@media (max-width: 1219.98px) {
+  .bf:has(> .ob-top) { display: flex; flex-direction: column; }
+  .bf:has(> .ob-top) .ob-markets { order: 1; }
+  .bf:has(> .ob-top) :is(.ob:not(.ob-top), .bf-sec:not(.bf-mast, .ob-markets), .bf-foot) { order: 2; }
+}

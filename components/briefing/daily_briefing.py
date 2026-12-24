@@ -46,7 +46,8 @@ def _prose(value) -> str:
 
 
 def briefing_card_html(payload: dict, report_date: str | None = None, earnings: dict | None = None,
-                       day_watchlist: dict | None = None, history: dict | None = None) -> str:
+                       day_watchlist: dict | None = None, history: dict | None = None,
+                       live: dict | None = None, live_note: str = "") -> str:
     """Return the card markup, or ``""`` when nothing has been published.
 
     ``report_date`` is the date of the report on screen; a briefing written for an
@@ -58,7 +59,7 @@ def briefing_card_html(payload: dict, report_date: str | None = None, earnings: 
     if latest.get("schema") == 2:
         return briefing_v2_html(latest, report_date, earnings, day_watchlist, history)
     if latest.get("schema") == 3:
-        return one_briefing_html(latest, report_date, day_watchlist, history)
+        return one_briefing_html(latest, report_date, day_watchlist, history, live, live_note)
     matters =[m for m in (latest.get("what_matters") or []) if m]
     sections = latest.get("sections") if isinstance(latest.get("sections"), dict) else {}
     if not matters and not sections:

@@ -14,14 +14,15 @@ from lib.catalog import TONE_COLORS
 
 def _render_live_caption(live: dict, enabled: bool) -> None:
     """Tiny one-line caption above the pulse strip showing live-quote status."""
+    st.markdown(live_caption_html(live, enabled), unsafe_allow_html=True)
+
+
+def live_caption_html(live: dict, enabled: bool) -> str:
+    """The caption's markup: the one briefing sets it inside its own Markets block."""
     if not enabled:
-        st.markdown(
-            '<div style="font-family:var(--mono);font-size:10.5px;'
-            'letter-spacing:0.08em;color:var(--ink-4);text-transform:uppercase;'
-            'margin:6px 0 8px;">Snapshot · report-date values</div>',
-            unsafe_allow_html=True,
-        )
-        return
+        return ('<div style="font-family:var(--mono);font-size:10.5px;'
+                'letter-spacing:0.08em;color:var(--ink-4);text-transform:uppercase;'
+                'margin:6px 0 8px;">Snapshot · report-date values</div>')
     meta = (live or {}).get("__meta__", {})
     # meta["n_ok"] is already the successful-quote count (computed before the
     # __meta__ key was added), so use it directly — the old `- 1` under-counted
@@ -64,10 +65,7 @@ def _render_live_caption(live: dict, enabled: bool) -> None:
         note = ("failed" if not isinstance(counts, dict) else
                 " ".join(f"{k}={int(counts.get(k, 0))}" for k in ("field", "moved", "bars", "shown")))
         night_note = f' data-night="{note}"'
-    st.markdown(
-        f'<div{night_note} style="font-family:var(--mono);font-size:10.5px;'
-        f'letter-spacing:0.08em;color:var(--ink-3);text-transform:uppercase;'
-        f'margin:6px 0 8px;">'
-        f'<span style="color:{dot};">●</span> {label}</div>',
-        unsafe_allow_html=True,
-    )
+    return (f'<div{night_note} style="font-family:var(--mono);font-size:10.5px;'
+            f'letter-spacing:0.08em;color:var(--ink-3);text-transform:uppercase;'
+            f'margin:6px 0 8px;">'
+            f'<span style="color:{dot};">●</span> {label}</div>')

@@ -657,8 +657,8 @@ def test_the_trial_css_carries_no_verdict_or_tone_colour():
 
 
 def _trial_block() -> str:
-    return re.sub(r"/\*.*?\*/", "", CSS.split("Trial page (new layout, on trial)", 1)[1].split("*/", 1)[1],
-                  flags=re.S)
+    block = CSS.split("Trial page (new layout, on trial)", 1)[1].split("/* ── The one briefing", 1)[0]
+    return re.sub(r"/\*.*?\*/", "", block.split("*/", 1)[1], flags=re.S)
 
 
 def _pc_phone() -> tuple:
@@ -829,10 +829,11 @@ def test_with_no_file_the_briefing_page_is_as_before(monkeypatch, tmp_path, _off
     at = _boot(monkeypatch, tmp_path, None)
     assert [r.key for r in at.radio] == ["page_nav"]
     md = _md(at)
-    pulse = next(i for i, m in enumerate(md) if 'class="pulse-grid"' in m)
     card = next(i for i, m in enumerate(md) if "DAILY BRIEFING" in m)
     foot = next(i for i, m in enumerate(md) if "Methodology &amp; formulas" in m)
-    assert pulse + 1 == card < foot
+    strips = [i for i, m in enumerate(md) if 'class="pulse-grid"' in m]
+    # The one briefing carries the live prices in its own Markets block; an older card stands under the strip.
+    assert strips == ([] if 'class="ob-mk"' in md[card] else [card - 1]) and card < foot
     between = md[card + 1:foot]
     assert all('class="bh"' in m for m in between)                 # only the Earlier briefings list
     assert foot == len(md) - 1
