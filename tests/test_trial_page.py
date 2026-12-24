@@ -819,6 +819,12 @@ def _for_the_card(latest: dict) -> dict:
     return payload
 
 
+def _trial_shown(md):
+    """The trial view closes with its own line. Its ``tp-`` classes are no sign of it: the one-text briefing
+    (``one_briefing.py``) draws with them too."""
+    return any(tp._t(TRIAL_FOOT) in m for m in md)
+
+
 def test_with_no_file_the_briefing_page_is_as_before(monkeypatch, tmp_path, _offline):
     at = _boot(monkeypatch, tmp_path, None)
     assert [r.key for r in at.radio] == ["page_nav"]
@@ -830,7 +836,7 @@ def test_with_no_file_the_briefing_page_is_as_before(monkeypatch, tmp_path, _off
     between = md[card + 1:foot]
     assert all('class="bh"' in m for m in between)                 # only the Earlier briefings list
     assert foot == len(md) - 1
-    assert not any('class="tp' in m for m in md)
+    assert not _trial_shown(md)
     assert len(at.sidebar.children) == 0
 
 
@@ -841,7 +847,7 @@ def test_with_a_file_the_control_defaults_to_the_card_and_switches(monkeypatch, 
     assert list(view.options) == ["Briefing", "New layout · trial"]
     assert view.value == "Briefing"
     md = _md(at)
-    assert any("DAILY BRIEFING" in m for m in md) and not any('class="tp' in m for m in md)
+    assert any("DAILY BRIEFING" in m for m in md) and not _trial_shown(md)
     pulse = next(i for i, m in enumerate(md) if 'class="pulse-grid"' in m)
     assert "DAILY BRIEFING" in md[pulse + 1]                       # the control is a widget, not markdown
     view.set_value("New layout · trial").run()
