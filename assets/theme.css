@@ -3909,11 +3909,16 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .dp .dp-brief p { font-size: 18.5px; line-height: 1.48; font-weight: 600; color: var(--ink); max-width: 44ch; }
 .dp .dp-brief .dp-brief-l { font-size: 17px; font-weight: 400; margin-bottom: 14px; }
 .dp .dp-brief-l .tp-tag { display: block; margin-bottom: 3px; }
+.dp-brief-t { display: block; } .dp-brief-t::first-letter { text-transform: uppercase; }
+.dp .tp-sub { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.dp .tp-sub li { padding-left: 14px; border-left: 2px solid var(--rule-strong); font-size: inherit; }
 .dp-more { margin-top: 14px; }
 .dp-more > summary { display: inline-flex; align-items: center; min-height: 44px; list-style: none; cursor: pointer; font-size: 16px; font-weight: 700;
   color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .dp-more > summary::-webkit-details-marker { display: none; }
 .dp-more[open] > summary { margin-bottom: 10px; }
+/* opened, the whole text stands in place of its short form, so nothing is read twice */
+.dp-st-r:has(> .dp-more[open]) > .dp-brief { display: none; }
 
 /* the drawings: an outline is expected, solid happened, stripes are reported and not confirmed, grey is before */
 .dp .dr-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14.5px; color: var(--ink-2); }

@@ -140,7 +140,7 @@ def _story(number: str, headline: str, body: str, draw: dict | None, whole: str)
     brief = ""
     if first:
         before = "" if drawing or not lead.get("expected") else (
-            f'<p class="dp-brief-l"><span class="tp-tag">Expected</span>{_inline(lead["expected"])}</p>')
+            f'<p class="dp-brief-l"><span class="tp-tag">Expected</span><span class="dp-brief-t">{_inline(lead["expected"])}</span></p>')
         brief = (f'<div class="dp-brief tp ob">{before}<p class="dp-brief-n">{_inline(first)}</p></div>'
                  f'<details class="dp-more"><summary>Read the full story</summary>{text}</details>')
     return (f'<article class="dp-story{"" if drawing else " dp-plain"}" id="sec-story-{_escape_attr(number)}"><div class="dp-st-l">'
@@ -161,7 +161,7 @@ def _what_matters(title: str, body: str, drawn: list) -> str:
 
 
 def _hope(title: str, body: str) -> str:
-    """The table of the hope, its two sides as two fields; any other table is drawn as it is."""
+    """The table of the hope or the fear, its two sides as two fields; any other table is drawn as it is."""
     rows = {}
     lines = [ln.strip() for ln in body.split("\n") if ln.strip()]
     for ln in lines:
@@ -178,7 +178,7 @@ def _hope(title: str, body: str) -> str:
         return f'<div class="{cls}"><h3>{_inline(k)}</h3><p class="tp-text">{_inline(rows[k])}</p></div>'
 
     others = [k for k in rows if k not in sides]
-    first = others[0] if others and others[0].lower().startswith("the hope") else None
+    first = others[0] if others and others[0].lower().startswith(("the hope", "the fear")) else None
     return _section(title, '<div class="tp ob dp-hope">' + (cell(first, "dp-hope-w") if first else "")
                     + f'<div class="dp-sides">{cell("For it", "dp-for")}{cell("Against it", "dp-against")}</div>'
                     + '<div class="dp-rest">' + "".join(cell(k, "dp-fact") for k in others if k != first) + "</div></div>", anchor="hope")
@@ -265,7 +265,7 @@ def one_briefing_html(latest: dict, report_date: str | None = None, day_watchlis
     drawn = latest.get("drawings") if isinstance(latest.get("drawings"), dict) else {}
     day = str(latest.get("data_date") or "")
     stale = bool(report_date and day and day < str(report_date))
-    chips = (f'<span class="bf-chip bf-state" data-stale="1">Stale · older than the report on screen ({_txt(report_date)})</span>'
+    chips = (f'<span class="bf-chip bf-state" data-stale="1">Stale · older than the report on screen ({_txt(_date(str(report_date), "%-d %b"))})</span>'
              if stale else "")
     chips += '<span class="bf-chip">Revised</span>' if latest.get("revises") else ""
     written = str(latest.get("ts_sgt") or "")[11:16]
@@ -284,12 +284,12 @@ def one_briefing_html(latest: dict, report_date: str | None = None, day_watchlis
         if m := re.search(r"(?:^|\n)(\*[^*\n][^\n]*[^*\n]\*)\s*$", b):
             closing, body[last] = m.group(1), (h, b[:m.start()])
 
-    def take(start: str) -> tuple:
+    def take(start: str | tuple) -> tuple:
         key = next((k for k in body if k.startswith(start)), None)
         return body.pop(key) if key else ("", "")
 
     big, matters, hope, named, markets, since, short = (take(s) for s in (
-        "the big picture", "what matters", "the hope", "names", "markets", "since the close", "also in the news"))
+        "the big picture", "what matters", ("the hope", "the fear"), "names", "markets", "since the close", "also in the news"))
     rows, rest = _named(named[1])
     stories, _ = _stories(matters[1])
     moved = {**{r.get("key"): r for r in nums.get("also_moved") or [] if isinstance(r, dict)}, **(nums.get("names") or {}), **(nums.get("movers") or {})}

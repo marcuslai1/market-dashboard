@@ -215,3 +215,22 @@ def test_a_goal_is_not_drawn_as_a_forecast():
     page = dr.drawing_html({"kind": "scale", "rows": [{"title": "US prices", "points": points}]}, story)
     assert "dr-goal" in page and "dr-expected" not in page
     assert "a goal or a ceiling" in dr.key_html({"goal"})
+
+
+def test_the_fear_has_the_same_two_sides_as_the_hope():
+    """Six of ten finished briefings carry the fear and two the hope: both stand in the same place, in the same form."""
+    from components.briefing.day_page import one_briefing_html
+    for word in ("fear", "hope"):
+        text = (f"**Briefing for Wednesday 23 December 2026**\n\n## The big picture\n\nA fall.\n\n## The {word}, and what is on record\n\n"
+                f"| | |\n|---|---|\n| **The {word}** | Lost sales. |\n| **For it** | One side. |\n| **Against it** | The other. |\n| **How big** | 9%. |\n\n"
+                "## Names\n\n- **AXT -15.0%, 1.7 ×.** Our largest fall.\n")
+        page = one_briefing_html({"data_date": "2026-12-23", "sections": {"briefing": text}, "numbers": {}})
+        assert 'class="dp-for"' in page and 'class="dp-against"' in page and "Lost sales." in page, word
+        assert page.index("Lost sales.") < page.index("Our largest fall."), word
+
+
+def test_points_below_a_point_stay_under_it():
+    from components.briefing.one_briefing import _blocks
+    page = _blocks("- **Expected:** a decision.\n- **Driver or mood:** Can't tell yet.\n  - *Signed:* the limits start.\n  - *Vetoed:* it goes back.")
+    assert page.count('class="tp-tag"') == 2 and page.count("tp-sub") == 1
+    assert "<li><em>Signed:</em> the limits start.</li>" in page

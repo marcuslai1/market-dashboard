@@ -101,15 +101,17 @@ def _news(text: str) -> str:
     return (f'<span class="ob-first">{_inline(first)}</span>' if first else "") + _inline(rest)
 
 
-def _bullets(items: list) -> str:
-    """A list; when every item opens with a short label, the labels stand in a column of their own."""
+def _bullets(items: list, under: dict | None = None) -> str:
+    """A list; when every item opens with a short label, the labels stand in a column of their own. ``under`` holds the
+    points set below an item, by its place in the list."""
     leads = [_LEAD.match(i) for i in items]
+    below = {n: '<ul class="tp-sub">' + "".join(f"<li>{_inline(t)}</li>" for t in sub) + "</ul>" for n, sub in (under or {}).items()}
     if all(leads):
         rows = "".join(f'<li class="tp-line{" ob-news" if m.group(1).lower() == _NEWS else ""}"><span class="tp-tag">{_plain(m.group(1))}</span>'
-                       f'<span class="tp-text">{(_news if m.group(1).lower() == _NEWS else _inline)(m.group(2))}</span></li>'
-                       for m in leads)
+                       f'<span class="tp-text">{(_news if m.group(1).lower() == _NEWS else _inline)(m.group(2))}{below.get(n, "")}</span></li>'
+                       for n, m in enumerate(leads))
     else:
-        rows = "".join(f'<li><span class="tp-text">{_inline(i)}</span></li>' for i in items)
+        rows = "".join(f'<li><span class="tp-text">{_inline(i)}{below.get(n, "")}</span></li>' for n, i in enumerate(items))
     return f'<ul class="tp-lines">{rows}</ul>'
 
 
@@ -146,11 +148,14 @@ def _blocks(body: str) -> str:
         if not line:
             i += 1
         elif kind:
-            group = []
+            group, under = [], {}
             while i < len(lines) and lines[i].strip().startswith(kind):
-                group.append(lines[i].strip())
+                if kind == "- " and group and lines[i][:1] in " \t":
+                    under.setdefault(len(group) - 1, []).append(lines[i].strip()[2:])
+                else:
+                    group.append(lines[i].strip())
                 i += 1
-            out += _bullets([g[2:] for g in group]) if kind == "- " else _table(group)
+            out += _bullets([g[2:] for g in group], under) if kind == "- " else _table(group)
         else:
             head = re.fullmatch(r"\*\*(.+)\*\*", line)
             title = f'<h3 class="tp-headline">{_inline(head.group(1))}</h3>' if head else ""
