@@ -6,7 +6,7 @@ the dated events the text states. The text is never changed for it. Nothing is d
 problem is left out, never repaired.
 
 One way of drawing everywhere: an outline is what was expected, solid is what happened, stripes are what is reported and
-not confirmed, grey is the figure before.
+not confirmed, grey is the figure before, a dashed outline is a goal or a ceiling somebody set.
 """
 from __future__ import annotations
 
@@ -16,8 +16,8 @@ import re
 from components.briefing.day_strip import _num
 from components.briefing.sections import _txt
 
-STATES = ("expected", "happened", "reported", "before")
-_KEY = {"expected": "expected", "happened": "happened", "reported": "reported, not confirmed", "before": "before"}
+STATES = ("goal", "expected", "happened", "reported", "before")
+_KEY = {"goal": "a goal or a ceiling", "expected": "expected", "happened": "happened", "reported": "reported, not confirmed", "before": "before"}
 _LABEL_WORDS, _NOTE_WORDS = 14, 30
 _MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
            "November", "December")

@@ -3920,6 +3920,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .dr-legend li { display: flex; align-items: center; gap: 8px; }
 .dr-legend i { width: 26px; height: 14px; border: 2px solid #fff; border-radius: 3px; }
 .dr-expected { background: transparent; border-color: #fff; }
+.dr-goal { background: transparent; border-color: #fff !important; border-style: dashed !important; }
 .dr-happened { background: #fff; border-color: #fff; }
 .dr-reported { background: repeating-linear-gradient(135deg, #fff 0 3px, transparent 3px 8px); border-color: #fff; }
 .dr-before { background: var(--before); border-color: var(--before) !important; }
@@ -3947,7 +3948,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 .dr-line::before { content: ""; position: absolute; inset: 43px 0 auto; border-top: 2px solid rgba(255, 255, 255, 0.4); }
 .dr-dot { display: inline-block; flex: none; width: 14px; height: 14px; border: 2.5px solid; border-radius: 50%; }
 .dr-line > .dr-dot { position: absolute; top: 44px; width: 22px; height: 22px; margin: -11px 0 0 -11px; }
-.dr-line > .dr-expected { background: var(--paper); }
+.dr-line > :is(.dr-expected, .dr-goal) { background: var(--paper); }
 .dr-line > .dr-dot > span { position: absolute; left: 50%; top: calc(100% + 5px); transform: translateX(-50%); font-size: 16px; font-weight: 600; font-style: normal; white-space: nowrap; }
 .dr-line > .dr-over > span { top: auto; bottom: calc(100% + 5px); font-size: 18px; font-weight: 800; }
 .dr-scale li { display: grid; grid-template-columns: 14px auto minmax(0, 1fr); align-items: baseline; gap: 9px; font-size: 15px; line-height: 1.5; }
@@ -4082,7 +4083,7 @@ details.tk-details > summary { font-size: 14px; }
 .tk-after .ext-tag { font-size: 10px; }
 .tk-earn-date { font-size: 14px; }
 .tk-last-px { white-space: nowrap; }
-:is(.tk-group-move, .tk-group-count, .tk-growth, .pc-facts, .pc-note) { font-variant-numeric: normal; }
+:is(.tk-group-move, .tk-group-count, .tk-growth, .pc-note, .tk-drilldown .pc-facts, .tk-drilldown .pc-facts span, .bf .bf-br-h span) { font-variant-numeric: normal; }
 .tk-growth { font-size: 13px; }
 .tk-method, .tk-foot { font-family: var(--font-body); font-size: 14px; line-height: 1.55; letter-spacing: 0; text-transform: none; opacity: 1; color: var(--ink-3); }
 @media (min-width: 1160px) {

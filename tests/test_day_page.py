@@ -204,3 +204,14 @@ def test_a_phone_gets_the_news_first_and_the_whole_story_on_a_tap():
     brief = second.split('class="dp-brief', 1)[1].split("</div>")[0]
     assert "It rose." in brief and "More." not in brief and "Nothing." in brief       # no drawing, so what was expected is said
     assert second.count("More.") == 2                                                  # in the fold, and on a wide window
+
+
+def test_a_goal_is_not_drawn_as_a_forecast():
+    """The Fed's 2% beside a 3.8% reading would otherwise read as a forecast that was missed."""
+    from components.briefing import drawings as dr
+    story = "Prices rose 3.8% in the year to October, on the measure behind the Fed's 2% goal."
+    points = [{"value": 2, "text": "2%", "label": "the Fed's goal", "state": "goal", "quote": "the Fed's 2% goal"},
+              {"value": 3.8, "text": "3.8%", "label": "the year to October", "state": "happened", "quote": "Prices rose 3.8% in the year to October"}]
+    page = dr.drawing_html({"kind": "scale", "rows": [{"title": "US prices", "points": points}]}, story)
+    assert "dr-goal" in page and "dr-expected" not in page
+    assert "a goal or a ceiling" in dr.key_html({"goal"})
