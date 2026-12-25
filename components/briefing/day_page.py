@@ -52,6 +52,8 @@ _ITEM_HEAD = re.compile(r"\*\*(\d+)\. +(.+)\*\*")
 _NAMED = re.compile(r"\*\*([^*]+?) ([+−-]\d[\d.]*%)(?:, ([^*]*?×[^*]*?))?\.?\*\*\s*(.*)", re.S)
 #: Calendar rows further out than this many days stand in a closed list, unless the text itself gives the date.
 _SOON = 8
+#: ... and on a phone, where the list was the longest part of the page: tonight and tomorrow, as the text's own calendar does.
+_SOON_PHONE = 1
 #: a headline's own move and its size against a usual day: "Nvidia +4.4%, 0.8 ×: a report of ..."
 _SIZE = re.compile(r"([^:]{2,40}? [+−-]\d[\d.]*%), (\d[\d.]* ×)(?: usual)?(?=[:.,;\s]|$)")
 #: the briefing's three answers in words that stand alone beside a headline; the line below keeps the writer's
@@ -62,6 +64,12 @@ _HOW = ("Business or mood? “The business”: the news touches what a company e
 
 def _words(body: str) -> str:
     return f'<div class="tp ob">{_blocks(body)}</div>' if body.strip() else ""
+
+
+def _fold(label: str, inner: str) -> str:
+    """Shown on a wide screen, one tap away on a phone. The page ran to 16 phone screens (25 Dec 2026); what a story or a
+    date list can be read without is closed there. The markup carries it twice and the stylesheet shows one."""
+    return (f'<details class="dp-more dp-tap"><summary>{_txt(label)}</summary>{inner}</details><div class="dp-wide">{inner}</div>') if inner else ""
 
 
 def _section(title: str, body: str, cls: str = "", anchor: str = "") -> str:
@@ -203,7 +211,11 @@ def _hope(title: str, body: str) -> str:
     first = others[0] if others and others[0].lower().startswith(("the hope", "the fear")) else None
     return _section(title, '<div class="tp ob dp-hope">' + (cell(first, "dp-hope-w") if first else "")
                     + f'<div class="dp-sides">{cell("For it", "dp-for")}{cell("Against it", "dp-against")}</div>'
-                    + '<div class="dp-rest">' + "".join(cell(k, "dp-fact") for k in others if k != first) + "</div></div>", anchor="hope")
+                    + _side_facts([(k, cell(k, "dp-fact")) for k in others if k != first]) + "</div>", anchor="hope")
+
+
+def _side_facts(facts: list) -> str:
+    return _fold(" · ".join(k for k, _ in facts), f'<div class="dp-rest">{"".join(html for _, html in facts)}</div>') if facts else ""
 
 
 def _names(title: str, rows: list, rest: str, also: str) -> str:
@@ -228,15 +240,15 @@ def _time_line(title: str, body: str, latest: dict, nums: dict, line: list, text
     today = _day_of(latest.get("data_date"))
     events = dr.events(line, text)
     told = {(str(w), _day_of(e["date"]) + _dt.timedelta(days=n)) for e in events for w in (e.get("same_as") or []) for n in (-1, 0, 1)}
-    rows, later = [], []
+    soon_rows, later_rows = [], []
     for r in (nums.get("calendar") or []) + (nums.get("further_out") or []):
         if not (isinstance(r, dict) and _day_of(r.get("date")) and r.get("what")) or (str(r["what"]), _day_of(r["date"])) in told:
             continue
         row = (str(r["date"])[:10], str(r.get("time") or ""), str(r["what"]), False, False)
         soon = today is None or (_day_of(r["date"]) - today).days <= _SOON
-        if row not in rows and row not in later:
-            (rows if soon else later).append(row)
-    rows += [(str(e["date"])[:10], str(e.get("time") or ""), str(e["what"]), True, bool(e.get("about"))) for e in events if e["state"] == "coming"]
+        if row not in soon_rows and row not in later_rows:
+            (soon_rows if soon else later_rows).append(row)
+    told_rows = [(str(e["date"])[:10], str(e.get("time") or ""), str(e["what"]), True, bool(e.get("about"))) for e in events if e["state"] == "coming"]
     past = [(str(e["date"])[:10], str(e.get("time") or ""), str(e["what"]), True, False) for e in events if e["state"] == "done"]
 
     def items(group: list, cls: str) -> str:
@@ -252,22 +264,42 @@ def _time_line(title: str, body: str, latest: dict, nums: dict, line: list, text
                               + (f"<b>{_txt(r[1])}</b> " if r[1] else "") + f"{_txt(r[2])}</p>" for r in rs) + "</div></li>")
         return out
 
-    if not (rows or later or past or body.strip()):
+    if not (soon_rows or later_rows or told_rows or past or body.strip()):
         return ""
     written = str(latest.get("ts_sgt") or "")
     here = (f'<li class="dp-now"><time>{_txt(_date(written, "%a %-d %b"))}{f" {_txt(written[11:16])}" if len(written) > 15 else ""}</time>'
             f'<div><p>You are here: this briefing was written</p></div></li>') if written else ""
-    ahead = f'<ol class="dp-tl">{items(rows, "dp-next")}</ol>' if rows else ""
-    if later:
-        ends = [_date(f(r[0] for r in later), "%-d %B") for f in (min, max)]
-        ahead += (f'<details class="dp-more dp-later"><summary>{len(later)} more date{"s" if len(later) != 1 else ""} from our calendar, '
-                  f'{_txt(" to ".join(dict.fromkeys(ends)))}</summary><ol class="dp-tl">{items(later, "dp-next")}</ol></details>')
+
+    def coming(days: int) -> str:
+        """The text's own dates, the calendar's for the next ``days`` days, and the rest of the calendar in a closed list."""
+        near = [r for r in soon_rows if today is None or (_day_of(r[0]) - today).days <= days]
+        later = [r for r in soon_rows if r not in near] + later_rows
+        out = f'<ol class="dp-tl">{items(near + told_rows, "dp-next")}</ol>' if near or told_rows else ""
+        if later:
+            ends = [_date(f(r[0] for r in later), "%-d %B") for f in (min, max)]
+            out += (f'<details class="dp-more dp-later"><summary>{len(later)} more date{"s" if len(later) != 1 else ""} from our calendar, '
+                    f'{_txt(" to ".join(dict.fromkeys(ends)))}</summary><ol class="dp-tl">{items(later, "dp-next")}</ol></details>')
+        return out
+
+    wide, phone = coming(_SOON), coming(_SOON_PHONE)
+    ahead = wide if wide == phone else f'<div class="dp-wide">{wide}</div><div class="dp-tap">{phone}</div>'
     note = ('<p class="bf-prov">Brighter lines are from the text; the others are the calendar’s. Hours are Singapore time; a line without '
             "one has only its local date. Dates far out are often estimates and may move.</p>")
     return _section("What happened, and what comes next",
                     f'<div class="dp-time"><div><ol class="dp-tl">{items(past, "dp-done")}{here}</ol>'
                     + (f'<h3 class="dp-h3">{_plain(title)}</h3>{_words(body)}' if body.strip() else "")
                     + f"</div><div>{ahead}{note if ahead else ''}</div></div>", anchor="week")
+
+
+def _through_time(nums: dict) -> str:
+    """The two lines of the watchlist through time: on a phone a heading with today's two figures, the plots behind a tap."""
+    html = _breadth(nums)
+    m = re.fullmatch(r'(<section [^>]*>)(<div class="bf-sh">.*?</div>)(.*)(</section>)', html, re.S)
+    figures = re.findall(r'<p class="bf-br-h"><b>(.*?)</b><span>(.*?) · [^<]*</span>', html, re.S)
+    if not (m and figures):
+        return html
+    now = "".join(f"<li>{title}: <b>{figure}</b></li>" for title, figure in figures)
+    return m.group(1) + m.group(2) + f'<ul class="dp-now-two dp-tap">{now}</ul>' + _fold("Show them through time", m.group(3)) + m.group(4)
 
 
 _JUMP = (("The day", "day"), ("Markets", "markets"), ("Stories", "today"), ("Names", "movers"), ("Dates", "week"))
@@ -337,7 +369,7 @@ def one_briefing_html(latest: dict, report_date: str | None = None, day_watchlis
             + "".join(_section(h, _words(b)) for h, b in body.values())
             + _time_line(since[0], since[1], latest, nums, drawn.get("line") or [], text)
             + _section(short[0], _words(short[1]), "dp-short")
-            + _breadth(nums) + _health(record, nums)
+            + _through_time(nums) + _health(record, nums)
             + (f'<div class="tp ob dp-closing">{_blocks(closing)}</div>' if closing else "")
             + f'<div class="bf-foot">{_txt(FOOT)}</div>')
     hero = _hero(day, chips, opening, picture, str((nums.get("health") or {}).get("last_us_session") or ""))

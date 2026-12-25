@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from components.briefing import day_page
 from components.briefing import day_picture as dp
 from components.briefing import drawings as dr
 from components.briefing.daily_briefing import briefing_card_html
@@ -251,3 +252,45 @@ def test_a_story_says_what_its_answer_answers_and_keeps_a_multiple_out_of_the_he
     assert page.count("<span>Business or mood?</span>") == 1 and page.count('class="dp-how"') == 1 and ">The business</span>" in page and "A driver: orders." in page
     # With no "In one minute" the page opens with the big picture's own headline, once.
     assert '<h2 class="dp-title">Chips led a broad rise.</h2>' in page and page.count("Chips led a broad rise.") == 1
+
+
+# ── what a phone keeps behind a tap (25 Dec 2026: the page ran to 16 phone screens) ──
+
+def test_a_folded_part_is_whole_on_a_wide_screen_and_behind_a_named_tap_on_a_phone():
+    html = day_page._fold("How big · Not known", "<p>words</p>")
+    assert html.count("<p>words</p>") == 2                                   # one copy for each width
+    assert '<details class="dp-more dp-tap"><summary>How big · Not known</summary><p>words</p></details>' in html
+    assert '<div class="dp-wide"><p>words</p></div>' in html
+    assert day_page._fold("Nothing", "") == ""
+    css = Path("assets/theme.css").read_text(encoding="utf-8")
+    assert ".dp-wide { display: none; }" in css                              # a phone
+    assert ".dp-wide { display: block; } .dp-tap { display: none; }" in css   # wider
+
+
+def test_a_phone_lists_the_texts_own_dates_and_the_next_day_and_closes_the_rest():
+    latest = {"data_date": "2026-12-24", "ts_sgt": "2026-12-24 14:49"}
+    nums = {"calendar": [{"date": "2026-12-24", "what": "A deadline today"}, {"date": "2026-12-25", "what": "Paris closed"},
+                         {"date": "2026-12-28", "what": "Comments due"}],
+            "further_out": [{"date": "2027-01-20", "what": "Results of a chip maker"}]}
+    text = "The bill becomes law on 1 January if he does nothing."
+    line = [{"date": "2027-01-01", "time": "", "what": "If Trump does nothing, the bill becomes law", "state": "coming",
+             "quote": "The bill becomes law on 1 January if he does nothing."}]
+    html = day_page._time_line("Since the close, and tonight", "", latest, nums, line, text)
+    wide, phone = html.split('<div class="dp-tap">')
+    first, closed = phone.split("<details")
+    assert "A deadline today" in first and "Paris closed" in first and "the bill becomes law" in first
+    assert "Comments due" not in first and "Comments due" in closed and "Results of a chip maker" in closed
+    assert "2 more dates from our calendar, 28 December to 20 January" in closed
+    open_wide, closed_wide = wide.split("<details")
+    assert "Comments due" in open_wide and "1 more date from our calendar, 20 January" in closed_wide
+
+
+def test_the_list_through_time_gives_a_phone_todays_two_figures_first():
+    rows = [{"date": f"2026-12-{d:02d}", "above": 9 + d % 3, "n": 27, "mid": -4.0 + d / 10} for d in range(1, 25)]
+    whole = day_page._breadth({"breadth": rows})
+    html = day_page._through_time({"breadth": rows})
+    assert whole
+    assert 'class="dp-now-two dp-tap"' in html and "Show them through time" in html
+    assert "Above their 50-day average: <b>9 of 27</b>" in html
+    assert html.count("bf-br-plot") == 2 * whole.count("bf-br-plot")
+    assert day_page._through_time({}) == day_page._breadth({})

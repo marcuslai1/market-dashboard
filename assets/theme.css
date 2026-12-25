@@ -3920,6 +3920,9 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
   color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .dp-more > summary::-webkit-details-marker { display: none; }
 .dp-more[open] > summary { margin-bottom: 10px; }
+/* a part that a phone keeps behind a tap (day_page._fold) stands open on a wider screen */
+.dp-wide { display: none; }
+.dp .dp-now-two li { font-size: 16px; line-height: 1.5; color: var(--ink); }
 /* opened, the whole text stands in place of its short form, so nothing is read twice */
 .dp-st-r:has(> .dp-more[open]) > .dp-brief { display: none; }
 
@@ -4026,6 +4029,7 @@ details.tk-details[open] > summary { position: sticky; top: 0; z-index: 35; }
 @container (min-width: 560px) and (max-width: 899.98px) { .dp-up-m .dp-sheet { top: auto; bottom: calc(100% - var(--y) + 12px); } }
 @container (min-width: 326px) { .dp-pic { --s: var(--ps); --z: var(--pz); } .dp-co { --x: var(--px); --y: var(--py); } }
 @container (min-width: 560px) {
+  .dp-wide { display: block; } .dp-tap { display: none; }
   .dp-plot { height: 480px; } .dp-pic { --s: var(--ms); --z: var(--mz); } .dp-co { --x: var(--mx); --y: var(--my); }
   .dp-sheet { left: clamp(0px, calc(var(--x) - 60px), calc(100% - 440px)); right: auto; width: 440px; }
   .dp .dp-title { font-size: 48px !important; } .dp .dp-title.dp-long { font-size: 40px !important; }
