@@ -172,6 +172,40 @@ def test_a_days_move_is_counted_from_the_official_close_on_every_market(monkeypa
         assert round(live_prices._fetch_one("SPY")["chg_pct"], 2) == 0.66
 
 
+def test_an_empty_row_for_a_day_not_traded_is_not_the_day_before(monkeypatch):
+    """25 Dec 2026, a holiday: Yahoo had an empty row for the VIX, and Thursday's close was compared with itself (+0.00% for
+    -5.48%). Once the new day trades, the last full row is the close before it."""
+    import sys
+    import types
+
+    import live_prices
+
+    days = pd.DatetimeIndex(["2026-12-23", "2026-12-24", "2026-12-25"], tz="America/New_York")
+
+    def ticker(rows, last, traded, index=days):
+        fi = types.SimpleNamespace(last_price=last, previous_close=None, regular_market_previous_close=rows[-2],
+                                   _get_1y_prices=lambda: pd.DataFrame({"Close": rows}, index=index))
+        at = datetime.fromisoformat(traded).replace(tzinfo=ZoneInfo("America/New_York"))
+        # yfinance 1.5 gives seconds, an older version a time with its zone
+        for stamp in (int(at.timestamp()), pd.Timestamp(at)):
+            tkr = types.SimpleNamespace(fast_info=fi, get_history_metadata=lambda stamp=stamp: {"regularMarketTime": stamp})
+            monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(Ticker=lambda sym, tkr=tkr: tkr))
+            yield round(live_prices._fetch_one("^VIX")["chg_pct"], 2)
+
+    nan = float("nan")
+    assert set(ticker([15.68, 14.82, nan], 14.82, "2026-12-24T13:15")) == {-5.48}
+    # the new day trades and its row is still empty: the last full row is the day before
+    assert set(ticker([15.68, 14.82, nan], 15.00, "2026-12-25T09:31")) == {1.21}
+    # an ordinary day, every row full
+    assert set(ticker([17.35, 15.68, 14.82], 14.82, "2026-12-25T13:15")) == {-5.48}
+    # one full row only: no close before it, so no move is made up
+    fi = types.SimpleNamespace(last_price=14.82, previous_close=None, regular_market_previous_close=14.82,
+                               _get_1y_prices=lambda: pd.DataFrame({"Close": [14.82, nan]}, index=days[1:]))
+    tkr = types.SimpleNamespace(fast_info=fi, get_history_metadata=lambda: {
+        "regularMarketTime": int(datetime(2026, 12, 24, 13, 15, tzinfo=ZoneInfo("America/New_York")).timestamp())})
+    assert live_prices._official_close_before(tkr, fi) is None
+
+
 def test_fetch_live_quotes_merges_ext_quotes(monkeypatch):
     import live_prices as lp
 

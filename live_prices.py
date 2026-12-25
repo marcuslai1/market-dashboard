@@ -355,16 +355,38 @@ def _merge_night(out: dict[str, dict], state: dict) -> dict[str, int]:
 _DAY_KEY, _DAY_SYMBOL = "SPY", "SPY"
 
 
+def _traded_on(tkr, zone):
+    """The date, in ``zone``, of the last regular trade. The chart request fast_info has already made holds it, so this
+    asks for nothing more. Raises when Yahoo gives none."""
+    at = tkr.get_history_metadata()["regularMarketTime"]
+    # Seconds in yfinance 1.5; older versions, one of which the site ran on 25 Dec 2026, hand on a time with its zone.
+    return (at.astimezone(zone) if hasattr(at, "astimezone") else datetime.fromtimestamp(int(at), zone)).date()
+
+
 def _session_day(tkr) -> str | None:
-    """The New York date of the last regular trade. The chart request fast_info has already made holds it, so this asks
-    for nothing more."""
+    """The New York date of the last regular trade, or None."""
     try:
-        at = tkr.get_history_metadata()["regularMarketTime"]
-        # Seconds in yfinance 1.5; older versions, one of which the site ran on 25 Dec 2026, hand on a time with its zone.
-        when = at.astimezone(_ET) if hasattr(at, "astimezone") else datetime.fromtimestamp(int(at), _ET)
-        return when.date().isoformat()
+        return _traded_on(tkr, _ET).isoformat()
     except Exception:
         return None
+
+
+def _official_close_before(tkr, fi) -> float | None:
+    """The official close the day's move is counted from, or None when there is no usable one.
+
+    yfinance takes the last daily row but one. Yahoo can add an empty row for a day that has not traded: then that row
+    is the very close ``last_price`` holds, and the move reads 0.00% (the VIX on 25 Dec 2026, a holiday: +0.00% for
+    -5.48%). When the last row is empty and the last trade is older than it, the close before the last one is taken.
+    The rows are those the figure was read from, so this costs no request.
+    """
+    prev = _pos_float(getattr(fi, "regular_market_previous_close", None))
+    # The rows sit behind a private name of yfinance's: without it the figure stays as it was.
+    with contextlib.suppress(Exception):
+        closes = fi._get_1y_prices()["Close"]
+        if math.isnan(closes.iloc[-1]) and _traded_on(tkr, closes.index.tz) < closes.index[-1].date():
+            full = closes.dropna()
+            prev = _pos_float(full.iloc[-2]) if len(full) > 1 else None
+    return prev
 
 
 def _fetch_one(yahoo_sym: str, night: bool = False) -> dict | None:
@@ -392,7 +414,7 @@ def _fetch_one(yahoo_sym: str, night: bool = False) -> dict | None:
         # Infineon +0.74% for +1.12% and gold -0.30% for +0.78%. The daily bars' close is the
         # official one, on every market of the list. previous_close is still read first: its
         # chart request is the one the night figure below is read from.
-        prev = _pos_float(getattr(fi, "regular_market_previous_close", None)) or prev
+        prev = _official_close_before(tkr, fi) or prev
         if last is None:
             return None
         last_f = float(last)
