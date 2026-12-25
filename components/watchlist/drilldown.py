@@ -10,6 +10,8 @@ the ``<details>`` element rendered by ``components.watchlist.row``.
 2. what the company does, in the first sentence of its card, and up to five figures
    that say the most in the fewest words (``_keys_html``, 2026-12-25: 24 figures of equal
    weight told a reader nothing about where to look);
+   For a company with a page of its own, the case in four lines stands between the two
+   (``components.watchlist.company_case``);
 3. one grid (``.dd-grid``): the price chart — the price since the first report and its
    50- / 200-day averages, no threshold marks (``components.watchlist.price_chart``) —
    and beside it news & context (the name's recent headlines, thesis highlights, the
@@ -41,6 +43,7 @@ import re
 from datetime import date
 
 from components.earnings_chart import reports_in_foreign_currency
+from components.watchlist.company_case import company_case_html
 from components.watchlist.company_profile import company_profile_html
 from components.watchlist.drilldown_drawers import (
     STRESS,
@@ -443,7 +446,8 @@ def render_drilldown_detail_html(tk: str, d: dict, earnings_hist=None,
     all_figures = _drawer("All the figures", f'<div class="dd-figs">{figures}</div>' if figures else "")
     return (
         '<div class="dd-card">'
-        f'{_health_chips_html(d)}{_what_html(profile)}{_keys_html(d, tk, report_date)}'
+        f'{_health_chips_html(d)}{_what_html(profile)}'
+        f'{company_case_html((profile or {}).get("_case"), d.get("price"), report_date)}{_keys_html(d, tk, report_date)}'
         f'{grid_html}{all_figures}'
         f'{company_profile_html(profile)}'
         f'{render_drawers_html(d, _p, earnings_hist, report_date=report_date)}'

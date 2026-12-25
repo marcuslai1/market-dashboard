@@ -210,6 +210,16 @@ def load_company_profiles() -> dict:
     return data if isinstance(data, dict) else {}
 
 
+def load_company_cases() -> dict:
+    """The case in four lines for each company with a page of its own (short forms of MarketReport ``docs/company-files``),
+    plus ``_meta``. ``{}`` when absent: an opened company then starts with its five figures, as before."""
+    path = DATA_DIR / "company_cases.json"
+    if not path.exists():
+        return {}
+    data = _load_json_cached(str(path), _mtime(path))
+    return data if isinstance(data, dict) else {}
+
+
 def load_growth() -> dict:
     """Sales-growth figures per company (MarketReport ``scripts/growth_types.py publish``,
     numbers only), keyed by the pipeline ticker, plus ``_meta``. ``{}`` when absent — the

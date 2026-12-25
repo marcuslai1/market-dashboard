@@ -4237,3 +4237,38 @@ details.tk-details > summary { font-size: 14px; }
 /* The card of an earlier briefing in the new typeface: its fixed-width figures give a full stop and a comma the width of
    a digit ("3 . 7%"), so running text takes ordinary ones. */
 .bf.bf, .bf .bf-br-h span { font-variant-numeric: normal; }
+
+/* The case for a company in four lines, at the top of its opened row (company_case.py, 25 Dec 2026). White is read, the
+   accent labels it, grey is where it comes from. Bars: an outline is what is expected, solid is what is needed. */
+.tk-drilldown .cc { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 0 56px; margin: 4px 0 30px; padding: 22px 0 6px; border-top: 2px solid var(--ink); }
+.tk-drilldown .cc + .dd-keys { border-top: 1px solid var(--rule-strong); }
+.tk-drilldown .cc-h { margin: 0 0 4px; padding: 0; font-family: var(--font-body); font-size: 14px; font-weight: 500; letter-spacing: 0; line-height: 1.4; text-transform: none; color: var(--eyebrow); }
+.tk-drilldown .cc p { margin: 0; max-width: 60ch; }
+.tk-drilldown .cc-line { margin-bottom: 20px; }
+.tk-drilldown .cc-line p { font-size: 18px; line-height: 1.45; color: var(--ink); }
+.tk-drilldown .cc-line:first-child p { font-weight: 600; }
+.tk-drilldown .cc .cc-when { font-size: 18px; font-weight: 700; line-height: 1.35; color: var(--ink); }
+.tk-drilldown .cc .cc-what { font-size: 16px; line-height: 1.45; color: var(--ink); }
+.tk-drilldown .cc-next dl { margin: 12px 0 0; }
+.tk-drilldown .cc-next dl > div { display: grid; grid-template-columns: 138px minmax(0, 1fr); gap: 2px 16px; padding: 9px 0; border-top: 1px solid var(--rule); }
+.tk-drilldown .cc-next dt { font-size: 14px; font-weight: 400; line-height: 1.45; color: var(--ink-3); }
+.tk-drilldown .cc-next dd { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink); }
+.tk-drilldown .cc .cc-sub { font-size: 16px; font-weight: 600; color: var(--ink); }
+.tk-drilldown .cc-bars { display: grid; gap: 13px; margin: 14px 0 16px; }
+.tk-drilldown .cc-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 14px; align-items: baseline; }
+.tk-drilldown .cc-bar-l { font-size: 14.5px; line-height: 1.35; color: var(--ink); }
+.tk-drilldown .cc-bar > b { font-family: var(--font-fig); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.tk-drilldown .cc-bar-t { grid-column: 1 / -1; display: block; height: 12px; }
+.tk-drilldown .cc-bar-t > i { display: block; box-sizing: border-box; height: 100%; min-width: 3px; border-radius: 0 3px 3px 0; }
+.tk-drilldown .cc-bar[data-kind="expected"] .cc-bar-t > i { border: 1.5px solid var(--ink-3); }
+.tk-drilldown .cc-bar:is([data-kind="need"], [data-kind="have"]) .cc-bar-t > i { background: var(--ink); }
+.tk-drilldown .cc-bar[data-kind="past"] .cc-bar-t > i { background: var(--ink-3); }
+.tk-drilldown .cc .cc-says { font-size: 16px; line-height: 1.45; color: var(--ink); }
+.tk-drilldown .cc .cc-note { margin-top: 8px; font-size: 13.5px; line-height: 1.45; color: var(--ink-3); }
+@media (max-width: 991.98px) {
+  .tk-drilldown .cc { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 18px; }
+}
+@media (max-width: 719px) {
+  .tk-drilldown .cc-line p, .tk-drilldown .cc .cc-when { font-size: 17px; }
+  .tk-drilldown .cc-next dl > div { grid-template-columns: minmax(0, 1fr); }
+}

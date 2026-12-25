@@ -24,6 +24,7 @@ from datetime import date
 
 import streamlit as st
 
+from components.watchlist.company_case import cases_by_key, with_cases
 from components.watchlist.company_profile import profiles_by_key
 from components.watchlist.grid import (
     build_grid_html,
@@ -43,6 +44,7 @@ from components.watchlist.growth import (
 )
 from components.watchlist.row import render_ticker_details_html
 from lib.data_loader import (
+    load_company_cases,
     load_company_profiles,
     load_earnings_map,
     load_growth,
@@ -113,7 +115,8 @@ def render_watchlist(watchlist: dict, report_date: str | None = None,
     price_map = load_price_history()
     # Facts-only company cards (MarketReport company_profiles.json) → the
     # drill-down's Company profile drawer; missing file → no drawer.
-    profile_map = profiles_by_key(load_company_profiles())
+    # and, for the companies with a page of their own, the case in four lines (company_cases.json)
+    profile_map = with_cases(profiles_by_key(load_company_profiles()), cases_by_key(load_company_cases(), report_date))
 
     if field:
         rows = sorted_rows(watchlist, growth_map, field)
