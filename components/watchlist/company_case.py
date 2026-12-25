@@ -6,15 +6,17 @@ Pure HTML-string generation, no Streamlit calls. The lines are short forms of Ma
 
 What the price takes for granted is one plain sum, worked out from the report's own price so that it never goes stale: the
 price, less the cash and the profit analysts expect up to a date (``covered``), spread over the ten years after it. It is a
-yardstick for comparing, not a fair value. The sentence beside it is worked out from the same figures. The drawing speaks the
-language of the briefing's drawings: an outline is what is expected, solid is what is needed. No verdict colours here.
+yardstick for comparing, not a fair value. One line from zero draws it, the same for every company: an outlined block for the
+profit analysts expect this year and next (an outline is what is expected, as in the briefing's drawings), a solid mark for
+the profit needed. Four bars stood here for an evening: they said the figures and the sentence over again. A company without
+a profit to set the price against has words only. No verdict colours: a mark far to the left is not a bargain.
 """
 from __future__ import annotations
 
 import re
 from datetime import date
 
-from lib.formatters import _escape_dollars
+from lib.formatters import _escape_attr, _escape_dollars
 
 YEARS = 10
 
@@ -41,7 +43,7 @@ def _money(v: float) -> str:
 
 def _need(v: float) -> str:
     """A rough sum is shown roughly."""
-    return f"about ${v:,.0f}" if v >= 10 else f"about ${v:,.1f}"
+    return f"${v:,.0f}" if v >= 10 else f"${v:,.1f}0"
 
 
 def _year(label: str) -> str:
@@ -50,25 +52,36 @@ def _year(label: str) -> str:
 
 def _says(need: float, this: tuple, nxt: tuple, past: float | None) -> str:
     """What the figures say beside each other. The years go by name: "this year" would go stale when one ends."""
-    if need <= 0:
-        return "If analysts are right, the cash and the profit up to then already cover the price."
     if need > max(this[1], nxt[1]):
-        return ("That is more than analysts expect in any year they forecast. To earn the price back in ten years from profit "
-                "alone, profit would have to keep growing.")
-    if need > this[1]:
-        return f"That is more than the profit expected for {_year(this[0])}, but less than for {_year(nxt[0])}."
-    far = "far less" if need < this[1] / 2 else "less"
-    then = ", but far more than it would earn at its past average margin" if past and need > 2 * past else ""
-    return f"That is {far} than the profit expected for {_year(this[0])}{then}."
+        return (f"That is more than analysts expect for {_year(this[0])} or the year after. To earn the price back in ten years "
+                "from profit alone, profit would have to keep growing.")
+    if need > min(this[1], nxt[1]):
+        more, less = (this, nxt) if this[1] < nxt[1] else (nxt, this)
+        return f"That is more than analysts expect for {_year(more[0])}, but less than for {_year(less[0])}."
+    text = f"That is about {need / this[1] * 100:.0f}% of the profit analysts expect for {_year(this[0])}."
+    if past and need > 2 * past:
+        text += f" But at its past average margin, on today's volume, it would earn only about {_money(past) if past < 1 else f'${past:g}'}."
+    return text
 
 
-def _bars(rows: list[tuple]) -> str:
-    """``(label, value, text, kind)`` as thin bars on one scale. The text is the figure, so the bar is for the eye only."""
-    top = max(v for _, v, _, _ in rows)
-    return '<div class="cc-bars">' + "".join(
-        f'<div class="cc-bar" data-kind="{kind}"><span class="cc-bar-l">{_escape_dollars(label)}</span>'
-        f'<b>{_escape_dollars(text)}</b>'
-        f'<span class="cc-bar-t" aria-hidden="true"><i style="width:{max(v / top * 100, 0.8):.1f}%"></i></span></div>' for label, v, text, kind in rows) + "</div>"
+def _at(x: float) -> str:
+    """Where a label hangs from its point, so that it stays inside the line at every width."""
+    return "start" if x < 28 else "end" if x > 72 else "mid"
+
+
+def _scale(need: float, this: float, nxt: float, words: str) -> str:
+    """The line from zero to the largest of the three. One label above it and one below, so they can never meet."""
+    top = max(need, this, nxt)
+    left, right, pin = (v / top * 100 for v in (min(this, nxt), max(this, nxt), need))
+    side = _at((left + right) / 2)
+    hang = {"start": left, "mid": (left + right) / 2, "end": right}[side]
+    return (f'<div class="cc-scale" role="img" aria-label="{_escape_attr(words).replace("$", "&#36;")}">'
+            f'<span class="cc-tag cc-tag-need" data-at="{_at(pin)}" style="--x:{pin:.1f}%">needed <b>{_escape_dollars(_need(need))}</b></span>'
+            f'<span class="cc-track"><i class="cc-band" style="left:{left:.1f}%;width:{right - left:.1f}%"></i>'
+            f'<i class="cc-pin" style="--x:{pin:.1f}%"></i></span>'
+            f'<span class="cc-zero">0</span>'
+            f'<span class="cc-tag cc-tag-exp" data-at="{side}" style="--x:{hang:.1f}%">expected <b>{_escape_dollars(_money(this))}</b>, '
+            f'then <b>{_escape_dollars(_money(nxt))}</b></span></div>')
 
 
 def _number(v) -> float | None:
@@ -80,26 +93,30 @@ def _number(v) -> float | None:
 
 
 def _price_html(case: dict, price, made: str) -> str:
-    given, sums = case.get("bars"), case.get("price")
-    if given:
-        rows = [(a, float(v), t, k) for a, v, t, k in given["rows"]]
-        title, says, note = given["title"], given["says"], given["note"]
+    words, sums, drawing, how = case.get("words"), case.get("price"), "", ""
+    if words:
+        title, says, note = words["title"], words["says"], words["note"]
     elif sums and _number(price):
-        px, (this_l, this), (next_l, nxt), past = _number(price), sums["this"], sums["next"], sums.get("past")
+        px, this, nxt, until = _number(price), tuple(sums["this"]), tuple(sums["next"]), sums["until"]
         need = (px - sums["covered"]) / YEARS
-        rows = [(f"Expected, {this_l}", this, _money(this), "expected"), (f"Expected, {next_l}", nxt, _money(nxt), "expected")]
         if need > 0:
-            rows.append(("Needed in each of the ten years after", need, _need(need), "need"))
-        if past:
-            rows.append(("A year at its past average margin, on today's volume", past, _money(past) if past < 1 else f"${past:g}", "past"))
-        title, says = "Profit for each share", _says(need, (this_l, this), (next_l, nxt), past)
-        note = (f"Our own simple sum: the price of {_money(px) if px >= 1000 else f'${px:,.2f}'}, less ${sums['covered']:g} of cash and "
-                f"profit expected to {sums['until']}, spread over ten years. It isn't a fair value: less is enough if the share can still "
-                f"be sold, and more is needed for a return.")
+            title = f"About {_need(need)} of profit a share in each of the ten years after {until}"
+            says = _says(need, this, nxt, sums.get("past"))
+            drawing = _scale(need, this[1], nxt[1], f"Needed each year: about {_need(need)}. Expected by analysts: {_money(this[1])} "
+                                                    f"for {_year(this[0])}, {_money(nxt[1])} for {_year(nxt[0])}.")
+        else:
+            title = f"No more than analysts already expect up to {until}"
+            says = "If they are right, the cash and the profit up to then already cover the price."
+        note = "A yardstick of ours, not a fair value and not advice."
+        if 0 < need < min(this[1], nxt[1]):
+            note += " A low figure doesn't mean cheap: buyers may doubt that the profit lasts."
+        how = (f"The price of ${px:,.2f}, less ${sums['covered']:g} of cash and expected profit up to {until}, spread over the ten years after. "
+               "Less is enough if the share can still be sold; more is needed for a return.")
     else:
         return ""
     return (f'<div class="cc-price"><div class="cc-h">What the price takes for granted</div><p class="cc-sub">{_escape_dollars(title)}</p>'
-            f'{_bars(rows)}<p class="cc-says">{_escape_dollars(says)}</p><p class="cc-note">{_escape_dollars(note)}</p>{made}</div>')
+            f'{drawing}<p class="cc-says">{_escape_dollars(says)}</p><p class="cc-note">{_escape_dollars(note)} {made}</p>'
+            + (f'<details class="cc-how"><summary>How it is worked out</summary><p>{_escape_dollars(how)}</p></details>' if how else "") + "</div>")
 
 
 def _next_html(steps, report_date: str | None) -> str:
@@ -121,7 +138,7 @@ def company_case_html(case, price, report_date: str | None = None) -> str:
     lines = "".join(f'<div class="cc-line"><div class="cc-h">{name}</div><p>{_escape_dollars(case[key])}</p></div>'
                     for key, name in (("bet", "The bet"), ("worry", "The biggest worry")) if case.get(key))
     day = date.fromisoformat(case["as_of"])
-    made = f'<p class="cc-note">Written {day.day} {day:%b} {day.year} from our own company page. Not advice.</p>'
+    made = f"Written {day.day} {day:%b} {day.year}."
     beside = _price_html(case, price, made)
     return (f'<section class="cc" aria-label="The case in short"><div class="cc-text">{lines}{_next_html(case.get("next"), report_date)}'
-            f'{"" if beside else made}</div>{beside}</section>')
+            f'{"" if beside else f"""<p class="cc-note">Not advice. {made}</p>"""}</div>{beside}</section>')
