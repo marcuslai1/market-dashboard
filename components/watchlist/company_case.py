@@ -126,7 +126,7 @@ def _next_html(steps, report_date: str | None) -> str:
     if step is None:
         return ""
     limits = "".join(f'<div><dt>{name}</dt><dd>{_escape_dollars(step[key])}</dd></div>'
-                     for key, name in (("counts", "Counts against the good case"), ("look", "Worth a closer look")) if step.get(key))
+                     for key, name in (("counts", "Counts against the good case"), ("look", "Raises a question")) if step.get(key))
     return (f'<div class="cc-next"><div class="cc-h">Next date to watch</div><p class="cc-when">{_escape_dollars(step["when"])}</p>'
             f'<p class="cc-what">{_escape_dollars(step["what"])}</p><dl>{limits}</dl></div>')
 

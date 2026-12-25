@@ -99,7 +99,7 @@ def test_the_next_date_moves_on_once_it_has_passed():
     steps = [{"until": "2027-01-08", "when": "Fri 8 Jan", "what": "December sales", "counts": "Below 545.", "look": ""},
              {"until": "2027-01-21", "when": "About 14 Jan", "what": "Results", "counts": "", "look": "Below 30%."}]
     on = lambda day: _text(company_case_html(_case(next=steps), None, day))      # noqa: E731
-    assert "December sales" in on("2027-01-08") and "Worth a closer look" not in on("2027-01-08")
+    assert "December sales" in on("2027-01-08") and "Raises a question" not in on("2027-01-08")
     assert "December sales" not in on("2027-01-09") and "Results" in on("2027-01-09") and "Counts against" not in on("2027-01-09")
     assert "Next date to watch" not in on("2027-01-22")
 
