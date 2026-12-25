@@ -24,6 +24,11 @@ from pathlib import Path
 
 import streamlit as st
 
+import fresh_code
+
+# Before any import of the site's own code: after a push the host can still hold the old modules.
+fresh_code.drop_old_modules()
+
 # The Briefing page is the pulse strip, the daily briefing card and the market
 # read (2026-09-29). The signal blocks (stance band, changes ribbon, clusters,
 # action card) and the model-written ones (active risks, macro note) were
