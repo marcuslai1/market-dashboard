@@ -254,3 +254,30 @@ def test_the_us_sessions_date_comes_from_the_fund_that_dates_the_page():
     assert live_prices._session_day(_Dated(1798135200)) == "2026-12-24"        # 13:00 New York, an early close
     assert live_prices._session_day(_Dated(None)) is None
     assert live_prices._session_day(object()) is None
+
+
+def test_the_session_date_is_read_from_seconds_and_from_a_time_with_its_zone():
+    """yfinance 1.5 gives seconds, older versions a Timestamp: the live page had no session date on 25 Dec 2026."""
+    import live_prices
+
+    class Tkr:
+        def __init__(self, at):
+            self.at = at
+
+        def get_history_metadata(self):
+            return {"regularMarketTime": self.at}
+
+    seconds = 1798135200                                                     # 24 Dec 2026, 13:00 New York
+    assert live_prices._session_day(Tkr(seconds)) == "2026-12-24"
+    for zone in ("America/New_York", "UTC", "Asia/Singapore"):               # in Singapore it is the 25th by then
+        assert live_prices._session_day(Tkr(pd.Timestamp(seconds, unit="s", tz=zone))) == "2026-12-24"
+    assert live_prices._session_day(Tkr(None)) is None
+
+
+def test_the_library_is_loaded_before_the_clock_of_the_batch_starts():
+    from pathlib import Path
+
+    import live_prices
+    src = Path(live_prices.__file__).read_text(encoding="utf-8")
+    body = src[src.index("def fetch_live_quotes"):]
+    assert body.index("import yfinance") < body.index("t0 = time.monotonic()")

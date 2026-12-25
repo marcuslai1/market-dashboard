@@ -359,7 +359,10 @@ def _session_day(tkr) -> str | None:
     """The New York date of the last regular trade. The chart request fast_info has already made holds it, so this asks
     for nothing more."""
     try:
-        return datetime.fromtimestamp(int(tkr.get_history_metadata()["regularMarketTime"]), _ET).date().isoformat()
+        at = tkr.get_history_metadata()["regularMarketTime"]
+        # Seconds in yfinance 1.5; older versions, one of which the site ran on 25 Dec 2026, hand on a time with its zone.
+        when = at.astimezone(_ET) if hasattr(at, "astimezone") else datetime.fromtimestamp(int(at), _ET)
+        return when.date().isoformat()
     except Exception:
         return None
 
@@ -443,6 +446,11 @@ def fetch_live_quotes() -> dict:
     us = _us_symbols(TICKER_TO_YAHOO) if session else {}
     night = session == "NIGHT"
     state = _night_state(_night_session_id(now_et)) if night else None
+    # The library is loaded before the clock starts. Loaded by the first of the threads, it took 1.2 s of the 4 on a warm
+    # laptop, and on a cold start one quote of 44 came back in time (25 Dec 2026): the page then showed the morning's
+    # prices to the visitor who had woken it.
+    with contextlib.suppress(ImportError):
+        import yfinance  # noqa: F401
     t0 = time.monotonic()
     # Not using the context manager: its __exit__ calls shutdown(wait=True), which
     # would block on stragglers and defeat the deadline. We cancel/return instead.
