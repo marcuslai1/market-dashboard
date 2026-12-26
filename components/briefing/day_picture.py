@@ -30,7 +30,7 @@ _VIEWS = (("s", 288, 560, tuple(range(32, 14, -2)), 5, 36), ("p", 326, 560, tupl
           ("m", 560, 480, tuple(range(40, 18, -2)), 5, 44), ("l", 900, 480, tuple(range(50, 22, -2)), 6, 52),
           ("w", 1180, 480, tuple(range(52, 22, -2)), 7, 52))
 _GAP = 4
-#: On a crowded day the logos keep their size and only this many moves are named.
+#: On a crowded day the logos keep their size and fewer moves are named, down to this many.
 _NAMED = 3
 #: The scale always reaches this far on each side, so a quiet day does not look like a wild one.
 _LEAST_UP, _LEAST_DOWN = 3.0, -1.5
@@ -48,6 +48,10 @@ def full_name(key: str) -> str:
 
 def short_name(key: str) -> str:
     return SHORT_NAMES.get(key) or full_name(key)
+
+
+#: One company, two listings, one logo: a mark says which is which.
+_LISTING = {"000660_KS": "Seoul", "SKHY": "US", "SKHYV": "US"}
 
 
 def moves(watchlist: dict | None) -> list:
@@ -77,7 +81,7 @@ def place(names: list, width: int, height: int, sizes: tuple, named: int, right:
     hi = min(limit, max([_LEAST_UP] + [v for _, v, _ in names]))
     lo = max(-limit, min([_LEAST_DOWN] + [v for _, v, _ in names]))
     order = sorted(names, key=lambda n: (-abs(n[1]), n[0]))
-    for size, most in ((s, n) for s in sizes for n in dict.fromkeys((named, min(named, _NAMED)))):
+    for size, most in ((s, n) for s in sizes for n in range(named, _NAMED - 1, -1)):
         top, low = 8 + size / 2, height - 8 - size / 2
         per = (low - top - size) / (hi - lo)
         line = top + size / 2 + per * hi
@@ -93,8 +97,11 @@ def place(names: list, width: int, height: int, sizes: tuple, named: int, right:
             for tag in ((1, 0) if rank < most else (0,)):
                 w, h = size + (_tag_width(key, width) if tag else 0), max(size, 38) if tag else size
                 middle = (width - right - w) / 2
+                # On a phone a named company starts at an edge, left and right in turn: in the middle one name blocked both sides.
+                edge = 0 if rank % 2 == 0 else width - right - w
                 for step in range(0, int(width / 2) + 2, 2):
-                    for x in ((middle,) if not step else (middle + step, middle - step)):
+                    away = 2 * step if rank % 2 == 0 else -2 * step
+                    for x in ((edge + away,) if tag and width < 560 else (middle,) if not step else (middle + step, middle - step)):
                         box = (x, y(move) - h / 2, w, h)
                         if 0 <= x <= width - right - w and not any(_hit(box, t) for t in taken):
                             spot = (box, bool(tag))
@@ -105,6 +112,8 @@ def place(names: list, width: int, height: int, sizes: tuple, named: int, right:
                     break
             if not spot:
                 break
+            if not spot[1]:
+                most = min(most, rank)          # no smaller move is named once a larger one is not
             taken.append(spot[0])
             at[key] = (spot[0][0] / width * 100, y(move) - size / 2, spot[1])
         if len(at) == len(order):
@@ -112,7 +121,7 @@ def place(names: list, width: int, height: int, sizes: tuple, named: int, right:
     else:                                       # so crowded that even the smallest logos meet: they may overlap
         for key, move, _ in order:
             at.setdefault(key, ((width - right - size) / 2 / width * 100, y(move) - size / 2, False))
-    return {"size": size, "zero": y(0.0), "off": {k for k, v, _ in names if not lo <= v <= hi}, "at": at, "ticks": [(t, y(t)) for t in _TICKS if lo < t < hi]}
+    return {"size": size, "zero": y(0.0), "off": {k for k, v, _ in names if not lo <= v <= hi}, "at": at, "ticks": [(t, y(t)) for t in (_TICKS if any(lo < t < hi for t in _TICKS) else (2, -2)) if lo < t < hi]}
 
 
 def picture_html(watchlist: dict | None, said: dict | None = None, usual: dict | None = None, note: str = "") -> str:
@@ -127,6 +136,7 @@ def picture_html(watchlist: dict | None, said: dict | None = None, usual: dict |
         f'<span class="dp-tick dp-in-{v}" style="top:{y:.1f}px">{"+" if t > 0 else "−"}{abs(t)}%</span>'
         for v, p in views.items() for t, y in p["ticks"])
     out, off = "", next(iter(views.values()))["off"]            # the scale's ends are the same in every view
+    both = len({_LISTING[k] for k, _, _ in names if k in _LISTING}) > 1
     for key, move, part in sorted(names, key=lambda n: (-n[1], n[0])):
         where = "".join(f"--{v}x:{p['at'][key][0]:.2f}%;--{v}y:{p['at'][key][1]:.1f}px;" for v, p in views.items())
         shown = "".join(f" dp-tag-{v}" for v, p in views.items() if p["at"][key][2])
@@ -142,13 +152,13 @@ def picture_html(watchlist: dict | None, said: dict | None = None, usual: dict |
         way = "rose" if round(move, 2) > 0 else "fell" if round(move, 2) < 0 else "did not move"
         out += (f'<details class="dp-co{above}" name="dp-day" style="{where}">'
                 f'<summary title="{_escape_attr(name)} {figure}" aria-label="{_escape_attr(name)} {way}, {figure}">'
-                f'{logo_html(key, name)}{tag}</summary>'
+                f'{logo_html(key, name)}{f"""<i class="dp-list">{_LISTING[key]}</i>""" if both and key in _LISTING else ""}{tag}</summary>'
                 f'<div class="dp-sheet"><p class="dp-sheet-h"><b>{_txt(name)}</b> {figure}{f"<small>{facts}</small>" if facts else ""}</p>'
                 f'{words}</div></details>')
     up, down = sum(round(v, 2) > 0 for _, v, _ in names), sum(round(v, 2) < 0 for _, v, _ in names)
     flat, old = len(names) - up - down, unmoved(watchlist)
     far = "An arrow marks a move too large for this scale. " if off else ""
     size = "".join(f"--{v}s:{p['size']}px;--{v}z:{p['zero']:.1f}px;" for v, p in views.items())
-    return (f'<div class="dp-pic" style="{size}"><div class="dp-sea"></div><div class="dp-plot">{ticks}{out}</div>'
+    return (f'<div class="dp-pic" style="{size}"><p class="dp-cue">Above the line rose, below it fell.</p><div class="dp-sea"></div><div class="dp-plot">{ticks}{out}</div>'
             f'<p class="dp-cap"><b>Of {"the " if old else "all "}{len(names)}{" with a new price" if old else ""}, {up} rose{f", {flat} did not move" if flat else ""} and {down} fell.</b> Above the line rose, '
             f'below it fell; the further from the line, the bigger the move. Side to side means nothing. {far}Tap or click a company.{unmoved_note(old)}</p>{note}</div>')

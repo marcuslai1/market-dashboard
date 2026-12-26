@@ -537,7 +537,12 @@ def test_the_fund_chart_note_says_each_thing_once():
     out = relative_chart_html("NVDA", own, [dict(r, price=50.0 + i) for i, r in enumerate(own)], None)
     note = re.search(r'class="pc-note">(.*?)</div>', out).group(1)
     assert note.count("as in the chart above") + note.count("As in the chart above") == 1
-    assert "a share split is taken out, here from both lines" in note
+    assert "share split" not in note                      # there was none
+    halved = _pts([200.0] * 6 + [100.0 + i for i in range(6)], [190.0] * 6 + [95.0] * 6)
+    fund = [dict(r, price=50.0 + i, sma50=None) for i, r in enumerate(halved)]
+    assert "a share split is taken out, here from both lines" in relative_chart_html("NVDA", halved, fund, None)
+    # SOXX's of 6 Nov 2026 stood under companies that had none
+    assert "the fund's own share split is taken out" in (relative_chart_html("NVDA", [dict(r, price=50.0 + i, sma50=None) for i, r in enumerate(halved)], halved, None))
 
 
 # ── 10. After the fourth outside review (pack 2026-12-14-inspiration-build-r4) ────────────────

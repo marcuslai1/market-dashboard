@@ -49,7 +49,9 @@ from lib.logos import logo_html
 _ITEM = re.compile(r"(?m)^(?=\*\*\d+\. )")
 _ITEM_HEAD = re.compile(r"\*\*(\d+)\. +(.+)\*\*")
 #: A company's line under Names: its bold lead is the name, then the move and the size against its usual day.
-_NAMED = re.compile(r"\*\*([^*]+?) ([+−-]\d[\d.]*%)(?:, ([^*]*?×[^*]*?))?\.?\*\*\s*(.*)", re.S)
+_LEAD = re.compile(r"\*\*([^*]+?)\.?\*\*\s*(.*)", re.S)
+#: ... and one lead may hold several companies: "AXT -3.8%, 0.4 ×, and Tower Semiconductor -3.7%, 0.6 ×".
+_ONE = re.compile(r"(?:[;,] *(?:and )?)?([^;,%×]+?) ([+−-]\d[\d.]*%)(?:, (\d[\d.]* ×(?: (?:its )?usual(?: day)?)?))?(?=[;,]|$)")
 #: Calendar rows further out than this many days stand in a closed list, unless the text itself gives the date.
 _SOON = 8
 #: ... and on a phone, where the list was the longest part of the page: tonight and tomorrow, as the text's own calendar does.
@@ -93,14 +95,24 @@ def _keys() -> dict:
 # ── the companies the text writes about ──────────────────────────────────────
 
 def _named(body: str) -> tuple:
-    """The lines of Names as ``[(key or None, name, move, size, words, the line)]``, and what is not such a line."""
+    """The lines of Names as ``[(key or None, name, move, size, words, line number)]``, a row for each company of a line, and
+    what is not such a line. The words may run on from the bold lead (", a record close at $157"): the lead stands on a line
+    of its own here, so they begin with a capital and without the comma."""
     keys, rows, rest = _keys(), [], []
-    for line in body.split("\n"):
-        m = _NAMED.fullmatch(line.strip().removeprefix("- ")) if line.strip().startswith("- ") else None
-        if m:
-            rows.append((keys.get(m.group(1).lower()), m.group(1), m.group(2), m.group(3) or "", m.group(4)))
-        else:
+    for number, line in enumerate(body.split("\n")):
+        lead = _LEAD.fullmatch(line.strip().removeprefix("- ")) if line.strip().startswith("- ") else None
+        found, at = [], 0
+        while lead and (m := _ONE.match(lead.group(1), at)):
+            found.append([m.group(1).strip(), m.group(2), m.group(3) or ""])
+            at = m.end()
+        tail = lead.group(1)[at:].strip(" ;,") if found else ""
+        if not found or "%" in tail:
             rest.append(line)
+            continue
+        found[-1][2] = ", ".join(x for x in (found[-1][2], tail) if x)          # "all part-day" closes the lead's last line
+        words = lead.group(2).lstrip(",;: ")
+        words = words[:1].upper() + words[1:]
+        rows += [(keys.get(name.lower()), name, move, size, words, number) for name, move, size in found]
     return rows, "\n".join(rest)
 
 
@@ -120,7 +132,7 @@ def _stories(body: str) -> tuple:
 def _said(names: list, stories: list, watchlist: dict | None) -> dict:
     """What the briefing says about each company, for its place in the picture: its line under Names, or the
     headline of the story that is about it."""
-    out = {key: f"<p>{_inline(words)}</p>" for key, _, _, _, words in names if key and words.strip()}
+    out = {key: f"<p>{_inline(words)}</p>" for key, _, _, _, words, _ in names if key and words.strip()}
     for key in watchlist or {}:
         if key in out:
             continue
@@ -135,7 +147,7 @@ def _said(names: list, stories: list, watchlist: dict | None) -> dict:
 # ── the parts of the page ────────────────────────────────────────────────────
 
 def _hero(day: str, chips: str, opening: str, picture: str, last: str = "") -> str:
-    size = "" if len(opening) <= 62 else " dp-long"
+    size = "" if len(opening) <= 62 else " dp-long" if len(opening) <= 90 else " dp-long dp-longer"
     # The day of the page is Singapore's, the prices are of New York's last session: "Thursday ... most rose" was read as
     # Thursday's result (a reader who had never seen the page, 25 Dec 2026).
     asof = f' <span>US prices: {_txt(_date(last, "%A"))}’s close</span>' if last else ""
@@ -156,7 +168,9 @@ def _story(number: str, headline: str, body: str, draw: dict | None, whole: str)
         verdict = re.sub(rf'(data-v="{kind}"[^>]*>)[^<]*', rf"\g<1>{words}", verdict)
     verdict = f'<p class="dp-ask">{f"<span>Business or mood?</span>{verdict}" if verdict else ""}{size}</p>' if verdict or size else ""
     drawing = dr.drawing_html(draw, whole)
-    text = _words(body)
+    # The badge asks "Business or mood?" and answers "The business": the line it copies says the same words.
+    text = re.sub(r'(<span class="tp-tag">)Driver or mood(</span><span class="tp-text">)(A driver\b|Mood\b)?',
+                  lambda m: f"{m[1]}Business or mood{m[2]}" + {"A driver": "The business", "Mood": "Only the mood"}.get(m[3], ""), _words(body))
     # On a phone the story opens with its news alone; the whole text is one tap away. The markup carries both and the
     # stylesheet shows one, as the "As of" boxes do.
     lead = {m.group(1).lower(): m.group(2) for ln in lines
@@ -219,10 +233,16 @@ def _side_facts(facts: list) -> str:
 
 
 def _names(title: str, rows: list, rest: str, also: str) -> str:
-    out = "".join(
-        f'<li>{logo_html(key, name) if key else ""}<div><p class="dp-nm"><b>{_plain(name)}</b> <span class="{"bf-up" if move[0] == "+" else "bf-down"}">{_plain(move)}</span>'
-        f'{f"<small>{_plain(size)}</small>" if size else ""}</p><p class="tp-text">{_inline(words)}</p></div></li>'
-        for key, name, move, size, words in rows)
+    lines: dict = {}
+    for r in rows:
+        lines.setdefault(r[5], []).append(r)
+    out = ""
+    for told in lines.values():             # companies told in one line stand together over its one sentence
+        logos = "".join(logo_html(key, name) for key, name, *_ in told if key)
+        heads = "".join(
+            f'<p class="dp-nm"><b>{_plain(name)}</b> <span class="{"bf-up" if move[0] == "+" else "bf-down"}">{_plain(move)}</span>'
+            f'{f"<small>{_plain(size)}</small>" if size else ""}</p>' for _, name, move, size, _, _ in told)
+        out += f'<li><div class="dp-lgs">{logos}</div><div>{heads}<p class="tp-text">{_inline(told[0][4])}</p></div></li>'
     return _section(title, (f'<ul class="dp-names tp ob">{out}</ul>' if out else "") + _words(rest) + also, anchor="movers")
 
 
@@ -283,7 +303,7 @@ def _time_line(title: str, body: str, latest: dict, nums: dict, line: list, text
 
     wide, phone = coming(_SOON), coming(_SOON_PHONE)
     ahead = wide if wide == phone else f'<div class="dp-wide">{wide}</div><div class="dp-tap">{phone}</div>'
-    note = ('<p class="bf-prov">Brighter lines are from the text; the others are the calendar’s. Hours are Singapore time; a line without '
+    note = ('<p class="bf-prov">Larger lines are from the text; the others are the calendar’s. Hours are Singapore time; a line without '
             "one has only its local date. Dates far out are often estimates and may move.</p>")
     return _section("What happened, and what comes next",
                     f'<div class="dp-time"><div><ol class="dp-tl">{items(past, "dp-done")}{here}</ol>'
@@ -328,8 +348,8 @@ def one_briefing_html(latest: dict, report_date: str | None = None, day_watchlis
     held = bool(nums.get("hold") or (nums.get("health") or {}).get("latch_active"))
     record = {k: v for k, v in latest.items() if k in ("data_date", "ts_sgt")}      # the drawers get no typed text
 
-    asof, points, parts = split_text(text)
-    opening, points = opening_of(points)
+    asof, written_points, parts = split_text(text)
+    opening, points = opening_of(written_points)
     body = {h.strip().lower(): (h, b) for h, b in parts}
     # A note in italics that closes the text (what was read in part) belongs with the notes, not with the last section.
     closing = ""
@@ -350,6 +370,12 @@ def one_briefing_html(latest: dict, report_date: str | None = None, day_watchlis
         opening, big = m.group(1), (big[0], big[1][m.end():])
     rows, rest = _named(named[1])
     stories, _ = _stories(matters[1])
+    # The day's main news is the page's title, and the count of risers and fallers opens the summary as it was written: the
+    # picture under the title and its caption already say how many rose (outside look, 26 Dec 2026).
+    if stories and written_points:
+        opening, points = stories[0][1], written_points
+        if m := _SIZE.match(opening):
+            opening = m.group(1) + opening[m.end():]
     moved = {**{r.get("key"): r for r in nums.get("also_moved") or [] if isinstance(r, dict)}, **(nums.get("names") or {}), **(nums.get("movers") or {})}
     usual = {k: _x(n.get("x_usual")) for k, n in moved.items() if isinstance(n, dict) and _num(n.get("x_usual")) is not None}
     note = f'<div class="dp-asof">{_blocks(asof)}</div>' if asof else ""

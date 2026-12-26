@@ -723,8 +723,8 @@ SECTIONS = [
              "Prices are the report's, not live ones."),
             ("A story's drawing",
              "An <b>outline</b> is what was expected, a <b>solid</b> shape is what happened, "
-             "<b>stripes</b> are what is reported and not confirmed, and <b>grey</b> is how it "
-             "was before. Lengths are to scale within one drawing. A story without figures "
+             "<b>stripes</b> are what is reported and not confirmed, <b>grey</b> is how it "
+             "was before, and <b>blue</b> is time added to a date or cut from it. Lengths are to scale within one drawing. A story without figures "
              "that can be set side by side has no drawing."),
             ("The answer beside a headline",
              "<b>The business</b>: the news touches what a company earns its money with. <b>Only the "

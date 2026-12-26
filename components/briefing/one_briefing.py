@@ -233,7 +233,7 @@ def markets_html(nums: dict, data_date: str, history: dict | None = None, live: 
         drawn += bool(spark)
         marked = marked or bool(_mark(r.get("mark")))
         usual = f'<span class="ob-sub">{_x(r.get("x_usual"))} usual</span>' if _num(r.get("x_usual")) is not None else ""
-        gauge = " ob-gauge" if name in _LEVEL_TILES or name == "US10Y" else ""      # its level is the figure to read first
+        gauge = " ob-gauge" if name in _LEVEL_TILES or name in ("US10Y", "DXY") else ""      # its level is the figure to read first
         rows += (f'<div class="ob-mk-row" role="row"><div class="ob-mk-name" role="rowheader">{_txt(_NAMES.get(name, name))}{f" <small>{name}</small>" if name in _FUNDS else ""}'
                  f'<span class="ob-sub">' + '<span class="ob-dot"> · </span>'.join(f'<span class="bf-nw">{f}</span>' for f in far) + "</span>"
                  f'{_mark(r.get("mark"))}</div>'

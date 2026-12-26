@@ -250,7 +250,7 @@ def _page_watchlist() -> None:
         if _is_latest:
             _render_live_caption(_live, LIVE_PRICES)
             if (_live.get("__meta__") or {}).get("n_ok"):
-                st.markdown('<div class="tk-sortline"><b>Price</b> and <b>Day</b> are live. Every other column is the '
+                st.markdown('<div class="tk-sortline"><b>Price</b> and <b>Day</b> are live. The other figures are the '
                             "morning report’s.</div>", unsafe_allow_html=True)
         else:
             render_pulse(report.get("benchmarks", {}))

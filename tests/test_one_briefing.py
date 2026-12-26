@@ -109,16 +109,19 @@ def test_every_sentence_of_the_text_is_on_the_page():
             line = re.sub(r"\]\([^)\s]+\)|[\[*]|^- |^#+ |^\*\*\d+\. ", "", re.sub(r"^\*\*\d+\. ", "", line)).replace("]", "")
             for cell in line.split("|"):
                 for sentence in re.split(r"(?<=[.!?])\s+", cell):
+                    # the one thing the page says in other words: the badge's question and answer, in the line it copies
+                    sentence = sentence.replace("Driver or mood: A driver", "Business or mood: The business")
                     said = re.sub(r"[\s:]", "", sentence)
                     if not re.fullmatch(r"-*", said) and sentence != "AMD +11.6%, 1.9 ×.":      # drawn as a figure: below
                         assert said in seen, sentence
     assert '<b>AMD</b> <span class="bf-up">+11.6%</span><small>1.9 ×</small>' in _page()
 
 
-def test_the_page_opens_with_the_summarys_first_sentence():
+def test_the_page_opens_with_the_days_main_news():
+    """The count of risers opened the page and Trump's words on the chip bill stood nowhere on the first screen (25 Dec 2026)."""
     card = _page(MINUTE)
-    assert re.search(r'<h2 class="dp-title">Most of our names rose, 27 of 28\.</h2>', card)
-    assert card.count("Most of our names rose, 27 of 28") == 1 and card.index("dp-title") < card.index("The fund gained 3.3%.")
+    assert '<h2 class="dp-title">Micron beat its own forecast' in card
+    assert card.count("Most of our names rose, 27 of 28") == 1 and card.index("dp-title") < card.index("Most of our names rose, 27 of 28. The fund gained 3.3%.")
     long = _page("**In one minute**\n" + "A very long opening sentence " * 6 + "ends here. Then more.\n\n## A\n\nx")
     assert '<h2 class="dp-title">Friday 18 December</h2>' in long and "ends here. Then more." in long
     assert "In one minute" not in _page(TEXT)                                 # a text without one draws without it

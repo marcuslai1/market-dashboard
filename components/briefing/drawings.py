@@ -17,7 +17,8 @@ from components.briefing.day_strip import _num
 from components.briefing.sections import _txt
 
 STATES = ("goal", "expected", "happened", "reported", "before")
-_KEY = {"goal": "a goal or a ceiling", "expected": "expected", "happened": "happened", "reported": "reported, not confirmed", "before": "before"}
+_KEY = {"goal": "a goal or a ceiling", "expected": "expected", "happened": "happened", "reported": "reported, not confirmed", "before": "before",
+        "agreed": "time added or cut"}
 _LABEL_WORDS, _NOTE_WORDS = 14, 30
 _MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
            "November", "December")
@@ -201,12 +202,12 @@ def drawing_html(draw: dict | None, story: str) -> str:
 
 
 def states(draw: dict | None) -> set:
-    return set() if (draw or {}).get("kind") == "span" else {p.get("state") for p in _points(draw or {}) if isinstance(p, dict)}
+    return {"agreed"} if (draw or {}).get("kind") == "span" else {p.get("state") for p in _points(draw or {}) if isinstance(p, dict)}
 
 
 def key_html(used: set) -> str:
     """How to read the drawings: only the ways of drawing that are on the page."""
-    items = "".join(f'<li><i class="dr-{s}"></i>{_KEY[s]}</li>' for s in STATES if s in used)
+    items = "".join(f'<li><i class="dr-{s}"></i>{_KEY[s]}</li>' for s in (*STATES, "agreed") if s in used)
     return f'<ul class="dr-legend" aria-label="How to read the drawings">{items}</ul>' if items else ""
 
 

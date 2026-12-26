@@ -50,6 +50,11 @@ def _year(label: str) -> str:
     return f"the {label}" if label.startswith("year") else label
 
 
+def _when(label: str) -> str:
+    """The year a figure is for, short enough to stand beside it: "to Jun 2027", "in 2026"."""
+    return re.sub(r"^year (to [A-Z][a-z]{2})[a-z]*", r"\1", label) if label.startswith("year to ") else f"in {label}"
+
+
 def _says(need: float, this: tuple, nxt: tuple, past: float | None) -> str:
     """What the figures say beside each other. The years go by name: "this year" would go stale when one ends."""
     if need > max(this[1], nxt[1]):
@@ -69,8 +74,9 @@ def _at(x: float) -> str:
     return "start" if x < 28 else "end" if x > 72 else "mid"
 
 
-def _scale(need: float, this: float, nxt: float, words: str) -> str:
+def _scale(need: float, first: tuple, then: tuple, words: str) -> str:
     """The line from zero to the largest of the three. One label above it and one below, so they can never meet."""
+    (when, this), (after, nxt) = first, then
     top = max(need, this, nxt)
     left, right, pin = (v / top * 100 for v in (min(this, nxt), max(this, nxt), need))
     side = _at((left + right) / 2)
@@ -80,8 +86,8 @@ def _scale(need: float, this: float, nxt: float, words: str) -> str:
             f'<span class="cc-track"><i class="cc-band" style="left:{left:.1f}%;width:{right - left:.1f}%"></i>'
             f'<i class="cc-pin" style="--x:{pin:.1f}%"></i></span>'
             f'<span class="cc-zero">0</span>'
-            f'<span class="cc-tag cc-tag-exp" data-at="{side}" style="--x:{hang:.1f}%">expected <b>{_escape_dollars(_money(this))}</b>, '
-            f'then <b>{_escape_dollars(_money(nxt))}</b></span></div>')
+            f'<span class="cc-tag cc-tag-exp" data-at="{side}" style="--x:{hang:.1f}%">expected <b>{_escape_dollars(_money(this))}</b> {_when(when)}, '
+            f'<b>{_escape_dollars(_money(nxt))}</b> {_when(after)}</span></div>')
 
 
 def _number(v) -> float | None:
@@ -101,8 +107,9 @@ def _price_html(case: dict, price, made: str) -> str:
         need = (px - sums["covered"]) / YEARS
         if need > 0:
             title = f"About {_need(need)} of profit a share in each of the ten years after {until}"
-            says = _says(need, this, nxt, sums.get("past"))
-            drawing = _scale(need, this[1], nxt[1], f"Needed each year: about {_need(need)}. Expected by analysts: {_money(this[1])} "
+            says = (f"Cash and the profit expected up to {until} cover ${sums['covered']:g} of the ${px:,.2f}; this is for the rest. "
+                    + _says(need, this, nxt, sums.get("past")))
+            drawing = _scale(need, this, nxt, f"Needed each year: about {_need(need)}. Expected by analysts: {_money(this[1])} "
                                                     f"for {_year(this[0])}, {_money(nxt[1])} for {_year(nxt[0])}.")
         else:
             title = f"No more than analysts already expect up to {until}"

@@ -67,6 +67,39 @@ def test_the_picture_names_the_largest_moves_and_says_what_the_briefing_says():
     assert dp.picture_html({"NVDA": {"chg_pct": 1.0}}) == "" and dp.picture_html(None) == ""
 
 
+def test_no_smaller_move_is_named_over_a_larger_one():
+    """On a phone the name of the first company stood in the middle and blocked both sides: Nvidia's +4.4% had none, Tower's
+    +3.2% had one (24 Dec 2026; 49 of the 70 reports to that day)."""
+    moves = {"ANT": 10.9, "CRWV": 6.6, "AXTI": 5.8, "BE": 5.1, "NVDA": 4.4, "TSEM": 3.2, "AVGO": 2.8, "AMD": 2.5, "INTC": 2.1, "MU": 1.9, "TSM": 1.4,
+             "MSFT": 0.6, "AMZN": 0.4, "GOOG": -0.4, "META": -0.7}
+    names = dp.moves({k: {"chg_pct": v} for k, v in moves.items()})
+    for view in dp._VIEWS:
+        at = dp.place(names, *view[1:])["at"]
+        tags = [at[k][2] for k, _, _ in sorted(names, key=lambda n: -abs(n[1]))]
+        assert all(tags[:3]) and tags == sorted(tags, reverse=True), view[0]
+
+
+def test_one_company_with_two_listings_says_which_is_which():
+    two = {**LIST, "000660_KS": {"chg_pct": -0.1}, "SKHY": {"chg_pct": 1.7}}
+    html = dp.picture_html(two)
+    assert html.count('class="dp-list"') == 2 and '<i class="dp-list">Seoul</i>' in html and '<i class="dp-list">US</i>' in html
+    assert "dp-list" not in dp.picture_html({**LIST, "SKHY": {"chg_pct": 1.7}})
+
+
+def test_a_line_that_names_two_companies_or_runs_on_from_its_lead_is_set_whole():
+    rows, rest = day_page._named("- **AXT -3.8%, 0.4 ×, and Tower Semiconductor -3.7%, 0.6 ×**, the two largest falls on the list.\n"
+                                 "- **Anthropic +2.7%, 0.4 ×**, a record close at $157.05.\n"
+                                 "- **DBS -1.6%, 1.5 ×; OCBC -1.4%, 1.0 ×; UOB -1.4%, 0.9 ×; all part-day.** We found no report.\n"
+                                 "- **AMD +11.6%, 1.9 ×.** A broker.\n- **A quiet group.** Nothing moved 5%.")
+    assert [(r[1], r[2], r[3], r[5]) for r in rows] == [
+        ("AXT", "-3.8%", "0.4 ×", 0), ("Tower Semiconductor", "-3.7%", "0.6 ×", 0), ("Anthropic", "+2.7%", "0.4 ×", 1),
+        ("DBS", "-1.6%", "1.5 ×", 2), ("OCBC", "-1.4%", "1.0 ×", 2), ("UOB", "-1.4%", "0.9 ×, all part-day", 2), ("AMD", "+11.6%", "1.9 ×", 3)]
+    assert [r[4] for r in rows[:3]] == ["The two largest falls on the list."] * 2 + ["A record close at $157.05."]
+    assert rest == "- **A quiet group.** Nothing moved 5%."
+    html = day_page._names("Names", rows, "", "")
+    assert html.count("<li>") == 4 and html.count("The two largest falls on the list.") == 1 and '<p class="tp-text">,' not in html
+
+
 def test_a_panel_opens_away_from_the_company_it_is_about():
     out = dp.picture_html(LIST)
     top, low = (re.search(rf'<details class="dp-co([^"]*)"[^>]*><summary title="{n}', out).group(1) for n in ("Anthropic", "Intel"))
@@ -118,7 +151,8 @@ def test_a_true_drawing_is_drawn_to_scale():
     assert "does not start at zero" in scale
     span = dr.drawing_html(SPAN, STORY)
     assert 'class="dr-expected" style="width:8.6%"' in span and 'class="dr-agreed"' in span   # 17 of 198 days
-    assert "dr-happened" not in span and dr.states(SPAN) == set()          # an agreed date has not "happened"
+    assert "dr-happened" not in span and dr.states(SPAN) == {"agreed"}      # an agreed date has not "happened"
+    assert "time added or cut" in dr.key_html({"agreed"})
 
 
 @pytest.mark.parametrize("draw, change", [
@@ -249,7 +283,9 @@ def test_a_story_says_what_its_answer_answers_and_keeps_a_multiple_out_of_the_he
             "**2. The truce runs to July**\n- **What changed:** It was signed.\n")
     page = one_briefing_html({"data_date": "2026-12-24", "sections": {"briefing": text}, "numbers": {}})
     assert "Nvidia +4.4%: a report of a large order</h3>" in page and '<span class="dp-st-x">a move of 0.8 × its usual day</span>' in page
-    assert page.count("<span>Business or mood?</span>") == 1 and page.count('class="dp-how"') == 1 and ">The business</span>" in page and "A driver: orders." in page
+    assert page.count("<span>Business or mood?</span>") == 1 and page.count('class="dp-how"') == 1 and ">The business</span>" in page
+    # the line it copies asks and answers in the same words
+    assert '<span class="tp-tag">Business or mood</span><span class="tp-text">The business: orders.' in page and "Driver or mood" not in page
     # With no "In one minute" the page opens with the big picture's own headline, once.
     assert '<h2 class="dp-title">Chips led a broad rise.</h2>' in page and page.count("Chips led a broad rise.") == 1
 

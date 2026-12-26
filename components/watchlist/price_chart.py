@@ -405,8 +405,11 @@ def relative_chart_html(key: str, rows: list[dict] | None, bench_rows: list[dict
     legend = ('<div class="pc-key">'
               f'<span class="pc-key-item"><i class="pc-swatch rc-own"></i>{tick}</span>'
               f'<span class="pc-key-item"><i class="pc-swatch rc-fund"></i>{fund}</span></div>')
+    in_view = [r for r in series_until(bench_rows, None) if pts[start]["date"] <= r["date"] <= pts[last]["date"]]
+    split = (" and a share split is taken out, here from both lines" if _splits(pts[start:last + 1])
+             else " and the fund's own share split is taken out" if _splits(in_view) else "")
     note = (f"Both start at 0% on {since}, the first report with both prices. As in the chart above, "
-            "each point is one morning report and a share split is taken out, here from both lines.")
+            f"each point is one morning report{split}.")
     if last != n - 1:
         note += f" The last report with both prices is {until}, so both lines stop there."
     if currency and currency.upper() != "USD":

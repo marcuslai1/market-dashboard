@@ -49,11 +49,16 @@ def test_the_sum_is_worked_out_from_the_reports_own_price():
     assert "That is about 57% of the profit analysts expect for 2026." in left and "A low figure doesn't mean cheap" in left
 
 
+def test_the_expected_figures_say_which_years_they_are_for():
+    from components.watchlist.company_case import _when
+    assert [_when(x) for x in ("2026", "year to June 2027", "year to May 2028")] == ["in 2026", "to Jun 2027", "to May 2028"]
+
+
 def test_a_forecast_that_falls_is_named_the_right_way_round():
     price = {**PRICE, "this": ["2026", 30.0], "next": ["2027", 12.0]}
     html = company_case_html(_case(price=price), 247.0, "2026-12-25")
     assert "That is more than analysts expect for 2027, but less than for 2026." in _text(html)
-    assert "expected $30.00 , then $12.00" in _text(html) and 'style="left:40.0%;width:60.0%"' in html
+    assert "expected $30.00 in 2026, $12.00 in 2027" in _text(html) and 'style="left:40.0%;width:60.0%"' in html
 
 
 def test_a_memory_maker_is_set_beside_its_past_average_margin():
