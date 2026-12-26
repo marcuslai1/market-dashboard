@@ -2120,21 +2120,23 @@
       "named": [
         {
           "who": "Anthropic",
-          "what": "Agreed in Jul 2026 to deploy up to 2 GW (gigawatts, a deal size measured by the electricity the installed chips draw) of Instinct MI450-series GPUs in Helios racks (AMD's complete AI server racks). The first gigawatt begins in 1H 2027. The deal builds on Anthropic's existing use of MI355X GPUs.",
+          "what": "Agreed in Jul 2026 to deploy up to 2 GW (gigawatts, a deal size measured by the electricity the installed chips draw) of Instinct MI450-series GPUs in Helios racks (AI server racks that AMD designs and licenses; customers and their manufacturing partners build them). The first gigawatt begins in 1H 2027. The deal builds on Anthropic's existing use of MI355X GPUs.",
           "share": null,
           "status": "disclosed",
           "src": [
-            "s6"
+            "s6",
+            "s17"
           ]
         },
         {
           "who": "Microsoft",
-          "what": "Buys the custom chips inside Xbox Series S and X consoles. On Azure, its cloud, it uses AMD Pensando DPUs (networking chips) and EPYC server CPUs, and plans to deploy Helios racks for AI inference; AMD is to begin shipping Helios to Microsoft in 2H 2026.",
+          "what": "Buys the custom chips inside Xbox Series S and X consoles. On Azure, its cloud, it uses AMD Pensando DPUs (networking chips) and EPYC server CPUs, and plans to deploy Helios racks for AI inference (running already-trained AI models). It took delivery of its first Helios rack in autumn 2026 and was testing it in Nov 2026.",
           "share": null,
           "status": "disclosed",
           "src": [
             "s1",
-            "s7"
+            "s7",
+            "s22"
           ]
         },
         {
@@ -2177,7 +2179,9 @@
         "s8",
         "s9",
         "s14",
-        "s15"
+        "s15",
+        "s17",
+        "s22"
       ]
     },
     "competitors": {
@@ -2234,10 +2238,18 @@
     },
     "changes": [
       {
-        "date": "2026-10-27",
-        "what": "Said it will invest $1bn in Meta's share offering, alongside an update to their partnership: Meta is testing AMD's first Helios racks (complete AI server racks) on the way to a broader deployment and will deploy a custom AMD Instinct GPU.",
+        "date": "2026-12-01",
+        "what": "Waymo, Alphabet's self-driving car company, chose AMD embedded processors (chips built into a machine) for its driverless vehicles under a multiyear partnership. The announcement gave no value, volumes or timing.",
         "src": [
-          "s18"
+          "s23"
+        ]
+      },
+      {
+        "date": "2026-10-27",
+        "what": "Said it will invest $1bn in Meta's share offering, alongside an update to their partnership: Meta has installed and is testing its initial Helios racks (AI server racks that AMD designs and licenses; customers and their manufacturing partners build them) on the way to a broader deployment, and will deploy a custom AMD Instinct GPU.",
+        "src": [
+          "s18",
+          "s17"
         ]
       },
       {
@@ -2251,7 +2263,7 @@
       },
       {
         "date": "2026-08-06",
-        "what": "Agreed to acquire Taalas, a Toronto start-up designing specialised AI-inference chips (chips that run already-trained AI models). AMD plans to build its technology into the Instinct accelerator roadmap. AMD's Q3 10-Q values the deal at about $2.9bn in cash and stock, including up to about $1.4bn that depends on set conditions. AMD completed the purchase on 17 Nov 2026.",
+        "what": "Agreed to acquire Taalas, a Toronto start-up designing specialised AI-inference chips (chips that run already-trained AI models). AMD plans to build its technology into its AI-chip roadmap and develop systems that combine it with Instinct GPUs. AMD's Q3 10-Q values the deal at about $2.9bn in cash and stock, including up to about $1.4bn that depends on set conditions. AMD completed the purchase on 17 Nov 2026.",
         "src": [
           "s5",
           "s17",
@@ -2389,11 +2401,25 @@
         "url": "https://www.sec.gov/Archives/edgar/data/2488/000119312526472370/d171551ds3asr.htm",
         "date": "2026-11-23",
         "kind": "primary"
+      },
+      {
+        "id": "s22",
+        "title": "Microsoft Running Workload Validation with AMD Helios Rackscale Solution",
+        "url": "https://newsroom.amd.com/news/microsoft-running-workload-validation-amd-helios-rackscale-solution/",
+        "date": "2026-11-23",
+        "kind": "primary"
+      },
+      {
+        "id": "s23",
+        "title": "Waymo Selects AMD to Help Power Autonomous Driving Compute at Scale",
+        "url": "https://waymo.com/blog/2026/12/waymoxamd/",
+        "date": "2026-12-01",
+        "kind": "primary"
       }
     ],
-    "last_changed": "2026-12-01",
-    "last_checked": "2026-12-01",
-    "check": ""
+    "last_changed": "2026-12-27",
+    "last_checked": "2026-12-27",
+    "check": "Rotation 2026-12-27, checker Opus (fresh context): figures, customers, competitors and dates confirmed; 3 OVERSTATED and 1 MISSING, each re-read in-session at the source: Helios is designed and licensed by AMD, not built or sold by it (Q3 10-Q); Microsoft has taken delivery of its first Helios rack; Taalas goes into the AI-chip roadmap, not the Instinct one by name; Waymo added as a new named customer (1 Dec)."
   },
   "INTC": {
     "name": "Intel Corporation",
@@ -2407,7 +2433,7 @@
         {
           "name": "Client Computing Group (CCG)",
           "pct": 61.0,
-          "plain": "Processors for desktop and laptop PCs (US$27.6B) and other PC-related products (US$4.6B), sold to PC makers and distributors. Reported as Client Computing and Physical AI Group (CCPG) from Q2 2026.",
+          "plain": "Processors for desktop and laptop PCs (US$27.6B) and other products (US$4.6B). Also covers computers in shops, factories and robots. Sold to PC makers and distributors. Renamed Client Computing and Physical AI (CCPG) in Q2 2026.",
           "src": [
             "s1",
             "s3"
@@ -2503,7 +2529,7 @@
         },
         {
           "who": "Microsoft",
-          "what": "Long-term agreement announced 17 Nov 2026. It confirms multi-year supply of Xeon server processors for Azure, Microsoft's cloud, including the next generation codenamed Diamond Rapids. Microsoft will also use Intel Foundry's EMIB packaging (a small silicon bridge that joins several chip pieces inside one package) for its own Azure chips. No financial terms disclosed.",
+          "what": "Long-term agreement announced 18 Nov 2026. It confirms multi-year supply of Xeon server processors for Azure, Microsoft's cloud, including the next generation codenamed Diamond Rapids. Microsoft will also use Intel Foundry's EMIB packaging (a small silicon bridge that joins several chip pieces inside one package) for its own Azure chips. No financial terms disclosed.",
           "share": null,
           "status": "disclosed",
           "src": [
@@ -2576,7 +2602,7 @@
     },
     "changes": [
       {
-        "date": "2026-11-17",
+        "date": "2026-11-18",
         "what": "Microsoft became the first company to announce use of Intel Foundry's EMIB packaging (a small silicon bridge that joins several chip pieces inside one package) for its own Azure chips. This came under a long-term agreement that also confirms multi-year supply of Xeon server processors, including the next generation codenamed Diamond Rapids. No value, volumes or start dates were disclosed.",
         "src": [
           "s9"
@@ -2602,6 +2628,23 @@
         "what": "Announced a strategic collaboration with Fortinet to develop Fortinet Security Processor 6, Fortinet's own security chip, using Intel's design, packaging and manufacturing. No process node, timing or financial terms disclosed.",
         "src": [
           "s5"
+        ]
+      },
+      {
+        "date": "2026-04-24",
+        "what": "Its Q1 2026 report said it entered long-term arrangements with customers that include US$1.7B of contractually enforceable deposits (advance payments the customers are bound to make). The cash arrived in Q2 2026. The depositors were not named. A day earlier Intel had said its data-centre unit signed several long-term agreements, one of them with Google.",
+        "src": [
+          "s10",
+          "s2",
+          "s11"
+        ]
+      },
+      {
+        "date": "2026-04-07",
+        "what": "Joined Terafab, the chip-factory project of SpaceX, xAI and Tesla, as a strategic partner, to help design, make and package chips. No contract terms were disclosed.",
+        "src": [
+          "s12",
+          "s13"
         ]
       },
       {
@@ -2676,11 +2719,39 @@
         "url": "https://news.microsoft.com/source/2026/11/18/microsoft-and-intel-deepen-collaboration-to-deliver-differentiated-azure-infrastructure/",
         "date": "2026-11-18",
         "kind": "primary"
+      },
+      {
+        "id": "s10",
+        "title": "Intel Corporation Form 10-Q for the quarterly period ended March 28, 2026",
+        "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000079/intc-20260328.htm",
+        "date": "2026-04-24",
+        "kind": "primary"
+      },
+      {
+        "id": "s11",
+        "title": "Intel first-quarter 2026 earnings call: prepared remarks",
+        "url": "https://download.intel.com/newsroom/2026/earnings/1Q2026-Earnings-Call.pdf",
+        "date": "2026-04-23",
+        "kind": "primary"
+      },
+      {
+        "id": "s12",
+        "title": "Intel Reports First-Quarter 2026 Financial Results (Form 8-K Exhibit 99.1)",
+        "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000077/q126earningsrelease.htm",
+        "date": "2026-04-23",
+        "kind": "primary"
+      },
+      {
+        "id": "s13",
+        "title": "Intel joins Elon Musk's Terafab project (Tom's Hardware)",
+        "url": "https://www.tomshardware.com/tech-industry/semiconductors/intel-joins-elon-musks-terafab-project-intel-is-proud-to-join-the-terafab-project-with-spacex-xai-and-tesla-to-help-refactor-silicon-fab-technology",
+        "date": "2026-04-07",
+        "kind": "secondary"
       }
     ],
-    "last_changed": "2026-12-01",
-    "last_checked": "2026-12-01",
-    "check": ""
+    "last_changed": "2026-12-27",
+    "last_checked": "2026-12-27",
+    "check": "Rotation 2026-12-27, checker Opus (fresh context): figures, customer shares, competitors and other changes confirmed; each fault re-read in-session at the source: the Microsoft agreement is dated 18 Nov, not 17 Nov; the US$4.6B is 'other CCG revenue', not only PC products; added the customer deposits of US$1.7B (Q1 10-Q) and Terafab (Q1 release; the day from trade press). The reported Chinese commitments for Crescent Island stay off the card: unnamed sources, firm orders disputed."
   },
   "ASML": {
     "name": "ASML Holding N.V.",
@@ -4258,12 +4329,22 @@
             "s3",
             "s4"
           ]
+        },
+        {
+          "who": "Meta",
+          "what": "Buys AWS cloud services, including Amazon Bedrock (AWS's service for running AI models). In Apr 2026 it agreed to use tens of millions of cores of Graviton, Amazon's own general-purpose processor.",
+          "share": null,
+          "status": "disclosed",
+          "src": [
+            "s10"
+          ]
         }
       ],
       "src": [
         "s1",
         "s2",
-        "s9"
+        "s9",
+        "s10"
       ]
     },
     "competitors": {
@@ -4295,6 +4376,20 @@
         ]
       },
       {
+        "date": "2026-09-08",
+        "what": "Qualcomm disclosed a deal to supply Amazon with server chip products, technology, systems and manufacturing services. Amazon received a warrant (a right to buy shares) for up to 25 million Qualcomm shares at $161.26 each. 3.75 million vested at once; the rest vest with Amazon's orders and payments, counted up to $60 billion.",
+        "src": [
+          "s11"
+        ]
+      },
+      {
+        "date": "2026-05-04",
+        "what": "Launched Amazon Supply Chain Services, which opens its freight, distribution, order-fulfilment and parcel-shipping network to businesses of all kinds, not only sellers in Amazon's stores. Procter & Gamble, 3M, Lands' End and American Eagle Outfitters were among the first to sign up.",
+        "src": [
+          "s12"
+        ]
+      },
+      {
         "date": "2026-04-20",
         "what": "Expanded its Anthropic deal: Amazon invested $5 billion more, with up to $20 billion more made available as Amazon delivers computing capacity. Anthropic committed to spend more than $100 billion on AWS over 10 years, for up to 5 gigawatts of Trainium (Amazon's own AI chip) capacity.",
         "src": [
@@ -4312,10 +4407,11 @@
       },
       {
         "date": "2026-02-27",
-        "what": "Agreed to invest $50 billion in OpenAI ($15 billion first, $35 billion when conditions are met). OpenAI's AWS deal grew by $100 billion over 8 years, AWS is to be the only outside cloud provider offering OpenAI's Frontier AI-agent platform, and the two will build custom models for Amazon's own apps.",
+        "what": "Agreed to invest $50 billion in OpenAI, all of it paid in by 30 Sep 2026. OpenAI's AWS deal grew by $100 billion over 8 years, AWS is to be the only outside cloud provider offering OpenAI's Frontier AI-agent platform, and the two will build custom models for Amazon's own apps.",
         "src": [
           "s4",
-          "s2"
+          "s2",
+          "s9"
         ]
       }
     ],
@@ -4382,11 +4478,32 @@
         "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm",
         "date": "2026-10-30",
         "kind": "primary"
+      },
+      {
+        "id": "s10",
+        "title": "Meta signs agreement with AWS to power agentic AI on Amazon's Graviton chips",
+        "url": "https://www.aboutamazon.com/news/aws/meta-aws-graviton-ai-partnership",
+        "date": "2026-04-24",
+        "kind": "primary"
+      },
+      {
+        "id": "s11",
+        "title": "QUALCOMM Incorporated Form 8-K, Item 3.02 (warrant issued to an Amazon affiliate)",
+        "url": "https://www.sec.gov/Archives/edgar/data/804328/000110465926105718/tm2623289d1_8k.htm",
+        "date": "2026-09-08",
+        "kind": "primary"
+      },
+      {
+        "id": "s12",
+        "title": "Amazon Launches Amazon Supply Chain Services, Opening Its Logistics Network to All Businesses",
+        "url": "https://press.aboutamazon.com/2026/5/amazon-launches-amazon-supply-chain-services-opening-its-logistics-network-to-all-businesses",
+        "date": "2026-05-04",
+        "kind": "primary"
       }
     ],
-    "last_changed": "2026-12-01",
-    "last_checked": "2026-12-01",
-    "check": ""
+    "last_changed": "2026-12-27",
+    "last_checked": "2026-12-27",
+    "check": "Rotation 2026-12-27, checker Opus (fresh context): every fact confirmed, 3 MISSING, re-read in-session and added: Meta as a named customer (Graviton, 24 Apr), the Qualcomm supply deal with a warrant (8-K, 8 Sep), Amazon Supply Chain Services (4 May, taken as a new business line: a judgement call). OpenAI: the $50bn is now fully paid in (Q3 10-Q)."
   },
   "GOOG": {
     "name": "Alphabet Inc.",
