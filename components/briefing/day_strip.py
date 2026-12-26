@@ -102,6 +102,17 @@ def _part_day(d: dict) -> bool:
             or str(d.get("vol_basis") or "") in _OPEN_BASIS)
 
 
+def unmoved(watchlist: dict | None) -> int:
+    """How many names have no new price in this report: their last session is the one the report before told. After a US
+    holiday the file repeats every US move, and drawn again it reads as today's."""
+    return sum(1 for d in (watchlist or {}).values() if isinstance(d, dict) and d.get("stale_session"))
+
+
+def unmoved_note(n: int) -> str:
+    return (f" {n} more {'has' if n == 1 else 'have'} no new price since the report before and {'is' if n == 1 else 'are'} left out."
+            if n else "")
+
+
 def _name(tk: str) -> str:
     return str(TICKER_NAMES.get(tk) or display_ticker(tk))
 
@@ -117,7 +128,7 @@ def day_strip_html(watchlist: dict | None) -> str:
     shared_whole = True                  # every cluster in the shared row has one name in all
     for cluster, members in groups:
         dots = [(tk, v, _part_day(d or {}))
-                for tk, d in members if (v := _num((d or {}).get("chg_pct"))) is not None]
+                for tk, d in members if (v := _num((d or {}).get("chg_pct"))) is not None and not (d or {}).get("stale_session")]
         if not dots:
             continue
         if len(dots) >= _OWN_ROW:
@@ -184,6 +195,7 @@ def day_strip_html(watchlist: dict | None) -> str:
         if named else ".")
     if any_open:
         note += " Hollow: the name's market was still open when the report ran, so the move is part of a day."
+    note += unmoved_note(unmoved(watchlist))
     said = "; ".join(f"largest {k} {display_ticker(tk)} {_pct(v)}" for k, tk, v in reversed(named))
     aria = html.escape(f"Day moves of {len(moves)} names: {count}" + (f"; {said}." if said else "."))
     return (f'<div class="ds" role="img" aria-label="{aria}">'

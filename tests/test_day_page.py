@@ -294,3 +294,16 @@ def test_the_list_through_time_gives_a_phone_todays_two_figures_first():
     assert "Above their 50-day average: <b>9 of 27</b>" in html
     assert html.count("bf-br-plot") == 2 * whole.count("bf-br-plot")
     assert day_page._through_time({}) == day_page._breadth({})
+
+
+def test_a_move_the_report_before_told_is_not_drawn_again():
+    """After a US holiday the morning report repeats every US move (27 Nov 2026: 27 of 35 names)."""
+    from components.briefing.day_strip import day_strip_html
+    names = {k: {"chg_pct": v, "stale_session": k not in ("D05_SI", "O39_SI", "U11_SI", "005930_KS", "000660_KS"), "cluster": "X"}
+             for k, v in {"NVDA": 4.4, "AMD": -3.3, "D05_SI": 0.1, "O39_SI": 0.3, "U11_SI": 0.6, "005930_KS": 4.3, "000660_KS": 6.3}.items()}
+    assert {k for k, _, _ in dp.moves(names)} == {"D05_SI", "O39_SI", "U11_SI", "005930_KS", "000660_KS"}
+    pic, strip = dp.picture_html(names), day_strip_html(names)
+    assert "Of the 5 with a new price, 5 rose" in pic and "2 more have no new price since the report before and are left out." in pic
+    assert "5 of 7 names" in strip and "2 more have no new price" in strip and "+4.4%" not in pic + strip and "NVDA" not in pic + strip
+    fresh = {k: {**v, "stale_session": False} for k, v in names.items()}
+    assert "Of all 7, 6 rose" in dp.picture_html(fresh) and "no new price" not in dp.picture_html(fresh) + day_strip_html(fresh)

@@ -18,7 +18,7 @@ views and given in percent across and pixels down, so a wider window only pulls 
 """
 from __future__ import annotations
 
-from components.briefing.day_strip import _num, _part_day, _pct
+from components.briefing.day_strip import _num, _part_day, _pct, unmoved, unmoved_note
 from components.briefing.sections import _txt
 from lib.catalog import SHORT_NAMES, TICKER_NAMES
 from lib.formatters import _escape_attr, display_ticker
@@ -51,9 +51,9 @@ def short_name(key: str) -> str:
 
 
 def moves(watchlist: dict | None) -> list:
-    """``[(key, move, part-day)]`` for every company of the report that has a day's move."""
+    """``[(key, move, part-day)]`` for every company of the report that has a move of a new session."""
     return [(k, v, _part_day(d)) for k, d in (watchlist or {}).items()
-            if isinstance(d, dict) and (v := _num(d.get("chg_pct"))) is not None]
+            if isinstance(d, dict) and (v := _num(d.get("chg_pct"))) is not None and not d.get("stale_session")]
 
 
 def _hit(a: tuple, b: tuple) -> bool:
@@ -146,9 +146,9 @@ def picture_html(watchlist: dict | None, said: dict | None = None, usual: dict |
                 f'<div class="dp-sheet"><p class="dp-sheet-h"><b>{_txt(name)}</b> {figure}{f"<small>{facts}</small>" if facts else ""}</p>'
                 f'{words}</div></details>')
     up, down = sum(round(v, 2) > 0 for _, v, _ in names), sum(round(v, 2) < 0 for _, v, _ in names)
-    flat = len(names) - up - down
+    flat, old = len(names) - up - down, unmoved(watchlist)
     far = "An arrow marks a move too large for this scale. " if off else ""
     size = "".join(f"--{v}s:{p['size']}px;--{v}z:{p['zero']:.1f}px;" for v, p in views.items())
     return (f'<div class="dp-pic" style="{size}"><div class="dp-sea"></div><div class="dp-plot">{ticks}{out}</div>'
-            f'<p class="dp-cap"><b>Of all {len(names)}, {up} rose{f", {flat} did not move" if flat else ""} and {down} fell.</b> Above the line rose, '
-            f'below it fell; the further from the line, the bigger the move. Side to side means nothing. {far}Tap or click a company.</p>{note}</div>')
+            f'<p class="dp-cap"><b>Of {"the " if old else "all "}{len(names)}{" with a new price" if old else ""}, {up} rose{f", {flat} did not move" if flat else ""} and {down} fell.</b> Above the line rose, '
+            f'below it fell; the further from the line, the bigger the move. Side to side means nothing. {far}Tap or click a company.{unmoved_note(old)}</p>{note}</div>')
